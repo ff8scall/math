@@ -1,5 +1,8 @@
 {
     "trailingSlash": false,
+    "headers": [
+        { "source": "/assets/([^/]+)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] }
+    ],
     "redirects": [
         { "source": "/selection", "destination": "/grade-selection", "permanent": true },
         { "source": "/grade/4/compass", "destination": "/grade/3/compass", "permanent": true }

@@ -9,6 +9,21 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="msvalidate.01" content="048AB450B6B91E03CAF13FDE8415F954" />
     <!--app-head-->
+    <!-- Page views only. Children use this site, so every ad feature stays off.
+         Keep src/pages/PrivacyPage.jsx in step with this. -->
+    <script>
+      if (location.hostname === 'math.lego-sia.com') {
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { dataLayer.push(arguments); }
+        gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
+        gtag('js', new Date());
+        gtag('config', 'G-6TFZ9W6XRW', { allow_google_signals: false, allow_ad_personalization_signals: false });
+        var tag = document.createElement('script');
+        tag.async = true;
+        tag.src = 'https://www.googletagmanager.com/gtag/js?id=G-6TFZ9W6XRW';
+        document.head.appendChild(tag);
+      }
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&amp;family=Noto+Sans+KR:wght@400;500;700&amp;display=swap" />

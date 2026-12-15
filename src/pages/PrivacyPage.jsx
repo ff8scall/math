@@ -17,12 +17,19 @@ const PrivacyPage = () => (
         </section>
 
         <section className={styles.section}>
+            <h2>방문자 수 확인</h2>
+            <p>어떤 페이지를 많이 쓰는지 알기 위해 Google 애널리틱스를 씁니다. 본 페이지 주소, 들어온 경로, 기기와 브라우저 종류, 대략적인 지역이 Google에 전달되고, 같은 브라우저인지 구분하는 쿠키가 저장됩니다.</p>
+            <p>이름, 푼 문제, 점수, 오답 노트는 보내지 않습니다. 맞춤 광고에 쓰이는 기능은 꺼 두었습니다.</p>
+            <p>원하지 않으면 브라우저 설정에서 쿠키를 막거나 <a href="https://tools.google.com/dlpage/gaoptout?hl=ko">Google 애널리틱스 차단 도구</a>를 쓰면 됩니다. 막아도 모든 기능을 그대로 쓸 수 있습니다.</p>
+        </section>
+
+        <section className={styles.section}>
             <h2>다른 회사의 서비스</h2>
             <ul>
                 <li>사이트는 Vercel 서버에서 제공됩니다. 페이지를 열 때 접속 주소(IP)와 브라우저 종류 같은 접속 정보가 Vercel에 전달될 수 있습니다.</li>
                 <li>글꼴은 Google Fonts에서 불러옵니다. 글꼴을 받을 때 접속 정보가 Google에 전달될 수 있습니다.</li>
             </ul>
-            <p>광고와 방문자 분석 도구는 쓰지 않습니다.</p>
+            <p>광고는 싣지 않습니다.</p>
         </section>
 
         {CONTACT_EMAIL && (
