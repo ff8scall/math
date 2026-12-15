@@ -14,14 +14,14 @@ const DivisionMultiLinker = () => {
 
     return (
         <div className={styles.container}>
-            <PageHeader title="나눗셈과 곱셈의 비밀 관계" grade="3" />
+            <PageHeader title="나눗셈과 곱셈의 비밀 관계" />
             
             <div className={styles.card}>
                 <header className={styles.intro}>
                     <p>나눗셈의 정답은 곱셈구구 속에 숨어있어요! 쿠키 상자를 보며 비밀을 찾아볼까요?</p>
                 </header>
 
-                <main className={styles.splitView}>
+                <div className={styles.splitView}>
                     {/* Visual Area */}
                     <div className={styles.visualArea}>
                         <div className={styles.grid}>
@@ -87,8 +87,8 @@ const DivisionMultiLinker = () => {
                                 {focus === 'division' ? (
                                     <p>
                                         💡 <strong>{total} ÷ {rows}</strong>의 몫을 구할 때는?<br />
-                                        <strong>{rows}단 곱셈구구</strong>에서 <strong>{rows} × {cols} = {total}</strong>이 되는 
-                                        친구를 찾으면 돼요! 즉, 몫은 <strong>{cols}</strong>이 됩니다.
+                                        <strong>{rows}단 곱셈구구</strong>에서 <strong>{rows} × {cols} = {total}</strong>인 
+                                        곱셈식을 찾으면 돼요! 즉, 몫은 <strong>{cols}</strong>입니다.
                                     </p>
                                 ) : (
                                     <p>
@@ -100,7 +100,7 @@ const DivisionMultiLinker = () => {
                             </motion.div>
                         </AnimatePresence>
                     </div>
-                </main>
+                </div>
 
                 <footer className={styles.controls}>
                     <div className={styles.controlGroup}>

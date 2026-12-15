@@ -1,11 +1,23 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Button from '../../common/Button';
 import PageHeader from '../../common/PageHeader';
 import confetti from 'canvas-confetti';
 import { updateCoins } from '../../../utils/storage/storageManager';
+import { isSameAnswer } from '../../../utils/math/checkAnswer';
+import { fixNumberParticles } from '../../../utils/math/particles';
 import { JsonLd, generateCourseSchema } from '../../seo/JsonLd';
 import styles from './LargeNumbers4th.module.css';
+
+const HANGUL_DIGITS = '영일이삼사오육칠팔구';
+const HANGUL_PLACES = ['', '십', '백', '천'];
+
+// 3조250억 -> 삼조이백오십억
+const toHangul = (text) => text.replace(/\d+/g, (group) => [...group]
+    .map((digit, i) => (digit === '0' ? '' : HANGUL_DIGITS[digit] + HANGUL_PLACES[group.length - 1 - i]))
+    .join(''));
+// Both 일천 and 천 are accepted
+const dropOne = (text) => text.replace(/일(?=[십백천])/g, '');
 
 const LargeNumbers4th = () => {
     const [mode, setMode] = useState('explore');
@@ -13,6 +25,7 @@ const LargeNumbers4th = () => {
     const [quizData, setQuizData] = useState(null);
     const [userAnswer, setUserAnswer] = useState('');
     const [feedback, setFeedback] = useState(null);
+    const timerRef = useRef(null);
     const [showAnswer, setShowAnswer] = useState(false);
 
     const units = [
@@ -43,6 +56,7 @@ const LargeNumbers4th = () => {
     };
 
     const generateQuiz = () => {
+        clearTimeout(timerRef.current);
         const types = ['read', 'place-value', 'compare', 'structure'];
         const type = types[Math.floor(Math.random() * types.length)];
 
@@ -76,7 +90,7 @@ const LargeNumbers4th = () => {
                 num,
                 question: `${formatWithCommas(num)}에서 '${unitNames[unit]}'의 자리 숫자는 무엇인가요?`,
                 answer: digit.toString(),
-                explanation: `${unitNames[unit]}의 자리에 숫자 ${digit}이 있으므로 값은 ${formatWithCommas(digit * unit)}을 나타냅니다.`
+                explanation: fixNumberParticles(`${unitNames[unit]}의 자리에 숫자 ${digit}이 있으므로 값은 ${formatWithCommas(digit * unit)}을 나타냅니다.`)
             });
         } else if (type === 'structure') {
             // "1000만이 5개, 1만이 3개인 수는?"
@@ -93,14 +107,17 @@ const LargeNumbers4th = () => {
             });
         } else {
             const num1 = (Math.floor(Math.random() * 900) + 100) * 10000;
-            const num2 = (Math.floor(Math.random() * 900) + 100) * 10000;
+            let num2;
+            do {
+                num2 = (Math.floor(Math.random() * 900) + 100) * 10000;
+            } while (num2 === num1);
             const bigger = Math.max(num1, num2);
             setQuizData({
                 type,
                 num1, num2,
                 question: `${formatWithCommas(num1)}과 ${formatWithCommas(num2)} 중 더 큰 수는?`,
                 answer: bigger.toString(),
-                explanation: `자릿수를 비교하면 ${formatWithCommas(bigger)}가 더 큽니다.`
+                explanation: `높은 자리 숫자부터 차례로 비교하면 ${formatWithCommas(bigger)}이 더 큽니다.`
             });
         }
 
@@ -115,14 +132,18 @@ const LargeNumbers4th = () => {
     }, [mode]);
 
     const checkAnswer = () => {
-        const cleanedUserAns = userAnswer.replace(/ /g, '');
-        const isCorrect = cleanedUserAns === quizData.answer || cleanedUserAns === quizData.answer.replace(/만/g, '만 ');
+        if (feedback === 'correct') return;
+        const cleanedUserAns = userAnswer.replace(/[\s,]/g, '');
+        const reading = quizData.type === 'read' ? quizData.answer : formatKorean(Number(quizData.answer)).replace(/ /g, '');
+        const isCorrect = isSameAnswer(cleanedUserAns, quizData.answer)
+            || cleanedUserAns === reading
+            || dropOne(cleanedUserAns) === dropOne(toHangul(reading));
 
         if (isCorrect) {
             setFeedback('correct');
             confetti();
             updateCoins(15);
-            setTimeout(generateQuiz, 2000);
+            timerRef.current = setTimeout(generateQuiz, 2000);
         } else {
             setFeedback('incorrect');
         }
@@ -205,7 +226,7 @@ const LargeNumbers4th = () => {
                                 value={userAnswer}
                                 onChange={(e) => setUserAnswer(e.target.value)}
                                 className={styles.input}
-                                placeholder="정답 입력 (예: 일만)"
+                                placeholder={quizData.type === 'read' ? '예: 3조 250억 1234만' : '정답 입력'}
                                 onKeyDown={(e) => e.key === 'Enter' && checkAnswer()}
                             />
 

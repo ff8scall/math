@@ -160,3 +160,18 @@
         width: 60px;
     }
 }
+
+/* Phone paddings */
+@media (max-width: 600px) {
+    .container {
+        padding: 0;
+    }
+
+    .learningArea,
+    .stepCard,
+    .exampleBox,
+    .quizCard,
+    .tipBox {
+        padding: 16px 14px;
+    }
+}

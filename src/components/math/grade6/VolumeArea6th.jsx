@@ -38,7 +38,7 @@ const VolumeArea6th = () => {
     };
 
     const checkAnswer = () => {
-        if (!quiz) return;
+        if (!quiz || feedback === 'correct') return;
         if (userAnswer.trim() === quiz.answer) {
             setFeedback('correct');
             confetti();
@@ -107,7 +107,7 @@ const VolumeArea6th = () => {
 
                                 <AnimatePresence>
                                     {feedback === 'correct' && <motion.p className={styles.correct}>정답입니다! 완벽해요 📦🎉 (+20 코인)</motion.p>}
-                                    {feedback === 'incorrect' && <motion.p className={styles.incorrect}>다시 한번 가로x세로x높이 해볼까? 🤔</motion.p>}
+                                    {feedback === 'incorrect' && <motion.p className={styles.incorrect}>{quiz.unit === 'cm³' ? '가로 × 세로 × 높이를 다시 계산해 볼까요?' : '여섯 면의 넓이를 모두 더했는지 확인해 볼까요?'} 🤔</motion.p>}
                                 </AnimatePresence>
                             </div>
                         )}

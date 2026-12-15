@@ -274,3 +274,20 @@
         font-size: 5rem;
     }
 }
+
+/* Phone paddings */
+@media (max-width: 600px) {
+    .container {
+        padding: 0;
+    }
+
+    .bigNumber,
+    .placeValue,
+    .helpBox,
+    .problemCard,
+    .feedbackCorrect,
+    .feedbackIncorrect,
+    .answerBox {
+        padding: 16px 14px;
+    }
+}

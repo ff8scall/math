@@ -28,34 +28,37 @@ const GeometryExplorer = () => {
     // Grid settings
     const gridSize = 40;
 
-    const getMousePos = (e) => {
+    const getPointerPos = (e) => {
         const rect = canvasRef.current.getBoundingClientRect();
         const rawX = e.clientX - rect.left;
         const rawY = e.clientY - rect.top;
         // Snap to grid
-        const x = Math.round(rawX / gridSize) * gridSize;
-        const y = Math.round(rawY / gridSize) * gridSize;
+        const x = Math.round(Math.min(Math.max(rawX, 0), rect.width) / gridSize) * gridSize;
+        const y = Math.round(Math.min(Math.max(rawY, 0), rect.height) / gridSize) * gridSize;
         return { x, y };
     };
 
-    const handleMouseDown = (e) => {
-        const pos = getMousePos(e);
+    const handlePointerDown = (e) => {
+        e.currentTarget.setPointerCapture(e.pointerId);
+        const pos = getPointerPos(e);
         setStartPos(pos);
         setCurrentPos(pos);
         setIsDrawing(true);
     };
 
-    const handleMouseMove = (e) => {
+    const handlePointerMove = (e) => {
         if (!isDrawing) return;
-        setCurrentPos(getMousePos(e));
+        setCurrentPos(getPointerPos(e));
     };
 
-    const handleMouseUp = () => {
+    const handlePointerUp = () => {
         if (!isDrawing) return;
         setIsDrawing(false);
 
-        // Add new shape
-        if (startPos.x !== currentPos.x || startPos.y !== currentPos.y) {
+        // Add new shape (a rectangle or triangle needs both a width and a height)
+        const hasWidth = startPos.x !== currentPos.x;
+        const hasHeight = startPos.y !== currentPos.y;
+        if (drawMode === 'line' ? hasWidth || hasHeight : hasWidth && hasHeight) {
             setShapes([...shapes, {
                 type: drawMode,
                 start: startPos,
@@ -74,7 +77,7 @@ const GeometryExplorer = () => {
         const shapeTemplates = [
             { name: '삼각형', type: 'triangle', vertices: 3, sides: 3, rightAngles: 0, points: [[100, 80], [200, 80], [150, 180]] },
             { name: '직각삼각형', type: 'rightTriangle', vertices: 3, sides: 3, rightAngles: 1, points: [[100, 80], [200, 80], [100, 180]] },
-            { name: '사각형', type: 'quadrilateral', vertices: 4, sides: 4, rightAngles: 0, points: [[80, 80], [220, 100], [200, 200], [100, 180]] },
+            { name: '사각형', type: 'quadrilateral', vertices: 4, sides: 4, rightAngles: 0, points: [[120, 80], [200, 80], [250, 200], [70, 180]] },
             { name: '직사각형', type: 'rectangle', vertices: 4, sides: 4, rightAngles: 4, points: [[80, 80], [240, 80], [240, 200], [80, 200]] },
             { name: '정사각형', type: 'square', vertices: 4, sides: 4, rightAngles: 4, points: [[100, 80], [220, 80], [220, 200], [100, 200]] }
         ];
@@ -105,11 +108,13 @@ const GeometryExplorer = () => {
     }, [mode]);
 
     const checkAnswer = () => {
-        if (!quizData) return;
+        if (!quizData || feedback === 'correct') return;
 
         let isCorrect = false;
         if (quizData.problem.type === 'nameShape') {
-            isCorrect = userAnswer.trim() === quizData.answer;
+            const name = userAnswer.replace(/\s/g, '');
+            // A square is also a rectangle
+            isCorrect = name === quizData.answer || (quizData.answer === '정사각형' && name === '직사각형');
         } else {
             isCorrect = parseInt(userAnswer) === quizData.answer;
         }
@@ -168,10 +173,10 @@ const GeometryExplorer = () => {
                             className={styles.canvas}
                             width={600}
                             height={400}
-                            onMouseDown={handleMouseDown}
-                            onMouseMove={handleMouseMove}
-                            onMouseUp={handleMouseUp}
-                            onMouseLeave={handleMouseUp}
+                            onPointerDown={handlePointerDown}
+                            onPointerMove={handlePointerMove}
+                            onPointerUp={handlePointerUp}
+                            onPointerCancel={() => setIsDrawing(false)}
                         >
                             {/* Grid Lines */}
                             <defs>
@@ -263,7 +268,7 @@ const GeometryExplorer = () => {
                 <div style={{ maxWidth: '500px', margin: '0 auto' }}>
                     <h2 className={styles.title}>도형 문제 풀기 ✏️</h2>
                     {quizData && (
-                        <div style={{ backgroundColor: 'white', padding: '40px', borderRadius: '20px', boxShadow: '0 10px 25px rgba(0,0,0,0.1)' }}>
+                        <div style={{ backgroundColor: 'white', padding: 'clamp(14px, 4vw, 40px)', borderRadius: '20px', boxShadow: '0 10px 25px rgba(0,0,0,0.1)' }}>
                             <h3 style={{ fontSize: '1.5rem', marginBottom: '30px', color: '#333' }}>{quizData.problem.question}</h3>
 
                             {/* Draw Shape */}
@@ -278,7 +283,7 @@ const GeometryExplorer = () => {
                                     <circle key={idx} cx={point[0]} cy={point[1]} r="5" fill="red" />
                                 ))}
                                 {quizData.shape.rightAngles > 0 && quizData.shape.type === 'rightTriangle' && (
-                                    <rect x={quizData.shape.points[2][0]} y={quizData.shape.points[2][1] - 15} width="15" height="15" fill="none" stroke="#FF6B6B" strokeWidth="2" />
+                                    <rect x={quizData.shape.points[0][0]} y={quizData.shape.points[0][1]} width="15" height="15" fill="none" stroke="#FF6B6B" strokeWidth="2" />
                                 )}
                             </svg>
 
@@ -302,7 +307,7 @@ const GeometryExplorer = () => {
                                 )}
                                 {feedback === 'incorrect' && (
                                     <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} style={{ marginTop: '20px', color: 'red', fontSize: '1.5rem', fontWeight: 'bold' }}>
-                                        다시 생각해보세요! 힌트: {quizData.problem.type === 'nameShape' ? '도형을 잘 관찰해보세요' : '하나씩 차근차근 세어보세요'}
+                                        다시 생각해보세요! 힌트: {quizData.problem.type === 'nameShape' ? '직각이 몇 개인지, 변의 길이가 모두 같은지 살펴보세요' : '하나씩 차근차근 세어보세요'}
                                     </motion.div>
                                 )}
                             </AnimatePresence>

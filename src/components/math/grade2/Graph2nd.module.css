@@ -85,11 +85,11 @@
 }
 
 .chartContainer {
-  height: 300px;
+  height: 310px;
   display: flex;
   align-items: flex-end;
   justify-content: space-around;
-  padding: 20px 40px 40px;
+  padding: 20px 10px 10px 36px;
   border-left: 3px solid #e2e8f0;
   border-bottom: 3px solid #e2e8f0;
   position: relative;
@@ -98,9 +98,10 @@
 
 .yAxisLabel {
   position: absolute;
-  left: -40px;
-  top: 0;
-  height: 100%;
+  left: 8px;
+  bottom: 32px; /* chart padding + bar label - half a label line */
+  height: 250px; /* ten 23px steps + one label line */
+  line-height: 20px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -130,11 +131,10 @@
 }
 
 .barLabel {
-  position: absolute;
-  bottom: -40px;
-  left: 50%;
-  transform: translateX(-50%);
+  height: 32px;
   font-size: 1.2rem;
+  line-height: 32px;
+  text-align: center;
 }
 
 .quizSection {
@@ -205,4 +205,13 @@
   .mainGrid {
     grid-template-columns: 1fr;
   }
+}
+
+/* Phone paddings */
+@media (max-width: 600px) {
+    .container,
+    .dataCard,
+    .quizSection {
+        padding: 16px 14px;
+    }
 }

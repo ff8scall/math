@@ -10,27 +10,22 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "node scripts/generate-seo.js && node scripts/google-indexing.js && vite build && node scripts/post-build.js",
+    "check": "node scripts/check-problems.js",
+    "build": "npm run check && node scripts/generate-seo.js && vite build && vite build --ssr src/entry-server.jsx --outDir dist-ssr && node scripts/prerender.js",
     "lint": "eslint .",
-    "index": "node scripts/generate-seo.js && node scripts/google-indexing.js",
-    "preview": "vite preview",
-    "validate-word-problems": "node validate-word-problems.js"
+    "index": "node scripts/generate-seo.js --submit",
+    "preview": "vite preview"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.7",
     "@react-three/fiber": "^9.6.1",
     "canvas-confetti": "^1.9.4",
     "framer-motion": "^12.30.0",
-    "googleapis": "^171.4.0",
-    "html2canvas": "^1.4.1",
     "lucide-react": "^0.563.0",
-    "lz-string": "^1.5.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-helmet-async": "^2.0.5",
-    "react-is": "^19.0.0",
     "react-router-dom": "^7.13.0",
-    "recharts": "^3.8.1",
     "three": "^0.184.0"
   },
   "devDependencies": {

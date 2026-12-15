@@ -157,3 +157,19 @@
 .machineViz { background: white; padding: 20px; border-radius: 15px; text-align: center; }
 .mPart { font-size: 1.2rem; font-weight: bold; color: #0288d1; }
 .mDesc { font-size: 1rem; color: #546e7a; }
+
+/* Phone paddings */
+@media (max-width: 600px) {
+    .container {
+        padding: 0;
+    }
+
+    .visualizer,
+    .formulaCard,
+    .quizCard,
+    .infoBox,
+    .deepInsight,
+    .machineViz {
+        padding: 16px 14px;
+    }
+}

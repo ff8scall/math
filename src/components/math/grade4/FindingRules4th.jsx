@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import Button from '../../common/Button';
 import confetti from 'canvas-confetti';
 import { updateCoins } from '../../../utils/storage/storageManager';
+import { fixNumberParticles } from '../../../utils/math/particles';
 import { JsonLd, generateCourseSchema } from '../../seo/JsonLd';
 import PageHeader from '../../common/PageHeader';
 import styles from './FindingRules4th.module.css';
@@ -35,10 +36,10 @@ const FindingRules4th = () => {
             } else {
                 const start = [1, 2, 3][Math.floor(Math.random() * 3)];
                 const multi = [2, 3][Math.floor(Math.random() * 2)];
-                const seq = [start, start * multi, start * multi * 2, start * multi * 3];
+                const seq = [start, start * multi, start * multi ** 2, start * multi ** 3];
                 setSequence(seq);
-                setNextValue(start * multi * 4);
-                setExploreRule(`앞의 수에 ${multi}배씩 커지는 규칙이에요!`);
+                setNextValue(start * multi ** 4);
+                setExploreRule(`앞의 수의 ${multi}배씩 커지는 규칙이에요!`);
             }
         } else {
             const patternType = Math.floor(Math.random() * 2);
@@ -52,9 +53,9 @@ const FindingRules4th = () => {
             } else {
                 const start = 1;
                 const multi = 2;
-                const seq = [start, start * multi, start * multi * 2, start * multi * 3];
+                const seq = [start, start * multi, start * multi ** 2, start * multi ** 3];
                 setSequence(seq);
-                setNextValue(start * multi * 4);
+                setNextValue(start * multi ** 4);
                 setExploreRule(`모양이 ${multi}배씩 늘어나는 규칙이에요!`);
             }
         }
@@ -75,14 +76,14 @@ const FindingRules4th = () => {
             displaySeq = [start, start + diff, start + diff * 2, start + diff * 3];
             question = `${displaySeq.join(', ')} ... 다음 빈칸에 알맞은 수는 무엇인가요?`;
             answer = (start + diff * 4).toString();
-            explanation = `앞의 수에 ${diff}씩 더해지는 규칙이에요. ${start + diff * 3} + ${diff} = ${answer}가 됩니다.`;
+            explanation = fixNumberParticles(`앞의 수에 ${diff}씩 더해지는 규칙이에요. ${start + diff * 3} + ${diff} = ${answer}가 됩니다.`);
         } else if (type === 'number-multi') {
             const start = [2, 3, 5][Math.floor(Math.random() * 3)];
             const multi = 2;
-            displaySeq = [start, start * multi, start * multi * 2, start * multi * 3];
+            displaySeq = [start, start * multi, start * multi ** 2, start * multi ** 3];
             question = `${displaySeq.join(', ')} ... 다음 빈칸에 알맞은 수는 무엇인가요?`;
-            answer = (start * multi * 4).toString();
-            explanation = `앞의 수에 ${multi}배씩 커지는 규칙이에요. ${start * multi * 3} × ${multi} = ${answer}가 됩니다.`;
+            answer = (start * multi ** 4).toString();
+            explanation = fixNumberParticles(`앞의 수의 ${multi}배씩 커지는 규칙이에요. ${start * multi ** 3} × ${multi} = ${answer}가 됩니다.`);
         } else {
             const base = Math.floor(Math.random() * 3) + 1;
             const diff = 2;
@@ -109,6 +110,7 @@ const FindingRules4th = () => {
     }, [mode]);
 
     const checkAnswer = () => {
+        if (feedback === 'correct') return;
         if (userAnswer.trim() === quizData.answer) {
             setFeedback('correct');
             setShowAnswer(true); // 정답 시에도 설명을 보여줌

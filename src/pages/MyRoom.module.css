@@ -129,6 +129,7 @@
 
 .roomStage {
     flex: 1;
+    min-height: 480px;
     position: relative;
     overflow: hidden;
     margin: 10px 20px 20px;
@@ -255,7 +256,7 @@
 
 .controls {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 20px;
     padding: 0 20px 20px;
 }
@@ -338,8 +339,24 @@
 }
 
 @media (max-width: 600px) {
+    .header {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+        padding: 15px;
+    }
+
+    .topBtns {
+        flex-wrap: wrap;
+    }
+
+    .roomStage {
+        margin: 10px 0 20px;
+    }
+
     .controls {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
+        padding: 0 0 20px;
     }
 
     .myStock {

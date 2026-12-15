@@ -4,6 +4,7 @@ import Button from '../../common/Button';
 import confetti from 'canvas-confetti';
 import { updateCoins } from '../../../utils/storage/storageManager';
 import PageHeader from '../../common/PageHeader';
+import { fixNumberParticles } from '../../../utils/math/particles';
 import styles from './FourDigitNumber.module.css';
 
 const FourDigitNumber = () => {
@@ -20,6 +21,7 @@ const FourDigitNumber = () => {
     const [quiz, setQuiz] = useState(null);
     const [userAnswer, setUserAnswer] = useState('');
     const [feedback, setFeedback] = useState(null);
+    const [showAnswer, setShowAnswer] = useState(false);
 
     const generateQuiz = () => {
         const type = Math.floor(Math.random() * 2); // 0: build number, 1: find place value
@@ -29,25 +31,29 @@ const FourDigitNumber = () => {
         const q_o = Math.floor(Math.random() * 10);
         const q_num = q_th * 1000 + q_h * 100 + q_t * 10 + q_o;
 
-        let question, answer;
+        let question, answer, explanation;
 
         if (type === 0) {
             question = `천 ${q_th}개, 백 ${q_h}개, 십 ${q_t}개, 일 ${q_o}개인 수는 무엇일까요?`;
             answer = q_num.toString();
+            explanation = `천 ${q_th}개는 ${q_th * 1000}, 백 ${q_h}개는 ${q_h * 100}, 십 ${q_t}개는 ${q_t * 10}, 일 ${q_o}개는 ${q_o}이니까 ${q_num}이에요.`;
         } else {
             const places = ['천', '백', '십', '일'];
             const placeIdx = Math.floor(Math.random() * 4);
             const targetPlace = places[placeIdx];
             question = `${q_num}에서 ${targetPlace}의 자리 숫자는 무엇인가요?`;
             answer = [q_th, q_h, q_t, q_o][placeIdx].toString();
+            explanation = `${q_num}에서 ${targetPlace}의 자리 숫자는 ${answer}이에요.`;
         }
 
-        setQuiz({ question, answer });
+        setQuiz({ question, answer, explanation: fixNumberParticles(explanation) });
         setUserAnswer('');
         setFeedback(null);
+        setShowAnswer(false);
     };
 
     const checkAnswer = () => {
+        if (feedback === 'correct') return;
         if (!quiz) return;
         if (userAnswer === quiz.answer) {
             setFeedback('correct');
@@ -65,7 +71,7 @@ const FourDigitNumber = () => {
 
     return (
         <div className={styles.container}>
-            <PageHeader title="네 자리 수" grade="2" />
+            <PageHeader title="네 자리 수" />
             <div className={styles.tabHeader}>
                 <Button onClick={() => setMode('explore')} variant={mode === 'explore' ? 'primary' : 'secondary'}>🔍 네 자리 수 탐험</Button>
                 <Button onClick={() => setMode('quiz')} variant={mode === 'quiz' ? 'primary' : 'secondary'}>✏️ 퀴즈 도전</Button>
@@ -136,11 +142,15 @@ const FourDigitNumber = () => {
                                     type="number"
                                     value={userAnswer}
                                     onChange={(e) => setUserAnswer(e.target.value)}
-                                    onKeyDown={(e) => e.key === 'Enter' && checkAnswer()}
+                                    onKeyDown={(e) => e.key === 'Enter' && userAnswer && checkAnswer()}
                                     placeholder="정답"
+                                    disabled={feedback === 'correct' || showAnswer}
                                     className={styles.quizInput}
                                 />
-                                <Button onClick={checkAnswer} size="large" fullWidth>정답 확인</Button>
+                                <Button onClick={checkAnswer} disabled={!userAnswer || feedback === 'correct' || showAnswer} size="large" fullWidth>정답 확인</Button>
+                                {!showAnswer && feedback !== 'correct' && (
+                                    <Button onClick={() => { setShowAnswer(true); setFeedback('skipped'); }} variant="ghost" fullWidth size="medium">💡 잘 모르겠어요</Button>
+                                )}
 
                                 <AnimatePresence>
                                     {feedback === 'correct' && (
@@ -154,6 +164,12 @@ const FourDigitNumber = () => {
                                         </motion.p>
                                     )}
                                 </AnimatePresence>
+                                {showAnswer && (
+                                    <div>
+                                        <div className={styles.answerBox}><p><strong>정답:</strong> {quiz.answer}</p><p>{quiz.explanation}</p></div>
+                                        <Button onClick={generateQuiz} size="large">다음 문제</Button>
+                                    </div>
+                                )}
                             </div>
                         )}
                     </motion.div>

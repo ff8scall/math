@@ -119,3 +119,17 @@
     margin-top: 20px;
 }
 .optionsGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 15px; margin-bottom: 30px; }
+
+/* Phone paddings */
+@media (max-width: 600px) {
+    .container {
+        padding: 0;
+    }
+
+    .content,
+    .quizCard,
+    .pCard,
+    .formulaBox {
+        padding: 16px 14px;
+    }
+}

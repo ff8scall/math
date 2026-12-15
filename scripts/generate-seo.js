@@ -1,3 +1,4 @@
+import process from 'node:process';
 
 import fs from 'fs';
 import path from 'path';
@@ -10,10 +11,15 @@ const __dirname = path.dirname(__filename);
 import { seoData } from '../src/data/seoData.js';
 
 const DOMAIN = 'https://math.lego-sia.com';
-const SITE_TITLE = '매쓰 펫토리 (Math Petory) | 초등 수학 원리 & 펫 키우기';
-const SITE_DESC = '초등학교 1학년부터 6학년까지, 공식 암기가 아닌 원리로 배우는 수학 학습 플랫폼 매쓰 펫토리! 나만의 펫을 키우고 방을 꾸미며 즐겁게 수학 실력을 키워보세요.';
+const SITE_TITLE = '매쓰 펫토리 | 초등 수학 무료 학습지와 원리 학습';
+const SITE_DESC = seoData.find((route) => route.path === '/').description;
 
-const routes = seoData;
+// Pages that point their canonical elsewhere do not belong in the sitemap.
+const routes = seoData.filter((route) => !route.canonical);
+
+// Change this when page content really changes. Stamping the build date on every
+// URL makes search engines ignore lastmod altogether.
+const CONTENT_UPDATED = '2026-12-15';
 
 
 
@@ -62,7 +68,7 @@ const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 ${routes.map(route => `
   <url>
     <loc>${escapeXml(`${DOMAIN}${route.path}`)}</loc>
-    <lastmod>${new Date().toISOString().split('T')[0]}</lastmod>
+    <lastmod>${route.lastmod || CONTENT_UPDATED}</lastmod>
     <changefreq>${route.changefreq}</changefreq>
     <priority>${route.priority}</priority>
   </url>
@@ -85,7 +91,8 @@ const rss = `<?xml version="1.0" encoding="UTF-8" ?>
     <title>${escapeXml(route.title)}</title>
     <link>${escapeXml(`${DOMAIN}${route.path}`)}</link>
     <description>${escapeXml(route.description || SITE_DESC)}</description>
-    <pubDate>${new Date().toUTCString()}</pubDate>
+    <guid>${escapeXml(`${DOMAIN}${route.path}`)}</guid>
+    <pubDate>${new Date(route.lastmod || CONTENT_UPDATED).toUTCString()}</pubDate>
   </item>
   `).join('')}
 </channel>
@@ -97,24 +104,14 @@ console.log('✅ rss.xml generated');
 // 3. Generate Robots.txt
 const robots = `User-agent: *
 Allow: /
-Allow: /${BING_KEY}.txt
-Allow: /${NAVER_KEY}.txt
+
 Sitemap: ${DOMAIN}/sitemap.xml
 `;
 
 fs.writeFileSync(path.join(publicDir, 'robots.txt'), robots);
 console.log('✅ robots.txt generated');
 
-// 4. Generate 404.html (Copy of index.html for static hosting fallback)
-try {
-  const indexHtml = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
-  fs.writeFileSync(path.join(publicDir, '404.html'), indexHtml);
-  console.log('✅ 404.html generated');
-} catch (error) {
-  console.error('❌ Failed to generate 404.html:', error.message);
-}
-
-// 5. Submit to IndexNow (Bing, Naver, etc.)
+// 4. Submit to IndexNow (Bing, Naver, etc.)
 const submitToIndexNow = async () => {
   const sitemapPath = path.join(publicDir, 'sitemap.xml');
   const cacheDir = path.join(__dirname, '../node_modules/.cache');
@@ -209,5 +206,9 @@ const submitToIndexNow = async () => {
   console.log('📊 IndexNow Submission Summary:', results);
 };
 
-// Execute IndexNow submission
-submitToIndexNow();
+// Only notify search engines for a real deployment, never from a local build.
+if (process.env.VERCEL_ENV === 'production' || process.argv.includes('--submit')) {
+  submitToIndexNow();
+} else {
+  console.log('⏭️ IndexNow skipped (not a production build). Use --submit to force.');
+}

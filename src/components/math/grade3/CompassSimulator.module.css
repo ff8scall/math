@@ -14,73 +14,17 @@
 }
 
 .canvasArea {
-    width: 100%;
-    height: 500px;
+    max-width: 500px;
+    margin: 0 auto;
     background: #fdfdfd;
-    background-image: 
-        linear-gradient(#f0f0f0 1px, transparent 1px),
-        linear-gradient(90deg, #f0f0f0 1px, transparent 1px);
-    background-size: 40px 40px;
     border-radius: 20px;
-    position: relative;
-    cursor: crosshair;
     border: 1px solid #edf2f7;
+    overflow: hidden;
 }
 
-.compass {
-    position: absolute;
-    pointer-events: none;
-    transform-origin: 0 0;
-    z-index: 20;
-}
-
-.arm {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 4px;
-    background: #4a5568;
-    transform-origin: top center;
-}
-
-.pinSide {
-    background: #2d3748;
-}
-
-.pencilSide {
-    background: var(--primary);
-}
-
-.joint {
-    position: absolute;
-    top: -10px;
-    left: -8px;
-    width: 16px;
-    height: 16px;
-    background: #718096;
-    border-radius: 50%;
-    border: 2px solid #fff;
-}
-
-.pin {
-    position: absolute;
-    bottom: 0;
-    left: -4px;
-    width: 12px;
-    height: 12px;
-    background: #2d3748;
-    border-radius: 50%;
-}
-
-.pencil {
-    position: absolute;
-    bottom: 0;
-    left: -4px;
-    width: 12px;
-    height: 12px;
-    background: var(--primary);
-    border-radius: 50%;
-    box-shadow: 0 0 10px var(--primary);
+.canvasArea svg {
+    display: block;
+    width: 100%;
 }
 
 .controls {
@@ -96,6 +40,14 @@
 .stats {
     display: flex;
     gap: 2rem;
+}
+
+.sliderGroup {
+    flex: 1;
+}
+
+.slider {
+    width: 100%;
 }
 
 .statItem {
@@ -116,15 +68,11 @@
 }
 
 .overlay {
-    position: absolute;
-    top: 2rem;
-    left: 2rem;
+    margin-bottom: 1rem;
     background: rgba(255, 255, 255, 0.9);
     padding: 1rem;
     border-radius: 12px;
     border: 1px solid #edf2f7;
-    max-width: 250px;
-    pointer-events: none;
 }
 
 .overlay h4 {
@@ -163,6 +111,20 @@
 @media (max-width: 640px) {
     .controls {
         flex-direction: column;
+        align-items: stretch;
         gap: 1.5rem;
+        text-align: center;
+    }
+}
+
+/* Phone paddings */
+@media (max-width: 600px) {
+    .container {
+        padding: 0;
+    }
+
+    .card,
+    .controls {
+        padding: 16px 14px;
     }
 }

@@ -21,9 +21,11 @@ const Graph2nd = () => {
   const [score, setScore] = useState(0);
 
   const initGame = () => {
-    const newData = SNACKS.map(snack => ({
+    // All different, so "most" and "fewest" have only one answer
+    const counts = [2, 3, 4, 5, 6, 7, 8, 9].sort(() => 0.5 - Math.random());
+    const newData = SNACKS.map((snack, i) => ({
       ...snack,
-      count: Math.floor(Math.random() * 8) + 2 // 2 to 9
+      count: counts[i]
     }));
     setData(newData);
     setUserBars({ cookie: 0, candy: 0, icecream: 0, fruit: 0 });
@@ -53,7 +55,7 @@ const Graph2nd = () => {
       generateInterpretQuiz();
       setCurrentStep(2);
     } else {
-      alert('막대그래프의 높이가 표와 달라요. 다시 확인해보세요!');
+      alert('그래프의 높이가 표와 달라요. 다시 확인해보세요!');
     }
   };
 
@@ -113,8 +115,8 @@ const Graph2nd = () => {
           </section>
 
           <section className={styles.graphArea}>
-            <h2 className={styles.sectionTitle}><BarChart3 color="#6c5ce7" /> 2. 막대그래프 그리기</h2>
-            <p style={{ fontSize: '0.9rem', color: '#718096', marginBottom: '1rem' }}>막대를 클릭해서 높이를 맞춰보세요!</p>
+            <h2 className={styles.sectionTitle}><BarChart3 color="#6c5ce7" /> 2. 그래프 그리기</h2>
+            <p style={{ fontSize: '0.9rem', color: '#718096', marginBottom: '1rem' }}>간식 위쪽을 누르면 막대가 한 칸씩 높아져요. 표와 똑같이 맞춰보세요!</p>
             
             <div className={styles.chartContainer}>
               <div className={styles.yAxisLabel}>
@@ -123,11 +125,11 @@ const Graph2nd = () => {
                 <span>0</span>
               </div>
               {SNACKS.map(snack => (
-                <div key={snack.id} className={styles.barWrapper} onClick={() => handleBarClick(snack.id)} style={{ cursor: currentStep === 1 ? 'pointer' : 'default', position: 'relative' }}>
+                <div key={snack.id} className={styles.barWrapper} onClick={() => handleBarClick(snack.id)} style={{ cursor: currentStep === 1 ? 'pointer' : 'default', position: 'relative', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' }}>
                   <motion.div 
                     className={styles.interactiveBar}
                     style={{ backgroundColor: snack.color }}
-                    animate={{ height: `${userBars[snack.id] * 25}px` }}
+                    animate={{ height: `${userBars[snack.id] * 23}px` }}
                   >
                     <span className={styles.barValue}>{userBars[snack.id]}</span>
                   </motion.div>

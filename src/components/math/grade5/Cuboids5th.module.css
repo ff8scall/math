@@ -130,3 +130,27 @@
     line-height: 1.5;
     font-size: 0.95rem;
 }
+
+@media (max-width: 760px) {
+    .mainLayout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .visualizer {
+        padding: 20px 10px;
+        height: 420px;
+        min-width: 0;
+    }
+    .scene {
+        max-width: 100%;
+    }
+}
+
+/* Phone paddings */
+@media (max-width: 600px) {
+    .container,
+    .controlCard,
+    .statsCard,
+    .proTip {
+        padding: 16px 14px;
+    }
+}

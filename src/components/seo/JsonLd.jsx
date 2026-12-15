@@ -14,7 +14,9 @@ export const JsonLd = ({ data }) => {
 export const generateCourseSchema = (name, description, provider = "매쓰 펫토리") => {
     return {
         "@context": "https://schema.org",
-        "@type": "Course",
+        "@type": "LearningResource",
+        "inLanguage": "ko",
+        "isAccessibleForFree": true,
         "name": name,
         "description": description,
         "provider": {

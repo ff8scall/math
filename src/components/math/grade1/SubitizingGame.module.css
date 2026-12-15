@@ -142,3 +142,15 @@
     color: #e53e3e;
     margin-bottom: 1rem;
 }
+
+/* Phone paddings */
+@media (max-width: 600px) {
+    .container {
+        padding: 0;
+    }
+
+    .card,
+    .flashBox {
+        padding: 16px 14px;
+    }
+}

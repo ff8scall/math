@@ -1,0 +1,98 @@
+.guide {
+    margin-top: 3rem;
+    padding: 2rem;
+    background: #ffffff;
+    border: 1px solid #e8eaed;
+    border-radius: 16px;
+    color: #3c4043;
+    line-height: 1.75;
+    text-align: left;
+    word-break: keep-all;
+}
+
+.next {
+    margin-bottom: 2rem;
+    padding: 1rem 1.25rem;
+    background: #fff9e0;
+    border-radius: 12px;
+}
+
+.next div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 0.6rem;
+}
+
+.next a {
+    padding: 0.6rem 1.1rem;
+    background: var(--primary-color);
+    border-radius: 999px;
+    color: #333;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.guide h2 {
+    margin: 2rem 0 0.75rem;
+    font-size: 1.3rem;
+    color: #202124;
+}
+
+.guide h2:first-child {
+    margin-top: 0;
+}
+
+.guide h3 {
+    margin: 1.25rem 0 0.4rem;
+    font-size: 1.05rem;
+    color: #202124;
+}
+
+.guide ul {
+    margin: 0.75rem 0;
+    padding-left: 1.25rem;
+    list-style: disc;
+}
+
+.guide li {
+    margin-bottom: 0.35rem;
+}
+
+.example {
+    margin-top: 1rem;
+    padding: 0.25rem 1.25rem 1rem;
+    background: #f8f9fa;
+    border-radius: 12px;
+}
+
+.links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+}
+
+.links a {
+    padding: 0.45rem 0.9rem;
+    border: 1px solid #dadce0;
+    border-radius: 999px;
+    color: #1a56b0;
+    text-decoration: none;
+}
+
+.links a:hover,
+.links a:focus-visible {
+    background: #e8f0fe;
+}
+
+@media (max-width: 600px) {
+    .guide {
+        padding: 1.25rem;
+    }
+}
+
+@media print {
+    .guide {
+        display: none;
+    }
+}

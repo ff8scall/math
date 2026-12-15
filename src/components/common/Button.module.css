@@ -72,3 +72,24 @@
 .fullWidth {
     width: 100%;
 }
+.outline {
+  background: white;
+  color: #333;
+  border: 2px solid #ced4da;
+}
+
+.outline:hover {
+  border-color: var(--accent-color);
+}
+
+.ghost {
+  background: transparent;
+  color: #495057;
+  box-shadow: none;
+}
+
+.button:disabled {
+  opacity: 0.6;
+  cursor: default;
+  transform: none;
+}

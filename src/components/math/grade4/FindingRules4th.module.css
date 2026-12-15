@@ -216,3 +216,20 @@
     margin-top: 25px;
     margin-bottom: 20px;
 }
+
+/* Phone paddings */
+@media (max-width: 600px) {
+    .container {
+        padding: 0;
+    }
+
+    .displayBoard,
+    .ruleMessage,
+    .infoCard,
+    .problemCard,
+    .feedbackCorrect,
+    .feedbackIncorrect,
+    .answerBox {
+        padding: 16px 14px;
+    }
+}

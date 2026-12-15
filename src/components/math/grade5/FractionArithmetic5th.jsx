@@ -21,20 +21,16 @@ const FractionArithmetic5th = () => {
 
     const generateQuiz = () => {
         const type = Math.random() > 0.5 ? 'plus' : 'minus';
-        const d1 = [2, 3, 4, 5][Math.floor(Math.random() * 4)];
-        const d2 = [2, 3, 4, 5].filter(d => d !== d1)[Math.floor(Math.random() * 3)];
+        let d1, d2, n1, n2;
+        do {
+            d1 = [2, 3, 4, 5][Math.floor(Math.random() * 4)];
+            d2 = [2, 3, 4, 5].filter(d => d !== d1)[Math.floor(Math.random() * 3)];
+            n1 = Math.floor(Math.random() * (d1 - 1)) + 1;
+            n2 = Math.floor(Math.random() * (d2 - 1)) + 1;
+        } while (type === 'minus' && n1 * d2 === n2 * d1);
 
-        let n1 = Math.floor(Math.random() * (d1 - 1)) + 1;
-        let n2 = Math.floor(Math.random() * (d2 - 1)) + 1;
-
-        if (type === 'minus') {
-            // Ensure positive result (n1/d1 > n2/d2)
-            if (n1 / d1 < n2 / d2) {
-                [n1, n2] = [n2, n1];
-                // if still equal, adjust
-                if (n1 / d1 === n2 / d2) n1 = d1 - 1;
-            }
-        }
+        // Ensure positive result (n1/d1 > n2/d2)
+        if (type === 'minus' && n1 * d2 < n2 * d1) [n1, d1, n2, d2] = [n2, d2, n1, d1];
 
         const commonDen = getLCM(d1, d2);
         const targetNum = type === 'plus'
@@ -60,7 +56,9 @@ const FractionArithmetic5th = () => {
     }, []);
 
     const checkAnswer = () => {
-        if (parseInt(userNum) === quizData.ansNum && parseInt(userDen) === quizData.ansDen) {
+        if (feedback === 'correct') return;
+        // A whole-number answer may be written without a denominator
+        if (parseInt(userNum) === quizData.ansNum && parseInt(userDen || '1') === quizData.ansDen) {
             setFeedback('correct');
             confetti();
             updateCoins(5);
@@ -135,7 +133,7 @@ const FractionArithmetic5th = () => {
 
                             <AnimatePresence>
                                 {feedback === 'correct' && <motion.p className={styles.correct}>정답입니다! 결과는 {quizData.ansNum}/{quizData.ansDen} 이에요! ✨</motion.p>}
-                                {feedback === 'incorrect' && <motion.p className={styles.incorrect}>다시 한 번 통분해 볼까요? (공통분모: {quizData.commonDen})</motion.p>}
+                                {feedback === 'incorrect' && <motion.p className={styles.incorrect}>다시 한 번 통분해 볼까요? (공통분모: {quizData.commonDen}) 기약분수로 나타냈는지도 확인해요!</motion.p>}
                             </AnimatePresence>
                         </div>
                     )}

@@ -93,3 +93,14 @@
     color: var(--text-sub);
     font-weight: bold;
 }
+
+/* Phone paddings */
+@media (max-width: 600px) {
+    .container {
+        padding: 0;
+    }
+
+    .visualizerArea {
+        padding: 16px 14px;
+    }
+}

@@ -37,6 +37,7 @@ const Graphs6th = () => {
     };
 
     const checkAnswer = (ans) => {
+        if (feedback === 'correct') return;
         const finalAns = typeof ans === 'string' ? ans : userAnswer;
         if (finalAns.trim() === quiz.answer) {
             setFeedback('correct');
@@ -81,7 +82,12 @@ const Graphs6th = () => {
                             <h3>2. 원그래프</h3>
                             <p>전체에 대한 각 부분의 비율을 원 모양으로 나타낸 그래프입니다.</p>
                             <div className={styles.circleChartViz}>
-                                <div className={styles.piePlaceholder}>○ (원그래프 예시)</div>
+                                <div className={styles.pieChart} role="img" aria-label="원그래프: 빨강 40%, 파랑 30%, 초록 20%, 노랑 10%">
+                                    <span style={{ left: '81%', top: '40%' }}>40%</span>
+                                    <span style={{ left: '40%', top: '81%' }}>30%</span>
+                                    <span style={{ left: '19%', top: '40%' }}>20%</span>
+                                    <span style={{ left: '40%', top: '19%' }}>10%</span>
+                                </div>
                             </div>
                         </div>
                     </motion.div>

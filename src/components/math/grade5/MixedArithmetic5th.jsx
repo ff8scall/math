@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Button from '../../common/Button';
 import PageHeader from '../../common/PageHeader';
@@ -11,11 +11,13 @@ const MixedArithmetic5th = () => {
     const [mode, setMode] = useState('learn');
     const [quizData, setQuizData] = useState(null);
     const [feedback, setFeedback] = useState(null);
+    const timerRef = useRef(null);
     const [userSteps, setUserSteps] = useState([]);
     const [currentStep, setCurrentStep] = useState(0);
 
     // 혼합 계산 규칙: () 안 -> ×, ÷ -> +, -
     const generateProblem = () => {
+        clearTimeout(timerRef.current);
         const types = ['basic_3step', 'complex_brackets', 'all_mixed_heavy'];
         const type = types[Math.floor(Math.random() * types.length)];
 
@@ -23,10 +25,14 @@ const MixedArithmetic5th = () => {
         let answer = 0;
         let explanation = [];
 
-        const n1 = Math.floor(Math.random() * 20) + 10;
-        const n2 = Math.floor(Math.random() * 10) + 2;
-        const n3 = Math.floor(Math.random() * 5) + 2;
-        const n4 = Math.floor(Math.random() * 8) + 2;
+        // Negative numbers are not taught yet, so every subtraction must stay above 0
+        let n1, n2, n3, n4;
+        do {
+            n1 = Math.floor(Math.random() * 20) + 10;
+            n2 = Math.floor(Math.random() * 10) + 2;
+            n3 = Math.floor(Math.random() * 5) + 2;
+            n4 = Math.floor(Math.random() * 8) + 2;
+        } while (n1 <= n2 || n1 * n3 <= n2 * n4);
 
         if (type === 'basic_3step') {
             // n1 + n2 * n3 - n4
@@ -69,11 +75,12 @@ const MixedArithmetic5th = () => {
     }, [mode]);
 
     const checkAnswer = (val) => {
+        if (feedback === 'correct') return;
         if (parseInt(val) === quizData.answer) {
             setFeedback('correct');
             confetti();
             updateCoins(5);
-            setTimeout(generateProblem, 3000);
+            timerRef.current = setTimeout(generateProblem, 3000);
         } else {
             setFeedback('incorrect');
         }
@@ -136,6 +143,7 @@ const MixedArithmetic5th = () => {
 
                             <div className={styles.inputArea}>
                                 <input
+                                    key={quizData.expression}
                                     type="number"
                                     className={styles.answerInput}
                                     placeholder="정답 입력"

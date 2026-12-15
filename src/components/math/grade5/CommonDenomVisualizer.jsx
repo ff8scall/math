@@ -25,7 +25,7 @@ const CommonDenomVisualizer = () => {
 
     return (
         <div className={styles.container}>
-            <PageHeader title="분수의 통분: 크기를 같게 만들어요" grade="5" />
+            <PageHeader title="분수의 통분: 크기를 같게 만들어요" />
 
             <div className={styles.workspace}>
                 <header className={styles.intro}>

@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import PageHeader from '../../common/PageHeader';
 import Button from '../../common/Button';
 import { JsonLd, generateCourseSchema } from '../../seo/JsonLd';
+import { fixNumberParticles } from '../../../utils/math/particles';
 import styles from './MultiplicationLinker.module.css';
 
 const MultiplicationLinker = () => {
@@ -12,7 +13,7 @@ const MultiplicationLinker = () => {
 
     return (
         <div className={styles.container}>
-            <PageHeader title="곱셈은 왜 배울까요?" grade="2" />
+            <PageHeader title="곱셈은 왜 배울까요?" />
 
             <div className={styles.card}>
                 <header style={{ textAlign: 'center', marginBottom: '2rem' }}>
@@ -60,7 +61,7 @@ const MultiplicationLinker = () => {
                     </div>
 
                     <p style={{ marginTop: '1.5rem', color: '#718096' }}>
-                        {each}개씩 {groups}묶음은 줄여서 <strong>{each} × {groups}</strong>라고 써요!
+                        {each}개씩 {groups}묶음은 줄여서 <strong>{each} × {groups}</strong>{fixNumberParticles(`${groups}라고`).slice(1)} 써요!
                     </p>
                 </div>
 

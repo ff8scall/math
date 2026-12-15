@@ -1,0 +1,24 @@
+.fraction {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 0 0.12em;
+    font-size: 0.8em;
+    line-height: 1.15;
+    vertical-align: middle;
+}
+
+.denominator {
+    min-width: 100%;
+    padding: 0 0.15em;
+    border-top: 0.08em solid currentColor;
+    text-align: center;
+}
+
+.slash {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}

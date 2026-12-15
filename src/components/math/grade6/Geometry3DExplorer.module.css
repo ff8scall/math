@@ -102,3 +102,27 @@
     font-size: 0.8rem;
     pointer-events: none;
 }
+
+/* Phones: the panel would cover the solid, so it goes above it */
+@media (max-width: 760px) {
+    .container {
+        height: auto;
+        border-radius: 24px;
+    }
+
+    .uiOverlay {
+        position: static;
+        width: 100%;
+        padding: 14px;
+    }
+
+    .infoCard,
+    .toggleArea {
+        padding: 16px 14px;
+    }
+
+    .canvasWrapper {
+        flex: none;
+        height: 340px;
+    }
+}

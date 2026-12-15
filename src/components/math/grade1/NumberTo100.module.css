@@ -251,3 +251,21 @@
         font-size: 5rem
     }
 }
+
+/* Phone paddings */
+@media (max-width: 600px) {
+    .container {
+        padding: 0;
+    }
+
+    .bigNumber,
+    .grid100,
+    .helpBox,
+    .problemCard,
+    .largeNumber,
+    .feedbackCorrect,
+    .feedbackIncorrect,
+    .answerBox {
+        padding: 16px 14px;
+    }
+}

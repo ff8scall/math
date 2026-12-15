@@ -69,6 +69,12 @@ const Graph1st = () => {
     }
   };
 
+  const countAgain = () => {
+    setIsSubmitted(false);
+    setValidation({});
+    setFeedback(null);
+  };
+
   return (
     <div className={styles.container}>
       <header className={styles.header}>
@@ -127,7 +133,7 @@ const Graph1st = () => {
           </div>
 
           <div className={styles.graphSection}>
-            <h2 className={styles.sectionTitle}><BarChart2 size={20} /> 2. 막대그래프 보기</h2>
+            <h2 className={styles.sectionTitle}><BarChart2 size={20} /> 2. 그래프 보기</h2>
             <div className={styles.graphContainer}>
               {FRUITS.map(fruit => (
                 <div key={fruit.id} className={styles.barWrapper}>
@@ -155,9 +161,14 @@ const Graph1st = () => {
             정답 확인하기
           </button>
         ) : (
-          <button className={styles.checkBtn} onClick={initGame} style={{ backgroundColor: '#0984e3' }}>
-            <RefreshCw size={20} style={{ marginRight: '8px' }} /> 다시 하기
-          </button>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem', justifyContent: 'center' }}>
+            {feedback?.type === 'error' && (
+              <button className={styles.checkBtn} onClick={countAgain}>다시 세어보기</button>
+            )}
+            <button className={styles.checkBtn} onClick={initGame} style={{ backgroundColor: '#0984e3' }}>
+              <RefreshCw size={20} style={{ marginRight: '8px' }} /> 새 문제
+            </button>
+          </div>
         )}
 
         <AnimatePresence>

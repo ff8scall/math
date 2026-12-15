@@ -75,6 +75,7 @@ const TriangleExplorer4th = () => {
     }, [mode]);
 
     const checkAnswer = (ans) => {
+        if (feedback === 'correct') return;
         const finalAns = ans || userAnswer;
         if (finalAns.trim() === quizData.answer) {
             setFeedback('correct'); confetti(); updateCoins(5);

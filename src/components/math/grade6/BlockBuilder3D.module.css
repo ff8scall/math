@@ -41,7 +41,6 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    height: 450px;
     justify-content: center;
     position: relative;
 }
@@ -51,144 +50,93 @@
     color: #4A90E2;
 }
 
-.isometricGrid {
-    transform: rotateX(60deg) rotateZ(45deg);
-    transform-style: preserve-3d;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-}
-
-.gridRow {
-    display: flex;
-    gap: 2px;
-}
-
-.gridCell {
-    width: 60px;
-    height: 60px;
-    position: relative;
-    cursor: pointer;
-    transform-style: preserve-3d;
-}
-
-.baseCell {
+.isoSvg {
     width: 100%;
-    height: 100%;
-    background: rgba(74, 144, 226, 0.2);
-    border: 1px dashed rgba(74, 144, 226, 0.5);
+    max-width: 340px;
+    height: auto;
+    touch-action: manipulation;
+}
+
+.tile {
+    fill: #dbe8fa;
+    stroke: #8db5ec;
+    stroke-width: 1.5;
+    cursor: pointer;
+}
+
+.tile:hover {
+    fill: #bcd5f7;
+}
+
+.cube {
+    cursor: pointer;
+    stroke: #a97c0c;
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+}
+
+.cubeTop {
+    fill: #ffe27a;
+}
+
+.cubeFront {
+    fill: #f7c331;
+}
+
+.cubeSide {
+    fill: #dc9f17;
+}
+
+.isoLabel {
+    text-anchor: middle;
+    font-size: 14px;
+    font-weight: bold;
+    fill: #56729b;
+}
+
+.padArea {
     display: flex;
     align-items: center;
-    justify-content: center;
-    transition: background 0.2s;
+    gap: 16px;
+    margin-top: 8px;
+    color: #555;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    word-break: keep-all;
 }
 
-.gridCell:hover .baseCell {
-    background: rgba(74, 144, 226, 0.4);
+.padArea p {
+    margin: 0;
 }
 
-.plusIcon {
-    font-size: 2rem;
-    color: #4A90E2;
-    opacity: 0.5;
-    transform: rotateZ(-45deg) rotateX(-60deg); /* Counteract isometric rotation for symbol */
+.padArea strong {
+    display: block;
+    color: #2c5fa8;
+    font-size: 1.05rem;
 }
 
-.block {
-    position: absolute;
-    width: 60px;
-    height: 60px;
-    left: 0;
-    transform: translateZ(60px); 
-    /* To represent vertical stacks in 2D CSS Isometric, we move blocks visually UP and LEFT, 
-       but standard transform: translateZ() works if parent has preserve-3d.
-       Here we will use absolute positioning translated upwards. */
+.heightPad {
+    display: grid;
+    grid-template-columns: repeat(3, 44px);
+    gap: 4px;
+    flex-shrink: 0;
 }
 
-/* Simulate the 3D block faces */
-.blockTop, .blockLeft, .blockRight {
-    position: absolute;
-    box-sizing: border-box;
+.heightPad button {
+    height: 44px;
+    border: 1px solid #8db5ec;
+    border-radius: 8px;
+    background: white;
+    color: #2c5fa8;
+    font-size: 1.1rem;
+    font-weight: bold;
+    cursor: pointer;
 }
 
-/* The top of the block */
-.blockTop {
-    width: 60px;
-    height: 60px;
-    background: #FFD93D;
-    border: 2px solid #e5c130;
-    transform: translateZ(60px);
+.heightPad button:hover {
+    background: #e6f0fd;
 }
 
-/* The left side of the block */
-.blockLeft {
-    width: 60px;
-    height: 60px;
-    background: #FFB347;
-    border: 2px solid #e5c130;
-    transform-origin: bottom;
-    transform: rotateX(-90deg) translateZ(-60px);
-}
-
-/* The right side of the block */
-.blockRight {
-    width: 60px;
-    height: 60px;
-    background: #FFcc5c;
-    border: 2px solid #e5c130;
-    transform-origin: left;
-    transform: rotateY(90deg) translateZ(0px); /* Adjust based on flex */
-}
-
-
-/* Alternative simpler Pseudo-3D approach for nested divs if preserve-3d fails across browsers */
-.block {
-    transform: translateY(-40px) translateX(-40px); /* Simulated height translation per layer */
-}
-
-.blockTop {
-    background: #FFD93D;
-    transform: none;
-    z-index: 3;
-}
-.blockLeft {
-    width: 60px;
-    height: 40px; /* Simulated depth */
-    background: #e6c12e;
-    transform: skewX(-45deg) translate(20px, 60px);
-    z-index: 2;
-}
-.blockRight {
-    width: 40px;
-    height: 60px;
-    background: #ffd02c;
-    transform: skewY(-45deg) translate(60px, -20px);
-    z-index: 1;
-}
-
-/* Reverting isometric complex math to simplified pseudo-blocks: */
-.block {
-    position: absolute;
-    width: 60px;
-    height: 60px;
-    left: 0;
-    bottom: 0;
-}
-
-.blockTop {
-    width: 100%; height: 100%;
-    background: #FFD93D;
-    border: 1.5px solid #d4a700;
-}
-
-
-.clearBtn {
-    margin-top: 20px;
-    position: absolute;
-    bottom: 20px;
-}
-
-/* View Area styling */
 .viewsArea {
     background: white;
     padding: 30px;
@@ -271,4 +219,32 @@
     font-weight: bold;
     text-align: center;
     margin-top: 20px;
+}
+
+/* Phones: stack the builder above the views, with the three views side by side */
+@media (max-width: 760px) {
+    .container {
+        padding: 20px 14px;
+        border-radius: 24px;
+    }
+
+    .mainContent {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 20px;
+    }
+
+    .builderArea {
+        padding: 20px 10px;
+    }
+
+    .viewsArea {
+        padding: 16px 12px;
+    }
+
+    .viewsContainer {
+        display: flex;
+        flex-direction: row;
+        justify-content: space-between;
+        gap: 8px;
+    }
 }

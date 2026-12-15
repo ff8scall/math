@@ -1,160 +1,84 @@
-import React, { useState, useEffect } from 'react';
-import { useParams } from 'react-router-dom';
+import React, { useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
 import Button from '../common/Button';
 import PageHeader from '../common/PageHeader';
-import ParentAdBanner from '../common/ParentAdBanner';
+import PrintSheets from './PrintSheets';
+import { generateProblemSet } from '../../utils/math/wordProblemGenerator';
+import { calcTopics } from '../../utils/math/calcProblems';
+import { getWorksheetTopic, getWorksheetTopics, makeSheet } from '../../data/worksheetTopics';
 import styles from './WorksheetGenerator.module.css';
-import { generateProblemData } from '../../utils/math/wordProblemGenerator';
+
+// Without a topic in the address the sheet mixes the calculations of the grade
+const mixedLevels = (grade) => [false, true].map((isAdvanced) => ({
+    id: isAdvanced ? 'advanced' : 'basic',
+    label: isAdvanced ? '심화' : '기본',
+    makeAll: (count) => makeSheet(calcTopics[grade].map((topic) => () => topic.generate(isAdvanced)), count),
+}));
+
+const wordLevels = (grade) => [['word', '문장제 기본', 'basic'], ['word-advanced', '문장제 심화', 'advanced']].map(([id, label, difficulty]) => ({
+    id,
+    label,
+    makeAll: (count) => generateProblemSet(grade, difficulty, count).map(({ q, ans }) => ({ q, ans: String(ans) })),
+}));
+
+const topicLevels = (topic) => topic.levels.map((level) => ({ ...level, makeAll: (count) => makeSheet([level.make], count) }));
 
 const WorksheetGenerator = () => {
-    const { gradeId, grade } = useParams();
-    const effectiveGrade = gradeId || grade;
+    const { gradeId, topicId } = useParams();
+    const grade = Number(gradeId);
+    const topic = topicId && getWorksheetTopic(grade, topicId);
+    const levels = topic ? topicLevels(topic) : [...mixedLevels(grade), ...wordLevels(grade)];
+    const name = topic ? `${grade}학년 ${topic.label}` : `${grade}학년 수학`;
 
-    const [config, setConfig] = useState({
-        topic: 'mix', // 'addition', 'subtraction', 'multiplication', 'division', 'mix'
-        difficulty: 'basic', // 'basic', 'advanced'
-        count: 20,
-        title: `${effectiveGrade || ''}학년 수학 학습지`
-    });
-    const [problems, setProblems] = useState([]);
+    const [title, setTitle] = useState(`${name} 학습지`);
+    const [levelId, setLevelId] = useState(levels[0].id);
+    const [count, setCount] = useState(topic && !topic.isCalc ? 10 : 20);
+    const [showAnswers, setShowAnswers] = useState(true);
+    const [problems, setProblems] = useState(() => levels[0].makeAll(count));
 
-    useEffect(() => {
-        generateWorksheet();
-    }, [config.topic, config.count, config.difficulty, effectiveGrade]); // Auto regen on config change
-
-    const generateWorksheet = () => {
-        const newProblems = [];
-        const types = ['addition', 'subtraction', 'multiplication', 'division'];
-        const gradeNum = parseInt(effectiveGrade) || 2;
-        const difficulty = config.difficulty;
-
-        for (let i = 0; i < config.count; i++) {
-            let type = config.topic;
-            if (type === 'mix') {
-                type = types[Math.floor(Math.random() * types.length)];
-            }
-
-            let p;
-            if (type === 'word') {
-                const wordData = generateProblemData(gradeNum, difficulty);
-                p = { q: wordData.q, isWord: true };
-            } else if (gradeNum >= 3 || difficulty === 'advanced') {
-                // Higher Difficulty or Advanced mode
-                const factor = difficulty === 'advanced' ? 1.5 : 1;
-                if (type === 'addition') {
-                    p = { n1: Math.floor(Math.random() * 800 * factor) + 100, n2: Math.floor(Math.random() * 800 * factor) + 100, operator: '+' };
-                } else if (type === 'subtraction') {
-                    let a = Math.floor(Math.random() * 800 * factor) + 200;
-                    let b = Math.floor(Math.random() * (a - 100)) + 50;
-                    p = { n1: a, n2: b, operator: '-' };
-                } else if (type === 'multiplication') {
-                    const maxN2 = difficulty === 'advanced' ? 99 : 9;
-                    p = { n1: Math.floor(Math.random() * 90 * factor) + 10, n2: Math.floor(Math.random() * maxN2) + 2, operator: '×' };
-                } else { // division
-                    const maxQuotient = difficulty === 'advanced' ? 50 : 15;
-                    let divisor = Math.floor(Math.random() * 10 * factor) + 2;
-                    let quotient = Math.floor(Math.random() * maxQuotient) + 2;
-                    p = { n1: divisor * quotient, n2: divisor, operator: '÷' };
-                }
-            } else {
-                // Lower Grade Difficulty (1-2)
-                if (type === 'addition') {
-                    p = { n1: Math.floor(Math.random() * 80) + 10, n2: Math.floor(Math.random() * 80) + 10, operator: '+' };
-                } else if (type === 'subtraction') {
-                    let a = Math.floor(Math.random() * 90) + 10;
-                    let b = Math.floor(Math.random() * (a - 1)) + 1;
-                    p = { n1: a, n2: b, operator: '-' };
-                } else if (type === 'multiplication') {
-                    p = { n1: Math.floor(Math.random() * 8) + 2, n2: Math.floor(Math.random() * 9) + 1, operator: '×' };
-                } else { // division
-                    let divisor = Math.floor(Math.random() * 8) + 2;
-                    let quotient = Math.floor(Math.random() * 9) + 1;
-                    p = { n1: divisor * quotient, n2: divisor, operator: '÷' };
-                }
-            }
-            newProblems.push({ ...p, id: i });
-        }
-        setProblems(newProblems);
-    };
-
-    const handlePrint = () => {
-        window.print();
+    const refresh = (nextLevel = levelId, nextCount = count) => {
+        setLevelId(nextLevel);
+        setCount(nextCount);
+        setProblems(levels.find((level) => level.id === nextLevel).makeAll(nextCount));
     };
 
     return (
         <div className={styles.container}>
             <PageHeader />
-            {/* Screen-only Controls */}
             <div className={styles.controls}>
-                <h2 className={styles.screenTitle}>🖨️ {effectiveGrade}학년 수학 학습지 만들기</h2>
                 <div className={styles.configRow}>
-                    <label>제목: <input type="text" value={config.title} onChange={(e) => setConfig({ ...config, title: e.target.value })} /></label>
-                    <label>종류:
-                        <select value={config.topic} onChange={(e) => setConfig({ ...config, topic: e.target.value })}>
-                            <option value="mix">연산 모두 섞어서</option>
-                            <option value="addition">덧셈</option>
-                            <option value="subtraction">뺄셈</option>
-                            <option value="multiplication">곱셈</option>
-                            <option value="division">나눗셈</option>
-                            <option value="word">사고력 문장제</option>
-                        </select>
-                    </label>
-                    <label>난이도:
-                        <select value={config.difficulty} onChange={(e) => setConfig({ ...config, difficulty: e.target.value })}>
-                            <option value="basic">기본</option>
-                            <option value="advanced">심화 도전</option>
-                        </select>
-                    </label>
+                    <label>제목: <input type="text" value={title} onChange={(e) => setTitle(e.target.value)} /></label>
+                    {levels.length > 1 && (
+                        <label>종류:
+                            <select value={levelId} onChange={(e) => refresh(e.target.value)}>
+                                {levels.map((level) => <option key={level.id} value={level.id}>{level.label}</option>)}
+                            </select>
+                        </label>
+                    )}
                     <label>문제 수:
-                        <select value={config.count} onChange={(e) => setConfig({ ...config, count: Number(e.target.value) })}>
-                            <option value={10}>10문제</option>
-                            <option value={20}>20문제</option>
-                            <option value={30}>30문제</option>
+                        <select value={count} onChange={(e) => refresh(levelId, Number(e.target.value))}>
+                            {[10, 20, 30].map((n) => <option key={n} value={n}>{n}문제</option>)}
                         </select>
+                    </label>
+                    <label>
+                        <input type="checkbox" checked={showAnswers} onChange={(e) => setShowAnswers(e.target.checked)} /> 정답지 포함
                     </label>
                 </div>
                 <div className={styles.btnRow}>
-                    <Button onClick={generateWorksheet} variant="secondary">새로운 문제 만들기</Button>
-                    <Button onClick={handlePrint}>인쇄 / PDF 저장</Button>
-                </div>
-                
-                {/* 광고 배너 (출력 영역 밖) */}
-                <ParentAdBanner />
-            </div>
-
-            {/* Printable Area (A4 Preview) */}
-            <div className={styles.sheetPage} id="printable-area">
-                <div className={styles.sheetHeader}>
-                    <h2 className={styles.sheetTitle}>{config.title}</h2>
-                    <div className={styles.sheetMeta}>
-                        <span>이름: _______________</span>
-                        <span>날짜: _______________</span>
-                        <span>점수: _______ / {config.count}</span>
-                    </div>
+                    <Button onClick={() => refresh()} variant="secondary">새로운 문제 만들기</Button>
+                    <Button onClick={() => window.print()}>인쇄 / PDF 저장</Button>
                 </div>
 
-                <div className={`${styles.problemGrid} ${config.topic === 'word' ? styles.wordProblemGrid : ''}`}>
-                    {problems.map((p, index) => (
-                        <div key={p.id} className={`${styles.problemItem} ${p.isWord ? styles.wordProblemItem : ''}`}>
-                            <div className={styles.problemNum}>{index + 1}.</div>
-                            {p.isWord ? (
-                                <div className={styles.wordContent}>
-                                    <div>{p.q}</div>
-                                    <div className={styles.wordAnswerSpace}>답: ____________________</div>
-                                </div>
-                            ) : (
-                                <div className={styles.equation}>
-                                    {p.n1} {p.operator} {p.n2} =
-                                </div>
-                            )}
-                        </div>
+                <nav className={styles.topicLinks} aria-label="단원별 학습지">
+                    <strong>{topic ? '다른 단원 학습지' : '단원을 골라 만들기'}</strong>
+                    {topic && <Link to={`/grade/${grade}/worksheet`}>연산 모두 섞기</Link>}
+                    {getWorksheetTopics(grade).filter((t) => t !== topic).map((t) => (
+                        <Link key={t.id} to={`/grade/${grade}/worksheet/${t.id}`}>{t.label}</Link>
                     ))}
-                </div>
-
-                <div className={styles.sheetFooter}>
-                    매쓰 펫토리 (Math Petory) - 매일매일 조금씩 성장해요!
-                </div>
+                </nav>
             </div>
+
+            <PrintSheets title={title} problems={problems} showAnswers={showAnswers} />
         </div>
     );
 };

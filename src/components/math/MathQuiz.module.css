@@ -18,8 +18,8 @@
 
 .topicGrid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 20px;
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap: 16px;
 }
 
 .topicBtn {
@@ -95,6 +95,8 @@
 }
 
 .questionText {
+    white-space: pre-line;
+    word-break: keep-all;
     color: #333;
     font-size: 2rem;
     text-align: center;
@@ -702,4 +704,171 @@
     0%, 100% { transform: translateY(0) rotate(0deg) scale(1); }
     25% { transform: translateY(-30px) rotate(-10deg) scale(1.2); }
     75% { transform: translateY(-30px) rotate(10deg) scale(1.2); }
+}
+
+@media (max-width: 760px) {
+    .topicGrid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+    .topicBtn {
+        padding: 18px 8px;
+        font-size: 1.15rem;
+    }
+    .modeGrid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.topicLabel {
+    margin-bottom: 14px;
+    color: #1864ab;
+    font-weight: bold;
+}
+
+.choices {
+    display: grid;
+    gap: 12px;
+    max-width: 450px;
+    margin: 0 auto 12px;
+}
+
+.formatHint {
+    margin: -8px 0 0;
+    color: #666;
+    font-size: 0.95rem;
+    word-break: keep-all;
+}
+
+.lessonLink {
+    display: inline-block;
+    margin-top: 16px;
+    color: #1864ab;
+}
+
+@media (max-width: 600px) {
+    .container {
+        padding: 16px 0;
+    }
+
+    .quizCard {
+        padding: 24px 18px;
+    }
+
+    .topicGrid {
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+    }
+
+    .topicBtn {
+        padding: 18px 8px;
+        font-size: 1.1rem;
+        word-break: keep-all;
+    }
+
+    .icon {
+        font-size: 2.2rem;
+    }
+
+    .questionText {
+        font-size: 1.5rem;
+    }
+}
+
+/* Phone paddings */
+@media (max-width: 600px) {
+    .answerBox,
+    .wordProblemText,
+    .hintBox,
+    .explanationBox,
+    .prepCard,
+    .strategyItem,
+    .strategyDetail,
+    .exampleText,
+    .tipSection,
+    .hardStrategyItem,
+    .rewardBanner {
+        padding: 16px 14px;
+    }
+}
+
+@media (max-width: 600px) {
+    .header {
+        gap: 10px;
+    }
+
+    .scoreBadge {
+        padding: 8px 12px;
+        font-size: 1rem;
+    }
+}
+
+.progress {
+    height: 10px;
+    margin-bottom: 20px;
+    overflow: hidden;
+    background: #eee;
+    border-radius: 5px;
+}
+
+.progress span {
+    display: block;
+    height: 100%;
+    background: var(--secondary-color);
+    transition: width 0.3s;
+}
+
+.resultScore {
+    margin: 8px 0;
+    font-size: 1.7rem;
+}
+
+.resultText {
+    margin-bottom: 24px;
+    font-size: 1.1rem;
+}
+
+.missedBox {
+    margin-bottom: 24px;
+    padding: 18px;
+    text-align: left;
+    background: #fffdf0;
+    border-radius: 14px;
+}
+
+.missedList {
+    display: grid;
+    gap: 14px;
+    margin-top: 10px;
+    padding-left: 1.4rem;
+}
+
+.missedQuestion {
+    font-weight: 700;
+    white-space: pre-line;
+}
+
+.missedExp {
+    color: var(--text-sub);
+}
+
+.resultActions {
+    display: grid;
+    gap: 10px;
+    max-width: 450px;
+    margin: 0 auto;
+}
+
+.resultLinks {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px 20px;
+    margin-top: 20px;
+}
+
+.resultLinks a {
+    padding: 6px 0;
+    color: #1a56b0;
+    text-decoration: underline;
 }

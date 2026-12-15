@@ -46,7 +46,7 @@ const AreaFormulaDeriver = () => {
 
     return (
         <div className={styles.container}>
-            <PageHeader title="도형 가위질! (넓이 공식 유도기)" grade="5" />
+            <PageHeader title="도형 가위질! (넓이 공식 유도기)" />
 
             <div className={styles.workspace}>
                 <header className={styles.intro}>
@@ -146,8 +146,8 @@ const AreaFormulaDeriver = () => {
                                             animate={{ 
                                                 opacity: 1, 
                                                 scale: 1,
-                                                x: isMovedTri ? 150 : 50,
-                                                y: isMovedTri ? -200 : 50, // Move up and right relative to origin, then rotate
+                                                x: isMovedTri ? 450 : 50,
+                                                y: isMovedTri ? 200 : 50, // Half turn around the middle of the right side
                                                 rotate: isMovedTri ? 180 : 0
                                             }}
                                             style={{

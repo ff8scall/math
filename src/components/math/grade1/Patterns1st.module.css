@@ -167,3 +167,12 @@
   font-weight: 700;
   color: #2d3436;
 }
+
+/* Phone paddings */
+@media (max-width: 600px) {
+    .container,
+    .gameArea,
+    .successMessage {
+        padding: 16px 14px;
+    }
+}

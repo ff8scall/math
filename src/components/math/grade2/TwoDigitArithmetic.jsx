@@ -1,10 +1,11 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Button from '../../common/Button';
 import confetti from 'canvas-confetti';
 import { updateCoins } from '../../../utils/storage/storageManager';
 import { JsonLd, generateCourseSchema } from '../../seo/JsonLd';
 import PageHeader from '../../common/PageHeader';
+import { fixNumberParticles } from '../../../utils/math/particles';
 import styles from './TwoDigitArithmetic.module.css';
 
 const TwoDigitArithmetic = () => {
@@ -21,12 +22,14 @@ const TwoDigitArithmetic = () => {
     const [userAnswer, setUserAnswer] = useState('');
     const [feedback, setFeedback] = useState(null);
     const [showAnswer, setShowAnswer] = useState(false);
+    const nextTimer = useRef(null);
 
     // Logic for Explore
     const reset = () => { setStep(0); };
     const nextStep = () => {
-        if (step < 2) setStep(step + 1);
-        else if (step === 2) confetti();
+        if (step === 2) return reset();
+        if (step === 1) confetti();
+        setStep(step + 1);
     };
 
     const t1 = Math.floor(num1 / 10);
@@ -34,6 +37,7 @@ const TwoDigitArithmetic = () => {
     const t2 = Math.floor(num2 / 10);
     const o2 = num2 % 10;
 
+    const cannotSubtract = operation === 'subtraction' && num1 < num2;
     const opResult = operation === 'addition' ? num1 + num2 : num1 - num2;
     const finalOnes = operation === 'addition' ? (o1 + o2) % 10 : (o1 < o2 ? 10 + o1 - o2 : o1 - o2);
     const finalTens = operation === 'addition' ? Math.floor(opResult / 10) : Math.floor(opResult / 10);
@@ -42,6 +46,8 @@ const TwoDigitArithmetic = () => {
     const needBorrow = operation === 'subtraction' && (o1 < o2);
 
     const generateQuiz = () => {
+        // A pending timer would replace this question with one for the old operation
+        clearTimeout(nextTimer.current);
         let a, b;
         if (operation === 'addition') {
             a = Math.floor(Math.random() * 80) + 10;
@@ -52,17 +58,19 @@ const TwoDigitArithmetic = () => {
         }
         setQuizData({
             num1: a, num2: b, op: operation === 'addition' ? '+' : '-',
-            answer: operation === 'addition' ? a + b : a - b
+            answer: operation === 'addition' ? a + b : a - b,
+            explanation: fixNumberParticles(operation === 'addition' ? `${a} + ${b} = ${a + b}이에요.` : `${a} - ${b} = ${a - b}이에요.`)
         });
         setUserAnswer(''); setFeedback(null); setShowAnswer(false);
     };
 
-    useEffect(() => { if (mode === 'practice' && !quizData) generateQuiz(); }, [mode, operation]);
+    useEffect(() => { if (mode === 'practice' && quizData?.op !== (operation === 'addition' ? '+' : '-')) generateQuiz(); }, [mode, operation]);
 
     const checkAnswer = () => {
+        if (feedback === 'correct') return;
         if (parseInt(userAnswer) === quizData.answer) {
             setFeedback('correct'); confetti(); updateCoins(10);
-            setTimeout(generateQuiz, 2000);
+            nextTimer.current = setTimeout(generateQuiz, 2000);
         } else {
             setFeedback('incorrect');
         }
@@ -134,14 +142,15 @@ const TwoDigitArithmetic = () => {
 
                     <div className={styles.explanation}>
                         <p>
-                            {step === 0 && "일의 자리부터 계산을 시작해볼까요?"}
+                            {cannotSubtract && "앞의 수가 뒤의 수보다 작으면 뺄 수 없어요. 숫자를 바꿔볼까요?"}
+                            {step === 0 && !cannotSubtract && "일의 자리부터 계산을 시작해볼까요?"}
                             {step === 1 && (operation === 'addition'
-                                ? `${o1} + ${o2} = ${o1 + o2}. ${needCarry ? "10이 넘어서 십의 자리로 1을 보내요!" : "일의 자리에 써주세요."}`
-                                : `${o1}에서 ${o2}를 ${needBorrow ? "뺄 수 없어서 십의 자리에서 10을 빌려와요!" : "빼주세요."}`)}
+                                ? `${o1} + ${o2} = ${o1 + o2}. ${needCarry ? "10이거나 10보다 크면 십의 자리로 1을 받아올려요!" : "일의 자리에 써주세요."}`
+                                : fixNumberParticles(`${o1}에서 ${o2}를 ${needBorrow ? "뺄 수 없어서 십의 자리에서 10을 빌려와요!" : "빼주세요."}`))}
                             {step === 2 && "이제 십의 자리를 계산하면 끝! 정말 잘했어요!"}
                         </p>
-                        <Button onClick={nextStep} size="large">
-                            {step === 2 ? "새로고침" : "다음 단계 👉"}
+                        <Button onClick={nextStep} disabled={cannotSubtract} size="large">
+                            {step === 2 ? "처음부터 다시" : "다음 단계 👉"}
                         </Button>
                     </div>
 
@@ -168,16 +177,25 @@ const TwoDigitArithmetic = () => {
                                 value={userAnswer}
                                 onChange={(e) => setUserAnswer(e.target.value)}
                                 placeholder="정답"
-                                onKeyDown={(e) => e.key === 'Enter' && checkAnswer()}
+                                onKeyDown={(e) => e.key === 'Enter' && userAnswer && checkAnswer()}
+                                disabled={feedback === 'correct' || showAnswer}
                                 className={styles.input}
                             />
-                            <Button onClick={checkAnswer} fullWidth size="large" variant="primary">정답 확인</Button>
+                            <Button onClick={checkAnswer} disabled={!userAnswer || feedback === 'correct' || showAnswer} fullWidth size="large" variant="primary">정답 확인</Button>
+                            {!showAnswer && feedback !== 'correct' && (
+                                <Button onClick={() => { setShowAnswer(true); setFeedback('skipped'); }} variant="ghost" fullWidth size="medium">💡 잘 모르겠어요</Button>
+                            )}
 
                             <AnimatePresence>
                                 {feedback === 'correct' && <motion.div className={styles.feedbackCorrect}>🎉 정답입니다! (+10 코인)</motion.div>}
                                 {feedback === 'incorrect' && <motion.div className={styles.feedbackIncorrect}>😅 다시 계산해볼까요?</motion.div>}
-                                {showAnswer && <div className={styles.answerBox}>정답: {quizData.answer}</div>}
                             </AnimatePresence>
+                            {showAnswer && (
+                                <div>
+                                    <div className={styles.answerBox}><p><strong>정답:</strong> {quizData.answer}</p><p>{quizData.explanation}</p></div>
+                                    <Button onClick={generateQuiz} size="large">다음 문제</Button>
+                                </div>
+                            )}
                         </div>
                     )}
                 </div>

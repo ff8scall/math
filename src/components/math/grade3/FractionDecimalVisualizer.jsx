@@ -11,6 +11,7 @@ const FractionDecimalVisualizer = () => {
     const [showLabels, setShowLabels] = useState(true);
 
     const ratio = currentValue / divisions;
+    const isExact = (currentValue * 100) % divisions === 0; // otherwise two decimals are rounded
     const decimal = ratio.toFixed(2).replace(/\.?0+$/, ''); // Clean zeros
 
     const handleLineClick = (e) => {
@@ -23,13 +24,13 @@ const FractionDecimalVisualizer = () => {
 
     return (
         <div className={styles.container}>
-            <PageHeader title="분수와 소수의 만남" grade="3" />
+            <PageHeader title="분수와 소수의 만남" />
             
             <div className={styles.titleArea}>
                 <p className={styles.subtitle}>수직선 위에서 분수와 소수가 같은 곳에 살고 있다는 것을 발견해봐요!</p>
             </div>
 
-            <main className={styles.visualizerBox}>
+            <div className={styles.visualizerBox}>
                 <div className={styles.numberLineContainer} onClick={handleLineClick}>
                     {/* Main Background Line */}
                     <div className={styles.mainLine}></div>
@@ -71,7 +72,7 @@ const FractionDecimalVisualizer = () => {
                         {/* Tooltip can be added here if needed */}
                     </motion.div>
                 </div>
-            </main>
+            </div>
 
             <section className={styles.controls}>
                 <div className={styles.controlCard}>
@@ -89,7 +90,7 @@ const FractionDecimalVisualizer = () => {
                         className={styles.slider}
                     />
                     <div className={styles.buttonGroup}>
-                        <Button onClick={() => setDivisions(10)} variant={divisions === 10 ? 'primary' : 'outline'}>10칸 (소수 학습 최적)</Button>
+                        <Button onClick={() => { setDivisions(10); setCurrentValue(Math.min(10, currentValue)); }} variant={divisions === 10 ? 'primary' : 'outline'}>10칸 (소수 학습 최적)</Button>
                     </div>
                 </div>
 
@@ -114,12 +115,12 @@ const FractionDecimalVisualizer = () => {
                         </div>
                     </div>
                     
-                    <div className={styles.equals}>=</div>
+                    <div className={styles.equals}>{isExact ? '=' : '≈'}</div>
 
                     <div className={styles.valBox}>
                         <span className={styles.valLabel}>소수로 표현하면?</span>
                         <div className={styles.decimalBig}>
-                            {divisions === 10 ? (currentValue / 10).toFixed(1) : (currentValue / divisions).toFixed(2)}
+                            {isExact ? '' : '약 '}{divisions === 10 ? (currentValue / 10).toFixed(1) : (currentValue / divisions).toFixed(2)}
                         </div>
                     </div>
                 </div>
@@ -128,13 +129,13 @@ const FractionDecimalVisualizer = () => {
                     {divisions === 10 ? (
                         <p>
                             전체 1을 똑같이 <strong>10칸</strong>으로 나눈 것 중의 <strong>{currentValue}칸</strong>은 
-                            분수로 <strong>{currentValue}/10</strong>이라 쓰고, 소수로는 <strong>{(currentValue/10).toFixed(1)}</strong>이라고 읽어요. 
+                            분수로 쓰면 <strong>{currentValue}/10</strong>, 소수로 쓰면 <strong>{(currentValue/10).toFixed(1)}</strong>입니다. 
                             둘은 이름만 다를 뿐 수직선 위에서 같은 크기를 가리킨답니다!
                         </p>
                     ) : (
                         <p>
                             전체를 {divisions}칸으로 나누었을 때의 {currentValue}칸입니다. 
-                            보통 소수는 전체를 <strong>10칸, 100칸</strong>으로 나누었을 때 사용하기 편리한 숫지예요.
+                            보통 소수는 전체를 <strong>10칸, 100칸</strong>으로 나누었을 때 사용하기 편리한 숫자예요.
                         </p>
                     )}
                 </div>

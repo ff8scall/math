@@ -11,6 +11,9 @@ const Cuboids5th = () => {
     const [h, setH] = useState(60);  // Height
     const [rotate, setRotate] = useState({ x: -20, y: 35 });
 
+    // Every face is centred on the same point, then pushed outwards
+    const faceBox = (width, height) => ({ width, height, top: 0, left: 0, marginLeft: -width / 2, marginTop: -height / 2 });
+
     const surfaceArea = 2 * (l * w + w * h + h * l);
 
     return (
@@ -18,7 +21,7 @@ const Cuboids5th = () => {
             <PageHeader />
             <header className={styles.header}>
                 <h2 className={styles.title}>5학년 수학: 직육면체 원리 탐험</h2>
-                <p className={styles.subtitle}>입체도형의 부피와 겉넓이를 입체적으로 이해해봐요!</p>
+                <p className={styles.subtitle}>직육면체를 돌려 보며 면과 겉넓이를 알아봐요!</p>
             </header>
 
             <div className={styles.mainLayout}>
@@ -30,12 +33,12 @@ const Cuboids5th = () => {
                             transition={{ type: 'spring', stiffness: 50 }}
                         >
                             {/* Faces */}
-                            <div className={`${styles.face} ${styles.front}`} style={{ width: l, height: h, transform: `translateZ(${w/2}px)` }}>앞</div>
-                            <div className={`${styles.face} ${styles.back}`} style={{ width: l, height: h, transform: `rotateY(180deg) translateZ(${w/2}px)` }}>뒤</div>
-                            <div className={`${styles.face} ${styles.right}`} style={{ width: w, height: h, transform: `rotateY(90deg) translateZ(${l/2}px)` }}>우</div>
-                            <div className={`${styles.face} ${styles.left}`} style={{ width: w, height: h, transform: `rotateY(-90deg) translateZ(${l/2}px)` }}>좌</div>
-                            <div className={`${styles.face} ${styles.top}`} style={{ width: l, height: w, transform: `rotateX(90deg) translateZ(${h/2}px)` }}>상</div>
-                            <div className={`${styles.face} ${styles.bottom}`} style={{ width: l, height: w, transform: `rotateX(-90deg) translateZ(${h/2}px)` }}>하</div>
+                            <div className={`${styles.face} ${styles.front}`} style={{ ...faceBox(l, h), transform: `translateZ(${w/2}px)` }}>앞</div>
+                            <div className={`${styles.face} ${styles.back}`} style={{ ...faceBox(l, h), transform: `rotateY(180deg) translateZ(${w/2}px)` }}>뒤</div>
+                            <div className={`${styles.face} ${styles.right}`} style={{ ...faceBox(w, h), transform: `rotateY(90deg) translateZ(${l/2}px)` }}>우</div>
+                            <div className={`${styles.face} ${styles.left}`} style={{ ...faceBox(w, h), transform: `rotateY(-90deg) translateZ(${l/2}px)` }}>좌</div>
+                            <div className={`${styles.face} ${styles.top}`} style={{ ...faceBox(l, w), transform: `rotateX(90deg) translateZ(${h/2}px)` }}>상</div>
+                            <div className={`${styles.face} ${styles.bottom}`} style={{ ...faceBox(l, w), transform: `rotateX(-90deg) translateZ(${h/2}px)` }}>하</div>
                         </motion.div>
                     </div>
 
@@ -47,7 +50,7 @@ const Cuboids5th = () => {
 
                 <div className={styles.sidebar}>
                     <div className={styles.controlCard}>
-                        <h3>📏 크기 조절 (px)</h3>
+                        <h3>📏 크기 조절 (cm)</h3>
                         <div className={styles.inputItem}>
                             <label>가로 (Length): {l}</label>
                             <input type="range" min="40" max="150" value={l} onChange={(e) => setL(parseInt(e.target.value))} />
@@ -64,7 +67,7 @@ const Cuboids5th = () => {
 
                     <div className={styles.statsCard}>
                         <h3>📐 계산 결과</h3>
-                        <p>겉넓이: <strong>{surfaceArea.toLocaleString()} px²</strong></p>
+                        <p>겉넓이: <strong>{surfaceArea.toLocaleString()} cm²</strong></p>
                         <p>입체도형 요소:</p>
                         <ul>
                             <li>면의 개수: <strong>6개</strong></li>

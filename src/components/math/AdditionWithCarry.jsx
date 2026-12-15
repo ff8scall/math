@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Button from '../common/Button';
 import PageHeader from '../common/PageHeader';
@@ -6,6 +6,20 @@ import confetti from 'canvas-confetti';
 import { JsonLd, generateHowToSchema } from '../seo/JsonLd';
 
 import { updateCoins } from '../../utils/storage/storageManager';
+
+const CARRY_COUNT = { '1-carry': 1, '2-carries': 2, '3-carries': 3 };
+
+const countCarries = (a, b) => {
+    let carry = 0;
+    let count = 0;
+    while (a || b) {
+        carry = (a % 10) + (b % 10) + carry >= 10 ? 1 : 0;
+        count += carry;
+        a = Math.floor(a / 10);
+        b = Math.floor(b / 10);
+    }
+    return count;
+};
 
 const AdditionWithCarry = () => {
     // Mode: 'explore' or 'practice'
@@ -20,6 +34,7 @@ const AdditionWithCarry = () => {
     const [practiceData, setPracticeData] = useState(null);
     const [userAnswer, setUserAnswer] = useState('');
     const [feedback, setFeedback] = useState(null);
+    const nextTimer = useRef(null);
 
     // --- Explore Logic ---
     const h1 = Math.floor(num1 / 100);
@@ -56,27 +71,17 @@ const AdditionWithCarry = () => {
     const [difficulty, setDifficulty] = useState('random'); // '1-carry', '2-carries', '3-carries', 'missing-digit'
 
     // --- Practice Logic ---
-    const startPractice = () => {
-        let n1, n2, type = 'normal';
+    // State set in the same click is not readable yet, so the buttons pass the level in
+    const startPractice = (level = difficulty) => {
+        clearTimeout(nextTimer.current);
+        const type = level === 'missing-digit' ? 'missing' : 'normal';
+        const carries = CARRY_COUNT[level];
+        let n1, n2;
 
-        if (difficulty === '1-carry') {
-            n1 = Math.floor(Math.random() * 400) + 100;
-            n2 = Math.floor(Math.random() * 400) + 100;
-            // Ensure at least one carry but not three
-        } else if (difficulty === '2-carries') {
-            n1 = Math.floor(Math.random() * 400) + 500;
-            n2 = Math.floor(Math.random() * 400) + 100;
-        } else if (difficulty === '3-carries') {
-            n1 = Math.floor(Math.random() * 400) + 555;
-            n2 = Math.floor(Math.random() * 400) + 445;
-        } else if (difficulty === 'missing-digit') {
-            type = 'missing';
+        do {
             n1 = Math.floor(Math.random() * 800) + 100;
             n2 = Math.floor(Math.random() * 800) + 100;
-        } else {
-            n1 = Math.floor(Math.random() * 800) + 100;
-            n2 = Math.floor(Math.random() * 800) + 100;
-        }
+        } while (carries && countCarries(n1, n2) !== carries);
 
         setPracticeData({ n1, n2, type });
         setUserAnswer('');
@@ -85,13 +90,13 @@ const AdditionWithCarry = () => {
 
 
     const checkAnswer = () => {
-        if (!practiceData) return;
+        if (!practiceData || feedback === 'correct') return;
         const correct = practiceData.n1 + practiceData.n2;
         if (parseInt(userAnswer) === correct) {
             setFeedback('correct');
             confetti();
             updateCoins(15);
-            setTimeout(startPractice, 2000);
+            nextTimer.current = setTimeout(startPractice, 2000);
         } else {
             setFeedback('incorrect');
         }
@@ -104,7 +109,7 @@ const AdditionWithCarry = () => {
 
 
     return (
-        <div style={{ padding: '30px', maxWidth: '900px', margin: '0 auto', textAlign: 'center' }}>
+        <div style={{ padding: 'clamp(0px, 4vw - 15px, 30px)', maxWidth: '900px', margin: '0 auto', textAlign: 'center' }}>
             <div style={{ display: 'flex', justifyContent: 'center', gap: '20px', marginBottom: '30px' }}>
                 <Button onClick={() => setMode('explore')} variant={mode === 'explore' ? 'primary' : 'secondary'}>🔍 원리 탐험</Button>
                 <Button onClick={() => setMode('practice')} variant={mode === 'practice' ? 'primary' : 'secondary'}>✏️ 실전 연습</Button>
@@ -115,9 +120,9 @@ const AdditionWithCarry = () => {
                     <PageHeader />
                     <p style={{ marginBottom: '40px', color: '#666', minHeight: '3em' }}>
                         {step === 0 && "3학년 수학의 핵심! 세 자리 수 덧셈을 시작해볼까요? 일의 자리부터 더해요."}
-                        {step === 1 && `일의 자리: ${o1} + ${o2} = ${onesSum}. 10이 넘으면 십의 자리로 1을 보내요!`}
-                        {step === 2 && `십의 자리: ${t1} + ${t2} + ${carry1}(받아올림) = ${tensSum}. 또 10이 넘으면 백의 자리로!`}
-                        {step === 3 && `백의 자리: ${h1} + ${h2} ${carry2 > 0 ? ` + ${carry2}(받아올림)` : ""} 를 계산해요.`}
+                        {step === 1 && `일의 자리: ${o1} + ${o2} = ${onesSum}. 10이거나 10보다 크면 십의 자리로 1을 보내요!`}
+                        {step === 2 && `십의 자리: ${t1} + ${t2}${carry1 > 0 ? ` + ${carry1}(받아올림)` : ""} = ${tensSum}. 이번에도 10이거나 10보다 크면 백의 자리로 1을 보내요!`}
+                        {step === 3 && `백의 자리를 계산해요: ${h1} + ${h2}${carry2 > 0 ? ` + ${carry2}(받아올림)` : ""}`}
                         {step === 4 && `정답은 ${num1 + num2}입니다! 정말 잘했어요!`}
                     </p>
 
@@ -184,15 +189,15 @@ const AdditionWithCarry = () => {
                     <PageHeader title="세 자리 수 덧셈 실전 연습" />
 
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '20px', justifyContent: 'center' }}>
-                        <Button onClick={() => { setDifficulty('random'); startPractice(); }} size="small" variant={difficulty === 'random' ? 'primary' : 'outline'}>랜덤</Button>
-                        <Button onClick={() => { setDifficulty('1-carry'); startPractice(); }} size="small" variant={difficulty === '1-carry' ? 'primary' : 'outline'}>받아올림 1회</Button>
-                        <Button onClick={() => { setDifficulty('2-carries'); startPractice(); }} size="small" variant={difficulty === '2-carries' ? 'primary' : 'outline'}>받아올림 2회</Button>
-                        <Button onClick={() => { setDifficulty('3-carries'); startPractice(); }} size="small" variant={difficulty === '3-carries' ? 'primary' : 'outline'}>받아올림 3회</Button>
-                        <Button onClick={() => { setDifficulty('missing-digit'); startPractice(); }} size="small" variant={difficulty === 'missing-digit' ? 'primary' : 'outline'}>빈칸 채우기</Button>
+                        <Button onClick={() => { setDifficulty('random'); startPractice('random'); }} size="small" variant={difficulty === 'random' ? 'primary' : 'outline'}>랜덤</Button>
+                        <Button onClick={() => { setDifficulty('1-carry'); startPractice('1-carry'); }} size="small" variant={difficulty === '1-carry' ? 'primary' : 'outline'}>받아올림 1회</Button>
+                        <Button onClick={() => { setDifficulty('2-carries'); startPractice('2-carries'); }} size="small" variant={difficulty === '2-carries' ? 'primary' : 'outline'}>받아올림 2회</Button>
+                        <Button onClick={() => { setDifficulty('3-carries'); startPractice('3-carries'); }} size="small" variant={difficulty === '3-carries' ? 'primary' : 'outline'}>받아올림 3회</Button>
+                        <Button onClick={() => { setDifficulty('missing-digit'); startPractice('missing-digit'); }} size="small" variant={difficulty === 'missing-digit' ? 'primary' : 'outline'}>빈칸 채우기</Button>
                     </div>
 
                     {practiceData && (
-                        <div style={{ backgroundColor: 'white', padding: '30px', borderRadius: '20px', boxShadow: '0 5px 15px rgba(0,0,0,0.1)' }}>
+                        <div style={{ backgroundColor: 'white', padding: 'clamp(14px, 4vw, 30px)', borderRadius: '20px', boxShadow: '0 5px 15px rgba(0,0,0,0.1)' }}>
                             <div style={{ fontSize: '3.5rem', fontWeight: 'bold', fontFamily: 'monospace', marginBottom: '30px', textAlign: 'right', paddingRight: '40px', letterSpacing: '10px' }}>
                                 <div>
                                     {practiceData.type === 'missing'
@@ -215,21 +220,24 @@ const AdditionWithCarry = () => {
                                         <input
                                             type="number"
                                             placeholder="첫번째 ?"
+                                            value={practiceData.u1 || ''}
                                             onChange={(e) => setPracticeData({ ...practiceData, u1: e.target.value })}
                                             style={{ width: '100px', padding: '10px', fontSize: '1.2rem', textAlign: 'center' }}
                                         />
                                         <input
                                             type="number"
                                             placeholder="두번째 ?"
+                                            value={practiceData.u2 || ''}
                                             onChange={(e) => setPracticeData({ ...practiceData, u2: e.target.value })}
                                             style={{ width: '100px', padding: '10px', fontSize: '1.2rem', textAlign: 'center' }}
                                         />
                                     </div>
                                     <Button onClick={() => {
+                                        if (feedback === 'correct') return;
                                         const d1 = practiceData.n1.toString()[1];
                                         const d2 = practiceData.n2.toString()[2];
                                         if (practiceData.u1 === d1 && practiceData.u2 === d2) {
-                                            setFeedback('correct'); confetti(); updateCoins(20); setTimeout(startPractice, 2000);
+                                            setFeedback('correct'); confetti(); updateCoins(20); nextTimer.current = setTimeout(startPractice, 2000);
                                         } else { setFeedback('incorrect'); }
                                     }} size="large" fullWidth style={{ marginTop: '20px' }}>정답 확인</Button>
                                 </div>
@@ -254,7 +262,7 @@ const AdditionWithCarry = () => {
                 </div>
             )}
 
-            <article style={{ marginTop: '80px', textAlign: 'left', lineHeight: '1.8', backgroundColor: '#f9f9f9', padding: '30px', borderRadius: '15px' }}>
+            <article style={{ marginTop: '80px', textAlign: 'left', lineHeight: '1.8', backgroundColor: '#f9f9f9', padding: 'clamp(14px, 4vw, 30px)', borderRadius: '15px' }}>
                 <h3>📚 3학년 수학: 세 자리 수 덧셈 가이드</h3>
                 <p>
                     3학년 1학기 첫 단원에서 배우는 <strong>세 자리 수의 덧셈</strong>은 자릿값의 개념을 확장하는 중요한 과정입니다.
@@ -264,14 +272,14 @@ const AdditionWithCarry = () => {
                 <h4 style={{ marginTop: '20px' }}>💡 학습 팁</h4>
                 <ol style={{ paddingLeft: '20px' }}>
                     <li><strong>일의 자리부터:</strong> 항상 오른쪽 끝에서부터 왼쪽으로 이동하며 계산합니다.</li>
-                    <li><strong>받아올림 표시:</strong> 10이 넘으면 윗자리에 작게 '1'을 적어주는 습관이 실수를 줄여줍니다.</li>
+                    <li><strong>받아올림 표시:</strong> 10이거나 10보다 크면 윗자리에 작게 '1'을 적어주는 습관이 실수를 줄여줍니다.</li>
                     <li><strong>어림하기:</strong> 계산 전 "답이 대략 얼마쯤 될까?"(예: 150+260은 약 410쯤)라고 생각해보면 큰 실수를 방지할 수 있습니다.</li>
                 </ol>
             </article>
 
             <JsonLd data={generateHowToSchema("세 자리 수 덧셈 하는 법", [
-                { title: "일의 자리 계산", text: "일의 자리 숫자를 더하고 10이 넘으면 십의 자리로 1을 넘깁니다." },
-                { title: "십의 자리 계산", text: "십의 자리 숫자들과 받아올림한 1을 더합니다. 10이 넘으면 백의 자리로 넘깁니다." },
+                { title: "일의 자리 계산", text: "일의 자리 숫자를 더하고 10이거나 10보다 크면 십의 자리로 1을 넘깁니다." },
+                { title: "십의 자리 계산", text: "십의 자리 숫자들과 받아올림한 1을 더합니다. 10이거나 10보다 크면 백의 자리로 1을 넘깁니다." },
                 { title: "백의 자리 계산", text: "백의 자리 숫자들과 받아올림한 1을 모두 더해 마무리합니다." }
             ])} />
         </div>

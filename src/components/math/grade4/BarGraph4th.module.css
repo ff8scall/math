@@ -234,3 +234,29 @@
         grid-template-columns: 1fr;
     }
 }
+
+@media (max-width: 600px) {
+    .barsArea {
+        min-width: 0;
+        padding-left: 4px;
+        gap: 4px;
+    }
+}
+
+/* Phone paddings */
+@media (max-width: 600px) {
+    .container {
+        padding: 0;
+    }
+
+    .editor,
+    .infoBox,
+    .problemCard,
+    .answerBox {
+        padding: 16px 14px;
+    }
+
+    .graphContainer {
+        padding: 30px 12px 50px 40px;
+    }
+}

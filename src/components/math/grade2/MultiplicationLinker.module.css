@@ -96,3 +96,16 @@
     margin-bottom: 1rem;
     font-weight: 700;
 }
+
+/* Phone paddings */
+@media (max-width: 600px) {
+    .container {
+        padding: 0;
+    }
+
+    .card,
+    .visualArea,
+    .mathSection {
+        padding: 16px 14px;
+    }
+}

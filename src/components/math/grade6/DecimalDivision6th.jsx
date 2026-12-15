@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { motion } from 'framer-motion';
 import Button from '../../common/Button';
 import confetti from 'canvas-confetti';
 import { updateCoins } from '../../../utils/storage/storageManager';
+import { isSameAnswer } from '../../../utils/math/checkAnswer';
 import { JsonLd, generateCourseSchema } from '../../seo/JsonLd';
 import PageHeader from '../../common/PageHeader';
 import styles from './DecimalDivision6th.module.css';
@@ -12,8 +13,10 @@ const DecimalDivision6th = () => {
     const [quizData, setQuizData] = useState(null);
     const [userAns, setUserAns] = useState('');
     const [feedback, setFeedback] = useState(null);
+    const timerRef = useRef(null);
 
     const generateQuiz = () => {
+        clearTimeout(timerRef.current);
         const types = ['dec_nat', 'dec_dec'];
         const type = types[Math.floor(Math.random() * types.length)];
 
@@ -39,8 +42,9 @@ const DecimalDivision6th = () => {
 
 
     const checkAnswer = () => {
-        if (parseFloat(userAns).toFixed(1) === quizData.ans) {
-            setFeedback('correct'); confetti(); updateCoins(5); setTimeout(generateQuiz, 2000);
+        if (feedback === 'correct') return;
+        if (isSameAnswer(userAns, quizData.ans)) {
+            setFeedback('correct'); confetti(); updateCoins(5); timerRef.current = setTimeout(generateQuiz, 2000);
         } else { setFeedback('incorrect'); }
     };
 

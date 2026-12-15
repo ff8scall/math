@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import PageHeader from '../../common/PageHeader';
 import Button from '../../common/Button';
 import { updateCoins } from '../../../utils/storage/storageManager';
+import { math } from '../../../utils/math/problemUtils';
 import confetti from 'canvas-confetti';
 import { JsonLd, generateCourseSchema } from '../../seo/JsonLd';
 import styles from './FactorsMultiples5th.module.css';
@@ -15,8 +16,6 @@ const FactorsMultiples5th = () => {
     const [divisors2, setDivisors2] = useState([]);
     const [commonDivisors, setCommonDivisors] = useState([]);
     const [multiples1, setMultiples1] = useState([]);
-    const [multiples2, setMultiples2] = useState([]);
-    const [commonMultiples, setCommonMultiples] = useState([]);
 
     useEffect(() => {
         const d1 = getDivisors(num1);
@@ -26,10 +25,7 @@ const FactorsMultiples5th = () => {
         setCommonDivisors(d1.filter(d => d2.includes(d)));
 
         const m1 = Array.from({ length: 15 }, (_, i) => num1 * (i + 1));
-        const m2 = Array.from({ length: 15 }, (_, i) => num2 * (i + 1));
         setMultiples1(m1);
-        setMultiples2(m2);
-        setCommonMultiples(m1.filter(m => m2.includes(m)));
     }, [num1, num2]);
 
     const getDivisors = (n) => {
@@ -40,8 +36,10 @@ const FactorsMultiples5th = () => {
         return divs;
     };
 
-    const gcd = commonDivisors.length > 0 ? Math.max(...commonDivisors) : 1;
-    const lcm = commonMultiples.length > 0 ? Math.min(...commonMultiples) : (num1 * num2);
+    const gcd = math.gcd(num1, num2);
+    const lcm = math.lcm(num1, num2);
+
+    const toRange = (text) => Math.min(100, Math.max(1, parseInt(text) || 1));
 
     return (
         <div className={styles.container}>
@@ -57,12 +55,13 @@ const FactorsMultiples5th = () => {
 
             <div className={styles.controls}>
                 <div className={styles.inputGroup}>
-                    <label>숫자1: <input type="number" value={num1} onChange={(e) => setNum1(Math.min(100, Math.max(1, parseInt(e.target.value) || 1)))} /></label>
-                    <label>숫자2: <input type="number" value={num2} onChange={(e) => setNum2(Math.min(100, Math.max(1, parseInt(e.target.value) || 1)))} /></label>
+                    {/* Uncontrolled so the box can be emptied while typing; blur shows the number in use */}
+                    <label>숫자1: <input type="number" defaultValue={12} onChange={(e) => setNum1(toRange(e.target.value))} onBlur={(e) => { e.target.value = num1; }} /></label>
+                    <label>숫자2: <input type="number" defaultValue={18} onChange={(e) => setNum2(toRange(e.target.value))} onBlur={(e) => { e.target.value = num2; }} /></label>
                 </div>
             </div>
 
-            <main className={styles.visualBoard}>
+            <div className={styles.visualBoard}>
                 <AnimatePresence mode="wait">
                     {mode === 'divisor' && (
                         <motion.div key="div" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className={styles.modeSection}>
@@ -120,7 +119,7 @@ const FactorsMultiples5th = () => {
                         </motion.div>
                     )}
                 </AnimatePresence>
-            </main>
+            </div>
 
             <JsonLd data={generateCourseSchema("약수와 배수", "약수와 배수의 정의를 배우고 직접 계산해봅니다.")} />
         </div>

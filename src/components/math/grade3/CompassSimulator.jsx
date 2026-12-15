@@ -44,7 +44,7 @@ const CompassSimulator = () => {
 
     // Path for the traced circle
     const pathData = Array.from({ length: Math.floor(progress * 100) + 1 }).map((_, i) => {
-        const a = (i / 100) * 360 * progress;
+        const a = (i / 100) * 360;
         const r = (a - 90) * (Math.PI / 180);
         const x = center.x + radius * Math.cos(r);
         const y = center.y + radius * Math.sin(r);
@@ -53,7 +53,7 @@ const CompassSimulator = () => {
 
     return (
         <div className={styles.container}>
-            <PageHeader title="마법의 컴퍼스 나라" grade="3" />
+            <PageHeader title="마법의 컴퍼스 나라" />
 
             <div className={styles.card}>
                 <div className={styles.overlay}>
@@ -62,7 +62,14 @@ const CompassSimulator = () => {
                 </div>
 
                 <div className={styles.canvasArea}>
-                    <svg width={canvasSize} height={canvasSize}>
+                    <svg viewBox={`0 0 ${canvasSize} ${canvasSize}`} role="img" aria-label={`반지름이 ${(radius / 20).toFixed(1)}cm인 원`}>
+                        {/* 20 units are 1 cm */}
+                        <defs>
+                            <pattern id="compass-grid" width="20" height="20" x="10" y="10" patternUnits="userSpaceOnUse">
+                                <path d="M 20 0 H 0 V 20" fill="none" stroke="#edf2f7" />
+                            </pattern>
+                        </defs>
+                        <rect width={canvasSize} height={canvasSize} fill="url(#compass-grid)" />
                         {/* The traced circle path */}
                         <path 
                             d={progress === 1 ? `M ${center.x} ${center.y - radius} A ${radius} ${radius} 0 1 1 ${center.x - 0.01} ${center.y - radius} Z` : pathData} 
@@ -87,30 +94,13 @@ const CompassSimulator = () => {
                             <line 
                                 x1={center.x} y1={center.y} 
                                 x2={center.x} y2={center.y - radius} 
-                                stroke="#4a5568" strokeWidth="4" 
+                                stroke="#4a5568" strokeWidth="5" strokeLinecap="round" 
                             />
                             {/* Compass Head/Handle (Conceptual) */}
-                            <circle cx={center.x} cy={center.y - radius} r="6" fill="#718096" />
-                            <circle cx={pencilX} cy={pencilY} r="4" fill={styles.primary} />
+                            <circle cx={center.x} cy={center.y - radius} r="10" fill="#718096" />
+                            <circle cx={center.x} cy={center.y - radius} r="6" fill="var(--primary)" />
                         </g>
                     </svg>
-
-                    {/* Better Compass Tool (Manual UI overlay) */}
-                    <div 
-                        className={styles.compass} 
-                        style={{ 
-                            left: center.x, 
-                            top: center.y, 
-                            transform: `rotate(${currentAngle}deg)`
-                        }}
-                    >
-                        {/* This is a simplified 2D compass arm handle */}
-                        <div className={styles.arm} style={{ height: radius, transform: 'translateY(-100%)' }}>
-                            <div className={styles.joint}></div>
-                            <div className={styles.pin}></div>
-                            <div className={styles.pencil}></div>
-                        </div>
-                    </div>
                 </div>
 
                 <div className={styles.controls}>
@@ -121,7 +111,7 @@ const CompassSimulator = () => {
                         </div>
                     </div>
 
-                    <div className={styles.sliderGroup} style={{ flex: 1, margin: '0 3rem' }}>
+                    <div className={styles.sliderGroup}>
                         <input 
                             type="range" min="40" max="200" value={radius} 
                             onChange={(e) => {

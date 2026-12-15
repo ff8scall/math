@@ -4,6 +4,7 @@ import PageHeader from '../common/PageHeader';
 import Button from '../common/Button';
 import confetti from 'canvas-confetti';
 import { updateCoins } from '../../utils/storage/storageManager';
+import { fixNumberParticles } from '../../utils/math/particles';
 import { JsonLd, generateCourseSchema } from '../seo/JsonLd';
 import styles from './WeightVolumeConverter.module.css';
 
@@ -24,7 +25,7 @@ const WeightVolumeConverter = () => {
 
         let q = {};
         if (type === 'convert') {
-            const val = (Math.floor(Math.random() * 2) + 1) * 1000 + Math.floor(Math.random() * 9) * 100;
+            const val = (Math.floor(Math.random() * 2) + 1) * 1000 + (Math.floor(Math.random() * 9) + 1) * 100;
             if (isVolume) {
                 q = {
                     category: 'volume', type: 'two_parts',
@@ -48,7 +49,7 @@ const WeightVolumeConverter = () => {
             const unit = isVolume ? 'mL' : 'g';
             q = {
                 category: isVolume ? 'volume' : 'weight', type: 'choice',
-                question: `${v1}${unit}와 ${v2}${unit} 중 어느 것이 더 큰가요?`,
+                question: fixNumberParticles(`${v1}${unit}와 ${v2}${unit} 중 어느 것이 더 큰가요?`),
                 choices: [`${v1}${unit}`, `${v2}${unit}`, '같음'],
                 ans: v1 > v2 ? `${v1}${unit}` : (v1 < v2 ? `${v2}${unit}` : '같음'),
                 hint: '수치를 비교해보세요.'

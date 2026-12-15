@@ -17,8 +17,7 @@ const Shapes2nd = () => {
 
     const shapes = {
         triangle: { name: '삼각형', sides: 3, vertices: 3, color: '#FF6B6B', svg: 'M50,10 L90,90 L10,90 Z', vertexPoints: [[50, 10], [90, 90], [10, 90]] },
-        rectangle: { name: '직사각형', sides: 4, vertices: 4, color: '#4ECDC4', svg: 'M20,30 L80,30 L80,70 L20,70 Z', vertexPoints: [[20, 30], [80, 30], [80, 70], [20, 70]] },
-        square: { name: '정사각형', sides: 4, vertices: 4, color: '#95E1D3', svg: 'M25,25 L75,25 L75,75 L25,75 Z', vertexPoints: [[25, 25], [75, 25], [75, 75], [25, 75]] },
+        quadrilateral: { name: '사각형', sides: 4, vertices: 4, color: '#4ECDC4', svg: 'M20,30 L80,30 L80,70 L20,70 Z', vertexPoints: [[20, 30], [80, 30], [80, 70], [20, 70]] },
         pentagon: { name: '오각형', sides: 5, vertices: 5, color: '#FFA07A', svg: 'M50,10 L85,35 L70,75 L30,75 L15,35 Z', vertexPoints: [[50, 10], [85, 35], [70, 75], [30, 75], [15, 35]] },
         hexagon: { name: '육각형', sides: 6, vertices: 6, color: '#F9CA24', svg: 'M50,10 L80,30 L80,70 L50,90 L20,70 L20,30 Z', vertexPoints: [[50, 10], [80, 30], [80, 70], [50, 90], [20, 70], [20, 30]] }
     };
@@ -32,7 +31,8 @@ const Shapes2nd = () => {
             const key = shapeKeys[Math.floor(Math.random() * shapeKeys.length)];
             setQuizData({
                 type, question: '이 도형의 이름은?', shapeKey: key,
-                choices: shapeKeys.map(k => shapes[k].name).sort(() => 0.5 - Math.random()).slice(0, 3),
+                choices: [key, ...shapeKeys.filter(k => k !== key).sort(() => 0.5 - Math.random()).slice(0, 2)]
+                    .map(k => shapes[k].name).sort(() => 0.5 - Math.random()),
                 answer: shapes[key].name, explanation: `이 도형은 ${shapes[key].name}이에요.`
             });
         } else if (type === 'count-sides') {
@@ -49,12 +49,12 @@ const Shapes2nd = () => {
             });
         } else {
             const sides = [3, 4, 5, 6][Math.floor(Math.random() * 4)];
-            const matching = shapeKeys.filter(k => shapes[k].sides === sides);
+            const match = shapeKeys.find(k => shapes[k].sides === sides);
             setQuizData({
-                type, question: `변이 ${sides}개인 도형을 모두 고르세요.`, sides,
+                type, question: `변이 ${sides}개인 도형을 고르세요.`, sides,
                 choices: shapeKeys.map(k => shapes[k].name),
-                answer: matching.map(k => shapes[k].name),
-                explanation: `변이 ${sides}개인 도형은 ${matching.map(k => shapes[k].name).join(', ')}예요.`
+                answer: shapes[match].name,
+                explanation: `변이 ${sides}개인 도형은 ${shapes[match].name}이에요.`
             });
         }
         setUserAnswer(''); setFeedback(null); setShowAnswer(false);
@@ -63,9 +63,7 @@ const Shapes2nd = () => {
     useEffect(() => { if (mode === 'practice' && !quizData) generateQuiz(); }, [mode]);
 
     const checkAnswer = () => {
-        const isCorrect = Array.isArray(quizData.answer)
-            ? quizData.answer.includes(userAnswer)
-            : (quizData.choices ? userAnswer === quizData.answer : parseInt(userAnswer) === quizData.answer);
+        const isCorrect = quizData.choices ? userAnswer === quizData.answer : parseInt(userAnswer) === quizData.answer;
 
         if (isCorrect) {
             setFeedback('correct'); confetti(); updateCoins(10);
@@ -77,7 +75,7 @@ const Shapes2nd = () => {
 
     return (
         <div className={styles.container}>
-            <PageHeader title="여러 가지 도형 (삼각형, 사각형)" grade="2" />
+            <PageHeader title="여러 가지 도형 (삼각형, 사각형)" />
             <div className={styles.modeTabs}>
                 <Button onClick={() => setMode('explore')} variant={mode === 'explore' ? 'primary' : 'secondary'} size="large">🔍 탐험하기</Button>
                 <Button onClick={() => setMode('practice')} variant={mode === 'practice' ? 'primary' : 'secondary'} size="large">✏️ 문제 풀기</Button>
@@ -189,7 +187,7 @@ const Shapes2nd = () => {
                                 {feedback === 'incorrect' && <motion.div className={styles.feedbackIncorrect}>😅 다시!</motion.div>}
                                 {showAnswer && (
                                     <motion.div className={styles.feedbackAnswer}>
-                                        <div className={styles.answerBox}><p><strong>정답:</strong> {Array.isArray(quizData.answer) ? quizData.answer.join(', ') : quizData.answer}</p><p>{quizData.explanation}</p></div>
+                                        <div className={styles.answerBox}><p><strong>정답:</strong> {quizData.answer}</p><p>{quizData.explanation}</p></div>
                                         <Button onClick={generateQuiz} size="large">다음 문제</Button>
                                     </motion.div>
                                 )}

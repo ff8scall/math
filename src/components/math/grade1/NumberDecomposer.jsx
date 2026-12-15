@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import PageHeader from '../../common/PageHeader';
 import Button from '../../common/Button';
 import { JsonLd, generateCourseSchema } from '../../seo/JsonLd';
+import { fixNumberParticles } from '../../../utils/math/particles';
 import styles from './NumberDecomposer.module.css';
 import confetti from 'canvas-confetti';
 
@@ -11,6 +12,7 @@ const NumberDecomposer = () => {
     const [targetNumber, setTargetNumber] = useState(7);
     const [counts, setCounts] = useState({ left: 0, right: 0 });
     const [remaining, setRemaining] = useState(7);
+    const [gatherStart, setGatherStart] = useState({ left: 0, right: 0 });
 
     useEffect(() => {
         reset();
@@ -24,6 +26,7 @@ const NumberDecomposer = () => {
             // Randomly split for gather mode
             const left = Math.floor(Math.random() * (targetNumber - 1)) + 1;
             setCounts({ left, right: targetNumber - left });
+            setGatherStart({ left, right: targetNumber - left });
             setRemaining(0);
         }
     };
@@ -50,9 +53,12 @@ const NumberDecomposer = () => {
         }
     };
 
+    const { left, right } = mode === 'split' ? counts : gatherStart;
+    const and = fixNumberParticles(`${left}와`).slice(-1);
+
     return (
         <div className={styles.container}>
-            <PageHeader title="숫자 친구들 가르기와 모으기" grade="1" />
+            <PageHeader title="숫자 친구들 가르기와 모으기" />
             
             <div className={styles.card}>
                 <div className={styles.modeToggle}>
@@ -66,17 +72,17 @@ const NumberDecomposer = () => {
                             <>
                                 <div className={`${styles.numberCircle} ${styles.targetCircle}`}>{targetNumber}</div>
                                 <span>→</span>
-                                <div className={styles.numberCircle}>{counts.left}</div>
-                                <span>와</span>
-                                <div className={styles.numberCircle}>{counts.right}</div>
+                                <div className={styles.numberCircle}>{left}</div>
+                                <span>{and}</span>
+                                <div className={styles.numberCircle}>{right}</div>
                             </>
                         ) : (
                             <>
-                                <div className={styles.numberCircle}>{counts.left}</div>
-                                <span>와</span>
-                                <div className={styles.numberCircle}>{counts.right}</div>
+                                <div className={styles.numberCircle}>{left}</div>
+                                <span>{and}</span>
+                                <div className={styles.numberCircle}>{right}</div>
                                 <span>→</span>
-                                <div className={`${styles.numberCircle} ${styles.targetCircle}`}>{remaining}</div>
+                                <div className={`${styles.numberCircle} ${styles.targetCircle}`}>{remaining === targetNumber ? targetNumber : '?'}</div>
                             </>
                         )}
                     </div>
@@ -102,13 +108,13 @@ const NumberDecomposer = () => {
                     </div>
 
                     <div className={styles.playZone} style={{ marginTop: '2rem' }}>
-                        <div className={styles.box} onClick={() => mode === 'split' && moveBall('top', 'left')}>
+                        <div className={styles.box} onClick={() => mode === 'split' ? moveBall('top', 'left') : moveBall('left', 'top')}>
                             <div className={styles.boxLabel}>왼쪽 친구</div>
                             {Array.from({ length: counts.left }).map((_, i) => (
                                 <motion.div key={`l-${i}`} className={styles.ball} layoutId={`l-ball-${i}`} />
                             ))}
                         </div>
-                        <div className={styles.box} onClick={() => mode === 'split' && moveBall('top', 'right')}>
+                        <div className={styles.box} onClick={() => mode === 'split' ? moveBall('top', 'right') : moveBall('right', 'top')}>
                             <div className={styles.boxLabel}>오른쪽 친구</div>
                             {Array.from({ length: counts.right }).map((_, i) => (
                                 <motion.div key={`r-${i}`} className={styles.ball} layoutId={`r-ball-${i}`} />
@@ -130,7 +136,7 @@ const NumberDecomposer = () => {
                         {[5, 6, 7, 8, 9, 10].map(n => (
                             <Button 
                                 key={n} 
-                                onClick={() => setTargetNumber(n)} 
+                                onClick={() => n === targetNumber ? reset() : setTargetNumber(n)} 
                                 variant={targetNumber === n ? 'accent' : 'outline'}
                                 size="small"
                             >

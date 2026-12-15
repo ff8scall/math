@@ -211,3 +211,23 @@
     grid-template-columns: 1fr;
   }
 }
+
+@media (max-width: 760px) {
+    .contentGrid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .observationArea, .workArea {
+        padding: 1rem;
+        min-width: 0;
+    }
+}
+
+/* Phone paddings */
+@media (max-width: 600px) {
+    .container,
+    .fruitBox,
+    .tableSection,
+    .graphSection {
+        padding: 16px 14px;
+    }
+}

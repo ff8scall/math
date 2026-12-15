@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Button from '../../common/Button';
 import confetti from 'canvas-confetti';
@@ -12,11 +12,15 @@ const AveragePossibility5th = () => {
     const [quizData, setQuizData] = useState(null);
     const [userAnswer, setUserAnswer] = useState('');
     const [feedback, setFeedback] = useState(null);
+    const timerRef = useRef(null);
 
     const generateQuiz = () => {
+        clearTimeout(timerRef.current);
         const count = 4;
         const vals = Array.from({ length: count }, () => Math.floor(Math.random() * 5) * 5 + 70);
         const sum = vals.reduce((a, b) => a + b, 0);
+        // Keep the average a whole number
+        if (sum % count !== 0) return generateQuiz();
         const avg = sum / count;
         setQuizData({ vals, ans: avg.toString() });
         setUserAnswer('');
@@ -24,8 +28,9 @@ const AveragePossibility5th = () => {
     };
 
     const checkAnswer = () => {
+        if (feedback === 'correct') return;
         if (parseFloat(userAnswer) === parseFloat(quizData.ans)) {
-            setFeedback('correct'); confetti(); updateCoins(4); setTimeout(generateQuiz, 2000);
+            setFeedback('correct'); confetti(); updateCoins(4); timerRef.current = setTimeout(generateQuiz, 2000);
         } else { setFeedback('incorrect'); }
     };
 

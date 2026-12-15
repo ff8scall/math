@@ -223,3 +223,32 @@
 .zeroViz { font-size: 2.5rem; font-weight: bold; background: white; padding: 20px; border-radius: 15px; text-align: center; margin: 20px 0; color: #78909c; }
 .zeroViz strong { color: #f44336; }
 .zeroViz span { color: #3f51b5; }
+
+@media (max-width: 760px) {
+    .unitControls {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+    }
+    .unitBtn {
+        padding: 16px;
+    }
+}
+
+/* Phone paddings */
+@media (max-width: 600px) {
+    .container {
+        padding: 0;
+    }
+
+    .displayBoard,
+    .koreanRead,
+    .infoCard,
+    .problemCard,
+    .feedbackCorrect,
+    .feedbackIncorrect,
+    .answerBox,
+    .zeroTheory,
+    .zeroViz {
+        padding: 16px 14px;
+    }
+}

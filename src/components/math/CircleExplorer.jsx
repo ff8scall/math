@@ -40,7 +40,7 @@ const CircleExplorer = () => {
             });
         } else if (type === 'overlap') {
             setQuizData({
-                question: '반지름이 5cm인 두 원의 중심을 이어 붙였습니다. 두 중심 사이의 거리는 얼마일까요?',
+                question: '반지름이 5cm인 두 원을 서로의 중심을 지나도록 겹쳐 그렸습니다. 두 원의 중심 사이의 거리는 몇 cm일까요?',
                 answer: '5', hint: '두 원의 반지름만큼의 거리가 됩니다.', type: 'number'
             });
         } else if (type === 'compare') {
@@ -74,7 +74,9 @@ const CircleExplorer = () => {
     }, [mode, showRadius]);
 
     const checkAnswer = () => {
-        if (userAnswer.trim() === quizData.answer) {
+        if (!quizData || feedback === 'correct') return;
+        const answer = userAnswer.replace(/\s/g, '');
+        if (answer === quizData.answer || (quizData.answer === '중심' && answer === '원의중심')) {
             setFeedback('correct'); confetti(); updateCoins(10);
             setTimeout(generateQuiz, 2000);
         } else {

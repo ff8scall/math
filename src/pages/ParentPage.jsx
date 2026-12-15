@@ -1,23 +1,15 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import ParentDashboard from '../components/common/ParentDashboard';
 import PageHeader from '../components/common/PageHeader';
-import ParentAdBanner from '../components/common/ParentAdBanner';
-import { getStorageData } from '../utils/storage/storageManager';
+import { useUser } from '../context/UserContext';
 
 const ParentPage = () => {
-    const [data, setData] = useState(getStorageData());
-
-    useEffect(() => {
-        const handleUpdate = () => setData(getStorageData());
-        window.addEventListener('storage-update', handleUpdate);
-        return () => window.removeEventListener('storage-update', handleUpdate);
-    }, []);
+    const { userData } = useUser();
 
     return (
-        <div style={{ maxWidth: '1000px', margin: '0 auto', padding: '20px' }}>
-            <PageHeader title="부모님 안심 대시보드" />
-            <ParentDashboard userData={data} />
-            <ParentAdBanner />
+        <div style={{ maxWidth: '800px', margin: '0 auto', padding: '20px' }}>
+            <PageHeader title="학부모 학습 기록" />
+            <ParentDashboard userData={userData} />
         </div>
     );
 };

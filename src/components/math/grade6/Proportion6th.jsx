@@ -15,13 +15,11 @@ const Proportion6th = () => {
 
     const generateQuiz = () => {
         const type = Math.floor(Math.random() * 2); // 0: simple property, 1: find unknown
-        let question, answer, placeholder;
+        let question, answer;
 
         if (type === 0) {
-            const options = ["외항", "내항", "더한", "뺀"];
-            question = "비례식에서 '□의 곱과 □의 곱은 같다'의 □에 들어갈 말은?";
-            answer = "외항,내항"; // logic: check if both present or generic
-            setQuiz({ question, answer: "외항", type: 'text', placeholder: "예: 외항" });
+            question = "비례식에서 '□의 곱과 □의 곱은 같다'의 □에 들어갈 두 낱말을 모두 써 보세요.";
+            setQuiz({ question, type: 'text', placeholder: "예: ○○, ○○" });
         } else {
             const a = Math.floor(Math.random() * 5) + 2;
             const b = Math.floor(Math.random() * 5) + a + 1;
@@ -42,8 +40,11 @@ const Proportion6th = () => {
     };
 
     const checkAnswer = () => {
-        if (!quiz) return;
-        if (userAnswer.trim() === quiz.answer) {
+        if (!quiz || feedback === 'correct') return;
+        const isCorrect = quiz.type === 'text'
+            ? ['외항내항', '내항외항'].includes(userAnswer.replace(/의 곱|[\s,.와과]/g, ''))
+            : userAnswer.trim() === quiz.answer;
+        if (isCorrect) {
             setFeedback('correct');
             confetti();
             updateCoins(15);

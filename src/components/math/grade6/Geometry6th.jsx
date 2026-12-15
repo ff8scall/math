@@ -56,7 +56,7 @@ const Geometry6th = () => {
     };
 
     const checkAnswer = () => {
-        if (!quiz) return;
+        if (!quiz || feedback === 'correct') return;
         if (userAnswer === quiz.answer) {
             setFeedback('correct');
             confetti();

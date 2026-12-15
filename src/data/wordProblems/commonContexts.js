@@ -18,7 +18,7 @@ export const ITEMS = [
 export const ADDITION_CONTEXTS = [
   '박물관 방문객', '도서관 이용자', '공원 놀이터 아이들', '수영장 이용객',
   '영화관 관객', '버스 승객', '기차 승객', '비행기 승객',
-  '학교 학생', '학급 학생', '동아리 회원', '반 친구'
+  '체험관 방문객', '전시회 관람객'
 ];
 
 export const SUBTRACTION_CONTEXTS = [
@@ -41,14 +41,14 @@ export const MULTIPLICATION_CONTEXTS = [
 
 // 나눗셈 상황어휘
 export const DIVISION_CONTEXTS = [
-  { item: '사탕', people: '친구' },
-  { item: '과자', people: '동생들' },
-  { item: '젤리', people: '학급 친구' },
-  { item: '캔디', people: '아이들' },
-  { item: '장난감', people: '동네 친구' },
-  { item: '스티커', people: '반 친구' },
-  { item: '연필', people: '학생들' },
-  { item: '공책', people: '학생들' }
+  { item: '사탕', unit: '개', people: '친구' },
+  { item: '과자', unit: '개', people: '동생' },
+  { item: '젤리', unit: '개', people: '학생' },
+  { item: '캔디', unit: '개', people: '어린이' },
+  { item: '장난감', unit: '개', people: '친구' },
+  { item: '스티커', unit: '장', people: '친구' },
+  { item: '연필', unit: '자루', people: '학생' },
+  { item: '공책', unit: '권', people: '학생' }
 ];
 
 // 시간 관련 상황

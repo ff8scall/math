@@ -1,4 +1,5 @@
 import React from 'react';
+import { useLocation } from 'react-router-dom';
 import styles from './ErrorBoundary.module.css';
 
 class ErrorBoundary extends React.Component {
@@ -7,7 +8,7 @@ class ErrorBoundary extends React.Component {
         this.state = { hasError: false };
     }
 
-    static getDerivedStateFromError(error) {
+    static getDerivedStateFromError() {
         return { hasError: true };
     }
 
@@ -32,4 +33,7 @@ class ErrorBoundary extends React.Component {
     }
 }
 
-export default ErrorBoundary;
+// The location key clears the error when the visitor moves on to another page
+const RouteErrorBoundary = ({ children }) => <ErrorBoundary key={useLocation().pathname}>{children}</ErrorBoundary>;
+
+export default RouteErrorBoundary;

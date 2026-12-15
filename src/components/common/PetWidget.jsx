@@ -1,13 +1,14 @@
 import React from 'react';
 import { motion } from 'framer-motion';
+import { petItems } from '../../data/shopItems';
 import styles from './PetWidget.module.css';
 
 const PetWidget = ({ selectedPet, activeBuffs }) => {
     const isHappy = activeBuffs && Object.values(activeBuffs).some(expiry => expiry > Date.now());
     
-    // 펫이 없으면 기본 펫(알) 표시
-    const petEmoji = selectedPet ? (isHappy ? '😺' : '🐱') : '🥚';
-    const petStatus = selectedPet ? (isHappy ? '배불러요! 보너스 XP 활성 중 ✨' : '배고파요... 간식을 주세요! 🦴') : '펫을 입양해 보세요!';
+    const pet = petItems.find((item) => item.id === selectedPet);
+    const petStatus = !pet ? '코인을 모아 상점에서 펫을 데려오세요!'
+        : isHappy ? '배불러요! 지금 문제를 맞히면 코인을 더 받아요 ✨' : '배고파요... 내 방에서 간식을 주세요! 🦴';
 
     return (
         <motion.div 
@@ -21,12 +22,12 @@ const PetWidget = ({ selectedPet, activeBuffs }) => {
                     animate={isHappy ? { scale: [1, 1.1, 1] } : {}}
                     transition={{ repeat: Infinity, duration: 2 }}
                 >
-                    {petEmoji}
+                    {pet ? <img src={pet.img} alt="" width="64" height="64" /> : '🥚'}
                 </motion.span>
                 {isHappy && <div className={styles.sparkle}>✨</div>}
             </div>
             <div className={styles.infoArea}>
-                <h3 className={styles.name}>{selectedPet || '나의 첫 펫'}</h3>
+                <h3 className={styles.name}>{pet?.name ?? '나의 첫 펫'}</h3>
                 <p className={styles.status}>{petStatus}</p>
             </div>
         </motion.div>

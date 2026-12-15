@@ -124,3 +124,22 @@
     text-align: left;
     line-height: 1.6;
 }
+
+@media (max-width: 600px) {
+    .clockFace {
+        overflow: clip;
+        overflow-clip-margin: 4px;
+    }
+}
+
+/* Phone paddings */
+@media (max-width: 600px) {
+    .container {
+        padding: 0;
+    }
+
+    .digitalDisplay,
+    .note {
+        padding: 16px 14px;
+    }
+}

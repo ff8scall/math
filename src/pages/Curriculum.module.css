@@ -149,4 +149,50 @@
     .guideTitle {
         font-size: 1.4rem;
     }
-}
+}
+
+/* Phone paddings */
+@media (max-width: 600px) {
+    .container {
+        padding: 0;
+    }
+
+    .topicCard {
+        padding: 16px 14px;
+    }
+}
+
+.unitLink {
+    flex: 1;
+}
+
+.unitProgress {
+    margin-bottom: 10px;
+    color: #8a6d00;
+    font-size: 0.95rem;
+    font-weight: 700;
+}
+
+.unitActions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.unitActions a {
+    padding: 6px 12px;
+    border: 1px solid #cfd8dc;
+    border-radius: 15px;
+    font-size: 0.9rem;
+    font-weight: bold;
+}
+
+.unitActions .playButton {
+    border-color: var(--secondary-color);
+}
+
+.unitActions a:hover,
+.unitActions a:focus-visible {
+    border-color: var(--text-main);
+}

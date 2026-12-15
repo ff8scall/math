@@ -151,3 +151,10 @@
         padding: 15px;
     }
 }
+
+/* Phone paddings */
+@media (max-width: 600px) {
+    .container {
+        padding: 16px 14px;
+    }
+}

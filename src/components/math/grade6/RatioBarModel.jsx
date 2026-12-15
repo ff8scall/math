@@ -10,8 +10,8 @@ const SCENARIOS = [
         id: 'discount',
         emoji: '🛍️',
         title: '할인율 계산',
-        desc: (base, pct) => `원가 ${base.toLocaleString()}원인 운동화를 ${pct}% 할인 판매합니다. 할인 금액과 판매가는?`,
-        baseLabel: '원가 (기준량, 100%)',
+        desc: (base, pct) => `정가 ${base.toLocaleString()}원인 운동화를 ${pct}% 할인 판매합니다. 할인 금액과 판매가는?`,
+        baseLabel: '정가 (기준량, 100%)',
         compareLabel: (pct) => `할인 금액 (${pct}%)`,
         resultLabel: (pct) => `판매가 (${100 - pct}%)`,
         baseColor: '#4299e1',
@@ -22,7 +22,7 @@ const SCENARIOS = [
         id: 'salt',
         emoji: '🧂',
         title: '소금물 농도',
-        desc: (base, pct) => `${base}g 의 물에 소금을 녹여 ${pct}% 소금물을 만들려면 소금이 몇 g 필요할까요?`,
+        desc: (base, pct) => `소금물 ${base}g의 진하기가 ${pct}%일 때, 녹아 있는 소금은 몇 g일까요?`,
         baseLabel: '소금물 전체 (기준량)',
         compareLabel: (pct) => `소금의 양 (${pct}%)`,
         resultLabel: (pct) => `물의 양 (${100 - pct}%)`,
@@ -56,6 +56,9 @@ const RatioBarModel = () => {
         ? base + compareAmt
         : base - compareAmt;
 
+    // Growth goes past 100%, so shrink every bar to keep the longest one inside its track
+    const barScale = sc.id === 'growth' ? 100 / (100 + pct) : 1;
+
     const resetReveal = () => setRevealed(false);
 
     const basePcts = { discount: [50000, 80000, 120000], salt: [200, 400, 500], growth: [3000, 5000, 10000] };
@@ -63,7 +66,7 @@ const RatioBarModel = () => {
 
     return (
         <div className={styles.container}>
-            <PageHeader title="비율 매직 바 (Bar Model)" grade="6" />
+            <PageHeader title="비율 매직 바 (Bar Model)" />
 
             <div className={styles.card}>
                 <p className={styles.intro}>
@@ -77,7 +80,7 @@ const RatioBarModel = () => {
                         <button
                             key={s.id}
                             className={`${styles.presetBtn} ${scenarioIdx === i ? styles.presetBtnActive : ''}`}
-                            onClick={() => { setScenarioIdx(i); resetReveal(); }}
+                            onClick={() => { setScenarioIdx(i); setBase(basePcts[s.id][0]); resetReveal(); }}
                         >
                             {s.emoji} {s.title}
                         </button>
@@ -131,9 +134,9 @@ const RatioBarModel = () => {
                     <div className={styles.barTrack}>
                         <motion.div
                             className={styles.barFill}
-                            style={{ width: '100%', background: sc.baseColor }}
+                            style={{ background: sc.baseColor }}
                             initial={{ width: 0 }}
-                            animate={{ width: '100%' }}
+                            animate={{ width: `${100 * barScale}%` }}
                             transition={{ duration: 0.5 }}
                         >
                             100% = {base.toLocaleString()}
@@ -150,7 +153,7 @@ const RatioBarModel = () => {
                             className={styles.barFill}
                             style={{ background: sc.compareColor }}
                             initial={{ width: 0 }}
-                            animate={{ width: revealed ? `${pct}%` : '0%' }}
+                            animate={{ width: revealed ? `${pct * barScale}%` : '0%' }}
                             transition={{ duration: 0.7, type: 'spring', stiffness: 80 }}
                         >
                             {revealed && `${pct}%`}
@@ -169,7 +172,7 @@ const RatioBarModel = () => {
                                     className={styles.barFill}
                                     style={{ background: sc.resultColor }}
                                     initial={{ width: 0 }}
-                                    animate={{ width: revealed ? `${sc.id === 'growth' ? 100 + pct : 100 - pct}%` : '0%' }}
+                                    animate={{ width: revealed ? `${(sc.id === 'growth' ? 100 + pct : 100 - pct) * barScale}%` : '0%' }}
                                     transition={{ duration: 0.7, delay: 0.2, type: 'spring', stiffness: 80 }}
                                 >
                                     {revealed && `${sc.id === 'growth' ? 100 + pct : 100 - pct}%`}
@@ -187,7 +190,7 @@ const RatioBarModel = () => {
                 </div>
 
                 {/* Equation */}
-                <div className={styles.equationBox}>
+                {revealed && <div className={styles.equationBox}>
                     <div className={styles.equationTitle}>📐 수식으로 표현하면</div>
                     <div className={styles.equation}>
                         {sc.id === 'discount' && (
@@ -208,7 +211,7 @@ const RatioBarModel = () => {
                             </>
                         )}
                     </div>
-                </div>
+                </div>}
             </div>
 
             <JsonLd data={generateCourseSchema(

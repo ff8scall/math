@@ -76,6 +76,7 @@ const RulesResponse5th = () => {
     }, [mode]);
 
     const checkAnswer = () => {
+        if (feedback === 'correct') return;
         if (userAnswer === quizData.answer) {
             setFeedback('correct');
             confetti();

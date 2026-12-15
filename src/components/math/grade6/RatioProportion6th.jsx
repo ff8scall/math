@@ -16,10 +16,15 @@ const RatioProportion6th = () => {
     const [gameFeedback, setGameFeedback] = useState(null);
 
     const ratioValue = (a / b).toFixed(2);
+    const isRounded = Number(ratioValue) !== a / b;
 
     const startNewGame = () => {
         const ra = Math.floor(Math.random() * 5) + 1;
-        const rb = Math.floor(Math.random() * 5) + 1;
+        // The sliders start at 1 : 1, so the two numbers must differ
+        let rb;
+        do {
+            rb = Math.floor(Math.random() * 5) + 1;
+        } while (rb === ra);
         setTargetRatio({ a: ra, rb: rb });
         setMode('game');
         setA(1); setB(1);
@@ -27,7 +32,7 @@ const RatioProportion6th = () => {
     };
 
     const checkGame = () => {
-        if (Math.abs((a / b) - (targetRatio.a / targetRatio.rb)) < 0.01) {
+        if (a * targetRatio.rb === b * targetRatio.a) {
             confetti();
             updateCoins(25);
             setGameFeedback('correct');
@@ -51,7 +56,7 @@ const RatioProportion6th = () => {
                     <motion.div key="ratio" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className={styles.card}>
                         <div className={styles.ratioMain}>
                             <div className={styles.numbers}><strong>{a}</strong> : <strong>{b}</strong></div>
-                            <p>비율: {a}/{b} ({ratioValue})</p>
+                            <p>비율: {a}/{b} ({isRounded && '약 '}{ratioValue})</p>
                             <div className={styles.bars}>
                                 <div className={styles.barBox}><div className={styles.barA} style={{ height: `${(a / Math.max(a, b)) * 100}%` }}></div><span>비교하는 양 ({a})</span></div>
                                 <div className={styles.barBox}><div className={styles.barB} style={{ height: `${(b / Math.max(a, b)) * 100}%` }}></div><span>기준량 ({b})</span></div>
@@ -81,7 +86,7 @@ const RatioProportion6th = () => {
                 {mode === 'game' && (
                     <motion.div key="game" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className={styles.card}>
                         <div className={styles.gameMain}>
-                            <h3>목표 비율: <strong>{targetRatio.a} : {targetRatio.rb}</strong></h3>
+                            <h3>목표 비: <strong>{targetRatio.a} : {targetRatio.rb}</strong></h3>
                             <div className={styles.gameInputs}>
                                 <div className={styles.current}>{a} : {b}</div>
                                 <input type="range" min="1" max="30" value={a} onChange={(e) => setA(parseInt(e.target.value))} />

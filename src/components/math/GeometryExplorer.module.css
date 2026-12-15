@@ -19,6 +19,7 @@
 
 .toolbar {
     display: flex;
+    flex-wrap: wrap;
     justify-content: center;
     gap: 15px;
     margin-bottom: 20px;
@@ -60,4 +61,11 @@
 .canvas {
     touch-action: none;
     /* Prevent scroll on touch devices while drawing */
+}
+
+/* Phone paddings */
+@media (max-width: 600px) {
+    .container {
+        padding: 0;
+    }
 }

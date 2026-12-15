@@ -24,6 +24,7 @@ const DivisionVisualizer = () => {
     const [userQuotient, setUserQuotient] = useState('');
     const [userRemainder, setUserRemainder] = useState('');
     const [feedback, setFeedback] = useState(null); // 'correct', 'incorrect'
+    const nextTimer = useRef(null);
 
     // --- Explore Logic ---
     useEffect(() => {
@@ -76,10 +77,12 @@ const DivisionVisualizer = () => {
     const [difficulty, setDifficulty] = useState('basic'); // 'basic', 'two-by-one'
 
     // --- Practice Logic ---
-    const generateQuiz = () => {
+    // State set in the same click is not readable yet, so the buttons pass the level in
+    const generateQuiz = (level = difficulty) => {
+        clearTimeout(nextTimer.current);
         let qDividend, qDivisor, qQuotient, qRemainder;
 
-        if (difficulty === 'two-by-one') {
+        if (level === 'two-by-one') {
             qDivisor = Math.floor(Math.random() * 8) + 2; // 2~9
             qQuotient = Math.floor(Math.random() * 20) + 10; // 10~29 (3rd grade level)
             qRemainder = Math.floor(Math.random() * qDivisor);
@@ -99,7 +102,7 @@ const DivisionVisualizer = () => {
 
 
     const checkAnswer = () => {
-        if (!quizData) return;
+        if (!quizData || feedback === 'correct') return;
         const uQ = parseInt(userQuotient);
         const uR = parseInt(userRemainder || '0'); // treat empty remainder as 0
 
@@ -107,7 +110,7 @@ const DivisionVisualizer = () => {
             setFeedback('correct');
             confetti();
             updateCoins(10);
-            setTimeout(generateQuiz, 2000); // Next problem
+            nextTimer.current = setTimeout(generateQuiz, 2000); // Next problem
         } else {
             setFeedback('incorrect');
         }
@@ -139,7 +142,7 @@ const DivisionVisualizer = () => {
                         <span className={styles.operator}>÷</span>
                         <span className={styles.number}>{divisor}</span>
                         <span className={styles.operator}>=</span>
-                        <span className={styles.result}>{distributed[0]?.length || 0}</span>
+                        <span className={styles.result}>{remaining < divisor ? distributed[0]?.length || 0 : '?'}</span>
                         {remaining > 0 && remaining < divisor && (
                             <span className={styles.remainder}>... {remaining}</span>
                         )}
@@ -149,17 +152,17 @@ const DivisionVisualizer = () => {
                         <div className={styles.controlGroup}>
                             <label>사탕 개수</label>
                             <div className={styles.buttonGroup}>
-                                <Button onClick={() => setDividend(Math.max(divisor, dividend - 1))} size="small" variant="secondary">-</Button>
+                                <Button onClick={() => setDividend(Math.max(divisor, dividend - 1))} disabled={isDistributing} size="small" variant="secondary">-</Button>
                                 <span className={styles.valueDisplay}>{dividend}</span>
-                                <Button onClick={() => setDividend(Math.min(30, dividend + 1))} size="small" variant="secondary">+</Button>
+                                <Button onClick={() => setDividend(Math.min(30, dividend + 1))} disabled={isDistributing} size="small" variant="secondary">+</Button>
                             </div>
                         </div>
                         <div className={styles.controlGroup}>
                             <label>친구 수</label>
                             <div className={styles.buttonGroup}>
-                                <Button onClick={() => setDivisor(Math.max(2, divisor - 1))} size="small" variant="secondary">-</Button>
+                                <Button onClick={() => setDivisor(Math.max(2, divisor - 1))} disabled={isDistributing} size="small" variant="secondary">-</Button>
                                 <span className={styles.valueDisplay}>{divisor}</span>
-                                <Button onClick={() => setDivisor(Math.min(9, divisor + 1))} size="small" variant="secondary">+</Button>
+                                <Button onClick={() => setDivisor(Math.min(9, dividend, divisor + 1))} disabled={isDistributing} size="small" variant="secondary">+</Button>
                             </div>
                         </div>
                     </div>
@@ -227,13 +230,13 @@ const DivisionVisualizer = () => {
                     <h2 className={styles.title}>나눗셈 연습: 몫과 나머지 구하기 ✍️</h2>
 
                     <div style={{ display: 'flex', gap: '10px', marginBottom: '10px' }}>
-                        <Button onClick={() => { setDifficulty('basic'); generateQuiz(); }} size="small" variant={difficulty === 'basic' ? 'primary' : 'outline'}>기초 (1자리 몫)</Button>
-                        <Button onClick={() => { setDifficulty('two-by-one'); generateQuiz(); }} size="small" variant={difficulty === 'two-by-one' ? 'primary' : 'outline'}>심화 (2자리 몫)</Button>
+                        <Button onClick={() => { setDifficulty('basic'); generateQuiz('basic'); }} size="small" variant={difficulty === 'basic' ? 'primary' : 'outline'}>기초 (1자리 몫)</Button>
+                        <Button onClick={() => { setDifficulty('two-by-one'); generateQuiz('two-by-one'); }} size="small" variant={difficulty === 'two-by-one' ? 'primary' : 'outline'}>심화 (2자리 몫)</Button>
                     </div>
 
                     {quizData && (
 
-                        <div style={{ backgroundColor: 'white', padding: '40px', borderRadius: '20px', boxShadow: '0 10px 25px rgba(0,0,0,0.1)' }}>
+                        <div style={{ backgroundColor: 'white', padding: 'clamp(14px, 4vw, 40px)', borderRadius: '20px', boxShadow: '0 10px 25px rgba(0,0,0,0.1)' }}>
                             <div className={styles.equationArea} style={{ marginBottom: '30px' }}>
                                 <span className={styles.number}>{quizData.dividend}</span>
                                 <span className={styles.operator}>÷</span>

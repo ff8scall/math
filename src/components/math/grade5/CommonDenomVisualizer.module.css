@@ -113,3 +113,16 @@
     gap: 0.5rem;
     align-items: center;
 }
+
+/* Phone paddings */
+@media (max-width: 600px) {
+    .container {
+        padding: 0;
+    }
+
+    .workspace,
+    .gridCard,
+    .resultBox {
+        padding: 16px 14px;
+    }
+}

@@ -11,30 +11,41 @@ const QuadrilateralExplorer4th = () => {
     const [mode, setMode] = useState('explore');
     const [selectedShape, setSelectedShape] = useState('사다리꼴');
 
+    // sameProperty: every shape that also has properties[0]
     const shapes = {
         '사다리꼴': {
             points: "150,80 350,80 400,220 100,220",
             properties: ["적어도 한 쌍의 변이 평행해요"],
+            definition: "평행한 변이 한 쌍이라도 있는",
+            sameProperty: ['사다리꼴', '평행사변형', '마름모', '직사각형', '정사각형'],
             description: "사다리꼴은 마주 보는 한 쌍의 변이 서로 평행한 사각형이에요."
         },
         '평행사변형': {
             points: "150,80 400,80 350,220 100,220",
             properties: ["두 쌍의 변이 평행해요", "마주 보는 변의 길이가 같아요", "마주 보는 각의 크기가 같아요"],
+            definition: "마주 보는 두 쌍의 변이 서로 평행한",
+            sameProperty: ['평행사변형', '마름모', '직사각형', '정사각형'],
             description: "마주 보는 두 쌍의 변이 서로 평행한 사각형을 평행사변형이라고 해요."
         },
         '마름모': {
             points: "250,50 400,150 250,250 100,150",
             properties: ["네 변의 길이가 모두 같아요", "마주 보는 두 쌍의 변이 평행해요"],
+            definition: "네 변의 길이가 모두 같은",
+            sameProperty: ['마름모', '정사각형'],
             description: "네 변의 길이가 모두 같은 사각형을 마름모라고 해요."
         },
         '직사각형': {
             points: "120,80 380,80 380,220 120,220",
             properties: ["네 각이 모두 직각이에요", "마주 보는 두 쌍의 변이 평행해요"],
+            definition: "네 각이 모두 직각인",
+            sameProperty: ['직사각형', '정사각형'],
             description: "네 각이 모두 직각인 사각형을 직사각형이라고 해요."
         },
         '정사각형': {
             points: "130,80 270,80 270,220 130,220",
             properties: ["네 변의 길이가 모두 같아요", "네 각이 모두 직각이에요", "마주 보는 두 쌍의 변이 평행해요"],
+            definition: "네 변의 길이가 모두 같고 네 각이 모두 직각인",
+            sameProperty: ['마름모', '정사각형'],
             description: "네 변의 길이가 모두 같고 네 각이 모두 직각인 사각형을 정사각형이라고 해요."
         }
     };
@@ -50,22 +61,22 @@ const QuadrilateralExplorer4th = () => {
         const randomShape = shapeNames[Math.floor(Math.random() * shapeNames.length)];
         const questionType = Math.random() > 0.5 ? 'definition' : 'property';
 
-        let question, answer, explanation, choices;
+        let question, answers, explanation, choices;
 
         if (questionType === 'definition') {
-            question = `${shapes[randomShape].description.replace("사각형을 " + randomShape + "이라고 해요.", "")} 사각형은 무엇일까요?`;
-            answer = randomShape;
+            question = `${shapes[randomShape].definition} 사각형을 모두 묶어 부르는 이름은 무엇일까요?`;
+            answers = [randomShape];
             choices = [...shapeNames].sort(() => Math.random() - 0.5);
             explanation = shapes[randomShape].description;
         } else {
             const prop = shapes[randomShape].properties[0];
-            question = `"${prop}" 이 성질을 가진 사각형 중 하나는 무엇일까요?`;
-            answer = randomShape;
+            question = `"${prop}" 이 성질을 가진 사각형을 하나 골라 보세요.`;
+            answers = shapes[randomShape].sameProperty;
             choices = [...shapeNames].sort(() => Math.random() - 0.5);
             explanation = `${randomShape}은(는) ${prop} 성질을 가지고 있어요.`;
         }
 
-        setQuizData({ question, answer, choices, explanation });
+        setQuizData({ question, answers, choices, explanation });
         setUserAnswer('');
         setFeedback(null);
         setShowAnswer(false);
@@ -76,7 +87,8 @@ const QuadrilateralExplorer4th = () => {
     }, [mode]);
 
     const checkAnswer = (choice) => {
-        if (choice === quizData.answer) {
+        if (feedback === 'correct') return;
+        if (quizData.answers.includes(choice)) {
             setFeedback('correct');
             confetti();
             updateCoins(2);

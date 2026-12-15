@@ -156,3 +156,16 @@
     background: #ebf8ff;
     color: var(--primary);
 }
+
+/* Phone paddings */
+@media (max-width: 600px) {
+    .container {
+        padding: 0;
+    }
+
+    .card,
+    .scenarioBox,
+    .equationBox {
+        padding: 16px 14px;
+    }
+}

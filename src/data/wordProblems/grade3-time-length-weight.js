@@ -97,7 +97,7 @@ export const grade3TimeLengthWeightTemplates = [
         q: `오전 ${startH}시 ${startM}분에 시작한 공부가\n오후 ${endH}시 ${endM}분에 끝났습니다.\n공부를 한 시간은 몇 시간 몇 분인가요? (정답 예: 3, 45)`,
         ans: `${resH},${resM}`,
         hint: '오후 1시는 13시로 생각해서 빼면 계산이 쉬워요.',
-        exp: `[풀이 과정]\n1. 오후 ${endH}시 ${endM}분은 13시 ${endM}분 = ${(endH + 12) * 60 + endM}분\n2. 오전 ${startH}시 ${startM}분 = ${startH * 60 + startM}분\n3. 식: ${(endH + 12) * 60 + endM} - ${startH * 60 + startM} = ${totalMin}분\n4. ${totalMin}분 = ${resH}시간 ${resM}분`,
+        exp: `[풀이 과정]\n1. 오후 ${endH}시 ${endM}분은 ${endH + 12}시 ${endM}분 = ${(endH + 12) * 60 + endM}분\n2. 오전 ${startH}시 ${startM}분 = ${startH * 60 + startM}분\n3. 식: ${(endH + 12) * 60 + endM} - ${startH * 60 + startM} = ${totalMin}분\n4. ${totalMin}분 = ${resH}시간 ${resM}분`,
         equation: `${resH},${resM}`,
         answerType: 'multi'
       };
@@ -178,7 +178,7 @@ export const grade3TimeLengthWeightTemplates = [
     tags: ['length', 'overlap', 'logic'],
     skill: '겹친 부분 고려한 길이 계산',
     generate: ({ rand, LENGTH_CONTEXTS }) => {
-      const ctx = rand.pick(LENGTH_CONTEXTS);
+      const ctx = rand.pick(LENGTH_CONTEXTS.filter(({ item }) => ['리본', '종이 띠'].includes(item)));
       const stripLen = rand.int(15, 30);
       const overlap = rand.int(3, 8);
       const count = rand.pick([2, 3]);

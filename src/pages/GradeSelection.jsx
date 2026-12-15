@@ -1,10 +1,9 @@
 import React from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 
 import styles from './GradeSelection.module.css';
 
 const GradeSelection = () => {
-    const navigate = useNavigate();
     const grades = [1, 2, 3, 4, 5, 6];
 
     const gradeDescriptions = {
@@ -16,10 +15,6 @@ const GradeSelection = () => {
         6: '비와 비율'
     };
 
-    const handleGradeClick = (grade) => {
-        navigate(`/grade/${grade}`);
-    };
-
     return (
         <div className={styles.container}>
             <h1 className={styles.title}>몇 학년 수학을 공부할까요? 🎒</h1>
@@ -27,15 +22,15 @@ const GradeSelection = () => {
 
             <div className={styles.grid}>
                 {grades.map((grade) => (
-                    <button
+                    <Link
                         key={grade}
                         className={`${styles.card} ${styles.active}`}
-                        onClick={() => handleGradeClick(grade)}
+                        to={`/grade/${grade}`}
                     >
                         <span className={styles.gradeNumber}>{grade}</span>
                         <span className={styles.gradeText}>학년</span>
                         <span className={styles.gradeDesc}>{gradeDescriptions[grade]}</span>
-                    </button>
+                    </Link>
                 ))}
             </div>
         </div>

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import PageHeader from '../../common/PageHeader';
 import Button from '../../common/Button';
@@ -30,7 +30,6 @@ const SubitizingGame = () => {
     const [round, setRound] = useState(0);
     const [feedback, setFeedback] = useState(null); // 'correct' | 'wrong'
     const [maxNum, setMaxNum] = useState(5);
-    const timerRef = useRef(null);
 
     const TOTAL_ROUNDS = 8;
 
@@ -40,10 +39,6 @@ const SubitizingGame = () => {
         setAnswered(null);
         setFeedback(null);
         setPhase('flash');
-
-        timerRef.current = setTimeout(() => {
-            setPhase('answer');
-        }, FLASH_DURATION);
     }, [maxNum]);
 
     const startGame = () => {
@@ -53,10 +48,9 @@ const SubitizingGame = () => {
     };
 
     useEffect(() => {
-        if (phase === 'flash') {
-            // nothing extra — timer in nextRound handles it
-        }
-        return () => clearTimeout(timerRef.current);
+        if (phase !== 'flash') return;
+        const timer = setTimeout(() => setPhase('answer'), FLASH_DURATION);
+        return () => clearTimeout(timer);
     }, [phase]);
 
     const handleAnswer = (num) => {
@@ -87,7 +81,7 @@ const SubitizingGame = () => {
 
     return (
         <div className={styles.container}>
-            <PageHeader title="주사위 패턴 찰칵! (순간 수 인식)" grade="1" />
+            <PageHeader title="주사위 패턴 찰칵! (순간 수 인식)" />
 
             <div className={styles.card}>
                 <p className={styles.intro}>

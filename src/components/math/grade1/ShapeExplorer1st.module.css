@@ -379,3 +379,21 @@
         font-size: 1.5rem;
     }
 }
+
+/* Phone paddings */
+@media (max-width: 600px) {
+    .container {
+        padding: 0;
+    }
+
+    .realWorldBox,
+    .helpBox,
+    .problemCard,
+    .shapeDisplay,
+    .countGrid,
+    .feedbackCorrect,
+    .feedbackIncorrect,
+    .answerBox {
+        padding: 16px 14px;
+    }
+}

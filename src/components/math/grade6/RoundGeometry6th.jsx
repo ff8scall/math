@@ -26,6 +26,7 @@ const RoundGeometry6th = () => {
     };
 
     const checkAnswer = (answer) => {
+        if (feedback === 'correct') return;
         if (answer === quiz.a) {
             setFeedback('correct');
             confetti();

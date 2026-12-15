@@ -1,80 +1,94 @@
 import React from 'react';
-import { motion } from 'framer-motion';
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar } from 'recharts';
+import { Link } from 'react-router-dom';
+import Button from './Button';
+import BackupSection from './BackupSection';
+import { getWeeklyReport } from '../../utils/storage/learningReport';
+import { redeemCoupon } from '../../utils/storage/storageManager';
 import styles from './ParentDashboard.module.css';
 
-const mockData = [
-    { day: '월', score: 85, time: 20 },
-    { day: '화', score: 90, time: 25 },
-    { day: '수', score: 75, time: 15 },
-    { day: '목', score: 95, time: 40 },
-    { day: '금', score: 88, time: 30 },
-    { day: '토', score: 100, time: 50 },
-    { day: '일', score: 92, time: 35 },
-];
-
 const ParentDashboard = ({ userData }) => {
+    const report = getWeeklyReport(userData.learningLog);
+    const busiest = Math.max(1, ...report.days.map((d) => d.correct));
+    const coupons = [...userData.coupons].reverse();
+
     return (
         <div className={styles.container}>
-            <div className={styles.header}>
-                <h2>📊 학부모 학습 리포트</h2>
-                <p>{userData.userName} 어린이의 이번 주 학습 현황입니다.</p>
-            </div>
+            <p className={styles.lead}>
+                최근 7일 동안 이 기기의 이 브라우저에서 푼 문제만 모아 보여 줍니다. 기록은 서버로 보내지 않습니다.
+            </p>
 
             <div className={styles.statsSummary}>
                 <div className={styles.statCard}>
-                    <span className={styles.statLabel}>총 학습 시간</span>
-                    <span className={styles.statValue}>215분</span>
+                    <span className={styles.statLabel}>맞힌 문제</span>
+                    <span className={styles.statValue}>{report.correct}개</span>
                 </div>
                 <div className={styles.statCard}>
-                    <span className={styles.statLabel}>평균 정답률</span>
-                    <span className={styles.statValue}>88%</span>
-                </div>
-                <div className={styles.statCard}>
-                    <span className={styles.statLabel}>취약 단원</span>
-                    <span className={styles.statValue} style={{ color: '#FF6B6B' }}>시각과 시간</span>
+                    <span className={styles.statLabel}>공부한 날</span>
+                    <span className={styles.statValue}>7일 중 {report.activeDays}일</span>
                 </div>
             </div>
 
-            <div className={styles.chartSection}>
-                <h3>📈 일별 정답률 추이</h3>
-                <div className={styles.chartWrapper}>
-                    <ResponsiveContainer width="100%" height={250}>
-                        <LineChart data={mockData}>
-                            <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                            <XAxis dataKey="day" />
-                            <YAxis />
-                            <Tooltip />
-                            <Line type="monotone" dataKey="score" stroke="#FFD93D" strokeWidth={3} dot={{ r: 6 }} activeDot={{ r: 8 }} />
-                        </LineChart>
-                    </ResponsiveContainer>
-                </div>
-            </div>
+            {report.units.length === 0 ? (
+                <section className={styles.section}>
+                    <h2>아직 기록이 없어요</h2>
+                    <p>학습 도구나 퀴즈에서 문제를 맞히면 여기에 쌓입니다. <Link to="/grade-selection">학년을 골라 시작해 보세요.</Link></p>
+                </section>
+            ) : (
+                <>
+                    <section className={styles.section}>
+                        <h2>날짜별로 맞힌 문제</h2>
+                        <ol className={styles.bars}>
+                            {report.days.map((day) => (
+                                <li key={day.key}>
+                                    <span className={styles.barValue}>{day.correct}</span>
+                                    <span className={styles.bar} style={{ height: `${day.correct * 100 / busiest}px` }} />
+                                    <span className={styles.barLabel}>{day.label}</span>
+                                </li>
+                            ))}
+                        </ol>
+                    </section>
 
-            <div className={styles.analysisSection}>
-                <h3>🔍 AI 분석 의견</h3>
-                <div className={styles.analysisBox}>
-                    <p>
-                        최근 **'세 자리 수'**와 **'덧셈과 뺄셈'** 단원에서 매우 높은 이해도를 보이고 있습니다. 
-                        다만, **'시각과 시간'** 단원에서 정답을 맞히기까지 시간이 다소 소요되는 경향이 있으니 
-                        집에 있는 시계를 활용한 실생활 퀴즈를 함께 해주시면 큰 도움이 될 것입니다.
-                    </p>
-                </div>
-            </div>
+                    {report.weakUnits.length > 0 && (
+                        <section className={styles.section}>
+                            <h2>다시 보면 좋은 단원</h2>
+                            <p>5문제 이상 풀었고 정답률이 70%보다 낮은 단원입니다.</p>
+                            <ul className={styles.unitList}>
+                                {report.weakUnits.map((u) => (
+                                    <li key={u.unit}><Link to={u.path}>{u.title}</Link><span>정답률 {u.accuracy}%</span></li>
+                                ))}
+                            </ul>
+                        </section>
+                    )}
 
-            <div className={styles.couponSection}>
-                <h3>🎁 칭찬 쿠폰 관리</h3>
-                <div className={styles.couponList}>
-                    <div className={styles.couponItem}>
-                        <span>📺 유튜브 30분 보기</span>
-                        <span className={styles.couponStatus}>사용 완료 (4/22)</span>
-                    </div>
-                    <div className={styles.couponItem}>
-                        <span>🍦 아이스크림 간식권</span>
-                        <span className={styles.couponStatusActive}>사용 가능</span>
-                    </div>
-                </div>
-            </div>
+                    <section className={styles.section}>
+                        <h2>단원별 기록</h2>
+                        <ul className={styles.unitList}>
+                            {report.units.map((u) => (
+                                <li key={u.unit}>
+                                    <Link to={u.path}>{u.title}</Link>
+                                    <span>맞힌 문제 {u.correct}개{u.accuracy !== null && `, 정답률 ${u.accuracy}%`}</span>
+                                </li>
+                            ))}
+                        </ul>
+                    </section>
+                </>
+            )}
+
+            {coupons.length > 0 && (
+                <section className={styles.section}>
+                    <h2>아이가 산 쿠폰</h2>
+                    <ul className={styles.unitList}>
+                        {coupons.map((c) => (
+                            <li key={c.code}>
+                                <div>{c.name}<small className={styles.couponCode}>{c.date} · {c.code}</small></div>
+                                {c.used ? <span>사용 완료</span> : <Button size="small" variant="outline" onClick={() => redeemCoupon(c.code)}>사용했어요</Button>}
+                            </li>
+                        ))}
+                    </ul>
+                </section>
+            )}
+
+            <BackupSection />
         </div>
     );
 };

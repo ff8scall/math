@@ -6,6 +6,7 @@
   --secondary-hover: #56AB61;
   --accent-color: #4D96FF; /* Sky Blue */
   --accent-hover: #3B7ADF;
+  --primary: var(--accent-color); /* name used by several lesson pages */
 
   /* Backgrounds */
   --bg-color: #F9F9F9;
@@ -43,6 +44,6 @@
   --shadow-floating: 0 10px 20px rgba(0,0,0,0.15);
 
   /* Font */
-  --font-main: 'Jua', 'Gamja Flower', sans-serif;
+  --font-main: 'Jua', sans-serif;
   --font-body: 'Noto Sans KR', sans-serif;
 }

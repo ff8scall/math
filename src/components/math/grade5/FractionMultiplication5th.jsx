@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Button from '../../common/Button';
 import confetti from 'canvas-confetti';
@@ -13,10 +13,12 @@ const FractionMultiplication5th = () => {
     const [userNum, setUserNum] = useState('');
     const [userDen, setUserDen] = useState('');
     const [feedback, setFeedback] = useState(null);
+    const timerRef = useRef(null);
 
     const getGCD = (a, b) => b ? getGCD(b, a % b) : a;
 
     const generateQuiz = () => {
+        clearTimeout(timerRef.current);
         const d1 = Math.floor(Math.random() * 5) + 2;
         const d2 = Math.floor(Math.random() * 5) + 2;
         const n1 = Math.floor(Math.random() * (d1 - 1)) + 1;
@@ -33,8 +35,9 @@ const FractionMultiplication5th = () => {
     };
 
     const checkAnswer = () => {
+        if (feedback === 'correct') return;
         if (parseInt(userNum) === quizData.ansNum && parseInt(userDen) === quizData.ansDen) {
-            setFeedback('correct'); confetti(); updateCoins(4); setTimeout(generateQuiz, 2000);
+            setFeedback('correct'); confetti(); updateCoins(4); timerRef.current = setTimeout(generateQuiz, 2000);
         } else { setFeedback('incorrect'); }
     }
 

@@ -105,3 +105,16 @@
     font-size: 1.2rem;
     margin-top: 20px;
 }
+
+/* Phone paddings */
+@media (max-width: 600px) {
+    .container {
+        padding: 0;
+    }
+
+    .content,
+    .quizCard,
+    .symmetryBox {
+        padding: 16px 14px;
+    }
+}

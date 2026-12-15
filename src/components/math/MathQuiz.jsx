@@ -1,329 +1,142 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import React, { useState } from 'react';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import Button from '../common/Button';
-import { updateCoins, getStorageData } from '../../utils/storage/storageManager';
 import PageHeader from '../common/PageHeader';
-import confetti from 'canvas-confetti';
+import MathText from '../common/MathText';
+import QuestionCard from './QuestionCard';
+import { updateCoins, recordWrongAnswer, addWrongNote } from '../../utils/storage/storageManager';
+import { rand } from '../../utils/math/problemUtils';
+import { getQuizTopics, generateQuestion } from '../../data/quizTopics';
 import styles from './MathQuiz.module.css';
 
+const ROUND = 10;
+const REWARD = 10;
+const PERFECT_BONUS = 50;
+
+const makeQuestion = (topics, choice, asked) => {
+    const last = asked.at(-1);
+    const topic = choice === 'mix' ? rand.pick(topics.filter((t) => t !== last?.topic)) : choice;
+    let question = generateQuestion(topic);
+    // Small topics run out of different questions, so stop looking after a while
+    for (let i = 0; i < 30 && asked.some((old) => old.q === question.q); i++) question = generateQuestion(topic);
+    const { label, format, path } = topic;
+    return { ...question, label, format, path };
+};
+
+const newRound = (topics, choice) => ({ choice, questions: [makeQuestion(topics, choice, [])], missed: [], isFinished: false });
+
 const MathQuiz = () => {
-    const [topic, setTopic] = useState(null);
-    const [problem, setProblem] = useState(null);
-    const [userAnswer, setUserAnswer] = useState('');
-    const [feedback, setFeedback] = useState(null); // 'correct', 'incorrect', 'skipped'
-    const [score, setScore] = useState(0);
-    const inputRef = useRef(null);
-    const [showAnswer, setShowAnswer] = useState(false);
-    const [problemsSolved, setProblemsSolved] = useState(0);
-    const [showMilestone, setShowMilestone] = useState(false);
+    const grade = Number(useParams().gradeId);
+    const [params] = useSearchParams();
+    const topics = getQuizTopics(grade);
+    // Lesson pages link here with ?topic=
+    const [round, setRound] = useState(() => {
+        const linked = topics.find((topic) => topic.id === params.get('topic'));
+        return linked ? newRound(topics, linked) : null;
+    });
 
-    // Coin animation state
-    const [coinsEarned, setCoinsEarned] = useState(0);
+    const start = (choice) => setRound(newRound(topics, choice));
 
-    useEffect(() => {
-        if (topic) {
-            generateProblem();
-        }
-    }, [topic]);
-
-    useEffect(() => {
-        if (problem && inputRef.current) {
-            inputRef.current.focus();
-        }
-    }, [problem]);
-
-    const generateProblem = () => {
-        let n1, n2, operator, ans, questionText, explanation;
-
-        switch (topic) {
-            case 'addition':
-                // Three-digit addition for 3rd grade level
-                n1 = Math.floor(Math.random() * 800) + 100;
-                n2 = Math.floor(Math.random() * 800) + 100;
-                operator = '+';
-                ans = n1 + n2;
-                explanation = `${n1} + ${n2} = ${ans}`;
-                break;
-            case 'subtraction':
-                // Three-digit subtraction
-                n1 = Math.floor(Math.random() * 800) + 200;
-                n2 = Math.floor(Math.random() * (n1 - 50)) + 50;
-                operator = '-';
-                ans = n1 - n2;
-                explanation = `${n1} - ${n2} = ${ans}`;
-                break;
-            case 'multiplication':
-                // Googudan (2~9)
-                n1 = Math.floor(Math.random() * 8) + 2;
-                n2 = Math.floor(Math.random() * 9) + 1;
-                operator = '×';
-                ans = n1 * n2;
-                explanation = `${n1} × ${n2} = ${ans} (${n1}을 ${n2}번 더한 값)`;
-                break;
-            case 'division':
-                // Simple division with no remainder for quiz
-                n2 = Math.floor(Math.random() * 8) + 2; // divisor
-                ans = Math.floor(Math.random() * 9) + 1; // quotient
-                n1 = n2 * ans; // dividend
-                operator = '÷';
-                explanation = `${n1} ÷ ${n2} = ${ans} (${n1}을 ${n2}개씩 나누면 ${ans}개)`;
-                break;
-            case 'fraction':
-                // Simple fraction addition with same denominator
-                const denom = [2, 3, 4, 5][Math.floor(Math.random() * 4)];
-                const num1 = Math.floor(Math.random() * (denom - 1)) + 1;
-                const num2 = Math.floor(Math.random() * (denom - num1)) + 1;
-                questionText = `${num1}/${denom} + ${num2}/${denom} = ?/${denom}`;
-                ans = num1 + num2;
-                explanation = `분모가 같으면 분자끼리 더해요: ${num1} + ${num2} = ${ans}`;
-                break;
-            case 'length':
-                // cm to mm or vice versa
-                if (Math.random() > 0.5) {
-                    const cm = Math.floor(Math.random() * 20) + 1;
-                    questionText = `${cm}cm = ? mm`;
-                    ans = cm * 10;
-                    explanation = `1cm = 10mm이므로, ${cm}cm = ${ans}mm`;
-                } else {
-                    const m = Math.floor(Math.random() * 3) + 1;
-                    const cm = Math.floor(Math.random() * 50);
-                    questionText = `${m}m ${cm}cm = ? cm`;
-                    ans = m * 100 + cm;
-                    explanation = `1m = 100cm이므로, ${m}m = ${m * 100}cm, 따라서 ${m * 100} + ${cm} = ${ans}cm`;
-                }
-                break;
-            case 'time':
-                // Hours calculation
-                const startH = Math.floor(Math.random() * 9) + 1;
-                const addH = Math.floor(Math.random() * 3) + 1;
-                questionText = `${startH}시에서 ${addH}시간 후는 몇 시?`;
-                ans = (startH + addH) > 12 ? (startH + addH - 12) : (startH + addH);
-                explanation = `${startH}시 + ${addH}시간 = ${startH + addH >= 12 ? (startH + addH - 12) + '시 (오후)' : (startH + addH) + '시'}`;
-                break;
-            case 'circle':
-                // Radius to diameter or vice versa
-                if (Math.random() > 0.5) {
-                    const radius = Math.floor(Math.random() * 8) + 3;
-                    questionText = `반지름이 ${radius}cm인 원의 지름은?`;
-                    ans = radius * 2;
-                    explanation = `지름 = 반지름 × 2 = ${radius} × 2 = ${ans}cm`;
-                } else {
-                    const diameter = (Math.floor(Math.random() * 8) + 3) * 2;
-                    questionText = `지름이 ${diameter}cm인 원의 반지름은?`;
-                    ans = diameter / 2;
-                    explanation = `반지름 = 지름 ÷ 2 = ${diameter} ÷ 2 = ${ans}cm`;
-                }
-                break;
-            default:
-                return;
-        }
-
-        setProblem({
-            num1: n1,
-            num2: n2,
-            operator,
-            answer: ans,
-            questionText: questionText || `${n1} ${operator} ${n2} = ?`,
-            explanation: explanation
-        });
-        setUserAnswer('');
-        setFeedback(null);
-        setShowAnswer(false);
-    };
-
-    const handleSubmit = (e) => {
-        e.preventDefault();
-        if (!userAnswer) return;
-
-        if (parseInt(userAnswer) === problem.answer) {
-            handleCorrect();
-        } else {
-            handleIncorrect();
-        }
-    };
-
-    const handleCorrect = () => {
-        setFeedback('correct');
-        const newSolved = problemsSolved + 1;
-        setProblemsSolved(newSolved);
-        
-        setScore(score + 5);
-        let bonus = (newSolved % 10 === 0) ? 50 : 5;
-        updateCoins(bonus); // Standard +5, Bonus +50
-        setCoinsEarned(prev => prev + bonus);
-
-        confetti({
-            particleCount: 150,
-            spread: 100,
-            origin: { y: 0.6 }
-        });
-
-        if (newSolved % 10 === 0) {
-            setShowMilestone(true);
-        } else {
-            setTimeout(() => {
-                generateProblem();
-            }, 1500);
-        }
-    };
-
-    const handleIncorrect = () => {
-        setFeedback('incorrect');
-        inputRef.current.focus();
-    };
-
-    const handleShowAnswer = () => {
-        setShowAnswer(true);
-        setFeedback('skipped');
-    };
-
-    const handleNextProblem = () => {
-        generateProblem();
-    };
-
-    if (!topic) {
+    if (!round) {
         return (
             <div className={styles.container}>
-                <PageHeader />
-                <h2 className={styles.title}>도전! 수학 퀴즈왕</h2>
-                <p className={styles.subtitle}>1학기+2학기 전체 문제를 풀고 코인을 모아보세요!</p>
+                <PageHeader title={`${grade}학년 수학 퀴즈`} />
+                <p className={styles.subtitle}>풀고 싶은 단원을 고르세요. 한 번에 {ROUND}문제씩, 숫자는 매번 바뀌어요.</p>
                 <div className={styles.topicGrid}>
-                    <button className={styles.topicBtn} onClick={() => setTopic('addition')}>
-                        <span className={styles.icon}>➕</span> 덧셈
+                    <button className={styles.topicBtn} onClick={() => start('mix')}>
+                        <span className={styles.icon}>🎲</span> 골고루 섞어 풀기
                     </button>
-                    <button className={styles.topicBtn} onClick={() => setTopic('subtraction')}>
-                        <span className={styles.icon}>➖</span> 뺄셈
-                    </button>
-                    <button className={styles.topicBtn} onClick={() => setTopic('multiplication')}>
-                        <span className={styles.icon}>✖️</span> 곱셈
-                    </button>
-                    <button className={styles.topicBtn} onClick={() => setTopic('division')}>
-                        <span className={styles.icon}>➗</span> 나눗셈
-                    </button>
-                    <button className={styles.topicBtn} onClick={() => setTopic('fraction')}>
-                        <span className={styles.icon}>🍕</span> 분수
-                    </button>
-                    <button className={styles.topicBtn} onClick={() => setTopic('length')}>
-                        <span className={styles.icon}>📏</span> 길이
-                    </button>
-                    <button className={styles.topicBtn} onClick={() => setTopic('time')}>
-                        <span className={styles.icon}>⏰</span> 시간
-                    </button>
-                    <button className={styles.topicBtn} onClick={() => setTopic('circle')}>
-                        <span className={styles.icon}>🔵</span> 원
-                    </button>
+                    {topics.map((topic) => (
+                        <button key={topic.id} className={styles.topicBtn} onClick={() => start(topic)}>
+                            <span className={styles.icon}>{topic.icon}</span> {topic.label}
+                        </button>
+                    ))}
                 </div>
             </div>
         );
     }
 
+    const { choice, questions, missed, isFinished } = round;
+    const question = questions.at(-1);
+    const score = questions.length - missed.length;
+
+    if (isFinished) {
+        return (
+            <div className={styles.container}>
+                <PageHeader title={`${grade}학년 수학 퀴즈`} />
+                <div className={styles.quizCard}>
+                    <p className={styles.topicLabel}>{choice === 'mix' ? '골고루 섞어 풀기' : choice.label}</p>
+                    <h2 className={styles.resultScore}>{ROUND}문제 중 {score}문제를 한 번에 맞혔어요</h2>
+                    <p className={styles.resultText}>
+                        {score === ROUND && `모두 맞혔어요! 보너스 ${PERFECT_BONUS} 코인을 받았어요. 🎉`}
+                        {score >= 7 && score < ROUND && '잘했어요. 틀린 문제만 다시 보면 완벽해요.'}
+                        {score < 7 && '괜찮아요. 단원을 다시 보고 한 번 더 풀어 봐요.'}
+                    </p>
+
+                    {missed.length > 0 && (
+                        <div className={styles.missedBox}>
+                            <h3>다시 볼 문제</h3>
+                            <ol className={styles.missedList}>
+                                {missed.map((item) => (
+                                    <li key={item.q}>
+                                        <p className={styles.missedQuestion}><MathText>{item.q}</MathText></p>
+                                        <p>정답: <strong><MathText>{item.ans}</MathText></strong></p>
+                                        <p className={styles.missedExp}><MathText>{item.exp}</MathText></p>
+                                    </li>
+                                ))}
+                            </ol>
+                        </div>
+                    )}
+
+                    <div className={styles.resultActions}>
+                        <Button autoFocus onClick={() => start(choice)} size="large" fullWidth>{ROUND}문제 더 풀기</Button>
+                        <Button onClick={() => setRound(null)} variant="secondary" size="large" fullWidth>다른 단원 고르기</Button>
+                    </div>
+                    <div className={styles.resultLinks}>
+                        {missed.length > 0 && <Link to="/review">오답 노트에서 다시 풀기</Link>}
+                        {choice !== 'mix' && <Link to={choice.path}>{choice.label} 다시 배우기</Link>}
+                        {choice !== 'mix' && <Link to={`/grade/${grade}/worksheet/${choice.id}`}>{choice.label} 학습지 인쇄</Link>}
+                    </div>
+                </div>
+            </div>
+        );
+    }
+
+    const handleMiss = () => {
+        recordWrongAnswer(question.topic.id);
+        addWrongNote({ ...question, grade, topicId: question.topic.id });
+        setRound({ ...round, missed: [...missed, question] });
+    };
+
+    const handleCorrect = (isFirstTry) => updateCoins(REWARD, { topic: question.topic.id, count: isFirstTry ? 1 : 0 });
+
+    const handleNext = () => {
+        if (questions.length < ROUND) {
+            setRound({ ...round, questions: [...questions, makeQuestion(topics, choice, questions)] });
+            return;
+        }
+        if (missed.length === 0) updateCoins(PERFECT_BONUS, { topic: question.topic.id, count: 0 });
+        setRound({ ...round, isFinished: true });
+    };
+
     return (
         <div className={styles.container}>
+            <PageHeader title={`${grade}학년 수학 퀴즈`} />
             <div className={styles.header}>
-                <Button onClick={() => setTopic(null)} variant="secondary" size="small">나가기</Button>
-                <div className={styles.scoreBadge}>점수: {score}</div>
+                <Button onClick={() => setRound(null)} variant="secondary" size="small">단원 고르기</Button>
+                <div className={styles.scoreBadge}>{questions.length} / {ROUND}번 문제</div>
             </div>
-
-            <div className={styles.quizCard}>
-                <div className={styles.problemDisplay}>
-                    {problem?.questionText ? (
-                        <span className={styles.questionText}>{problem.questionText}</span>
-                    ) : (
-                        <>
-                            <span className={styles.number}>{problem?.num1}</span>
-                            <span className={styles.operator}>{problem?.operator}</span>
-                            <span className={styles.number}>{problem?.num2}</span>
-                            <span className={styles.operator}>=</span>
-                            <span className={styles.questionMark}>?</span>
-                        </>
-                    )}
-                </div>
-
-                <form onSubmit={handleSubmit} className={styles.answerForm}>
-                    <input
-                        ref={inputRef}
-                        type="number"
-                        value={userAnswer}
-                        onChange={(e) => setUserAnswer(e.target.value)}
-                        className={`${styles.input} ${feedback === 'incorrect' ? styles.error : ''}`}
-                        placeholder="정답"
-                        disabled={feedback === 'correct' || showAnswer}
-                    />
-                    <div className={styles.buttons}>
-                        <Button type="submit" disabled={feedback === 'correct' || showAnswer} fullWidth size="large" variant="primary">제출하기</Button>
-                        {!showAnswer && feedback !== 'correct' && (
-                            <Button type="button" onClick={handleShowAnswer} variant="ghost" fullWidth size="medium">💡 잘 모르겠어요</Button>
-                        )}
-                    </div>
-                </form>
-
-                <AnimatePresence>
-                    {feedback === 'correct' && (
-                        <motion.div
-                            className={styles.feedbackCorrect}
-                            initial={{ scale: 0 }}
-                            animate={{ scale: 1 }}
-                            exit={{ scale: 0 }}
-                        >
-                            정답! +10 코인 🪙
-                        </motion.div>
-                    )}
-                    {feedback === 'incorrect' && (
-                        <motion.div
-                            className={styles.feedbackIncorrect}
-                            initial={{ x: -10 }}
-                            animate={{ x: [0, -10, 10, -10, 10, 0] }}
-                        >
-                            다시 한번 생각해보세요! 🤔
-                        </motion.div>
-                    )}
-                    {showAnswer && (
-                        <motion.div
-                            className={styles.feedbackSkipped}
-                            initial={{ opacity: 0, y: 10 }}
-                            animate={{ opacity: 1, y: 0 }}
-                        >
-                            <div className={styles.answerBox}>
-                                <p style={{ fontSize: '1.8rem', marginBottom: '10px', color: '#2196F3' }}>
-                                    <strong>정답:</strong> {problem.answer}
-                                </p>
-                                <p className={styles.explanation} style={{ color: '#666', fontSize: '1.1rem' }}>
-                                    {problem.explanation}
-                                </p>
-                            </div>
-                            <Button onClick={handleNextProblem} style={{ marginTop: '15px' }}>다음 문제</Button>
-                        </motion.div>
-                    )}
-                </AnimatePresence>
+            <div className={styles.progress} aria-hidden="true">
+                <span style={{ width: `${questions.length * 100 / ROUND}%` }} />
             </div>
-
-            {showMilestone && (
-                <div className={styles.modalOverlay}>
-                    <motion.div 
-                        className={styles.milestoneModal}
-                        initial={{ scale: 0.5, opacity: 0 }}
-                        animate={{ scale: 1, opacity: 1 }}
-                    >
-                        <div className={styles.milestoneIcon}>🏆</div>
-                        <h2>대단해요! 10문제를 풀었어요!</h2>
-                        <p>꾸준히 노력하는 모습이 정말 멋져요!</p>
-                        <div className={styles.rewardBanner}>
-                            <span className={styles.rewardCoin}>🪙 +50 보너스 코인!</span>
-                        </div>
-                        <Button 
-                            onClick={() => {
-                                setShowMilestone(false);
-                                generateProblem();
-                            }}
-                            variant="primary"
-                            size="large"
-                            fullWidth
-                        >
-                            계속해서 공부하기 👉
-                        </Button>
-                    </motion.div>
-                </div>
-            )}
+            <QuestionCard
+                key={questions.length}
+                question={question}
+                onMiss={handleMiss}
+                onCorrect={handleCorrect}
+                onNext={handleNext}
+                nextLabel={questions.length < ROUND ? '다음 문제 ➔' : '결과 보기 ➔'}
+            />
         </div>
     );
 };

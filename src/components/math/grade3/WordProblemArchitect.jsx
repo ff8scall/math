@@ -40,11 +40,11 @@ const WordProblemArchitect = () => {
     const checkEquation = () => {
         // Simple check: check if equation looks like [num, op, num, '=', ans]
         // or just the value check for grade 3
-        const eqString = equation.join('');
+        const eqString = equation.join('').replace(/=$/, '');
         const expected = `${problem.numbers[0]}${problem.op}${problem.numbers[1]}`;
         const reverseExpected = `${problem.numbers[1]}${problem.op}${problem.numbers[0]}`;
 
-        const isCorrect = (eqString.includes(expected) || (problem.op === '+' && eqString.includes(reverseExpected)));
+        const isCorrect = eqString === expected || (problem.op === '+' && eqString === reverseExpected);
 
         if (isCorrect) {
             setFeedback('correct');
@@ -63,7 +63,7 @@ const WordProblemArchitect = () => {
 
     return (
         <div className={styles.container}>
-            <PageHeader title="문장제 설계소" grade="3" />
+            <PageHeader title="문장제 설계소" />
 
             <div className={styles.workspace}>
                 <section className={styles.problemBox}>

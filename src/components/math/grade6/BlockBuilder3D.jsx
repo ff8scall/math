@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Button from '../../common/Button';
 import { updateCoins } from '../../../utils/storage/storageManager';
@@ -6,6 +6,37 @@ import confetti from 'canvas-confetti';
 import { JsonLd, generateCourseSchema } from '../../seo/JsonLd';
 import PageHeader from '../../common/PageHeader';
 import styles from './BlockBuilder3D.module.css';
+
+// Isometric projection: half tile width, half tile height, cube height
+const TILE_W = 42;
+const TILE_H = 24;
+const CUBE_H = 44;
+
+const project = (r, c, h) => [(c - r) * TILE_W, (c + r) * TILE_H - h * CUBE_H];
+const polygon = (...corners) => corners.map(([r, c, h]) => project(r, c, h).join(',')).join(' ');
+
+// Drawn back to front, so nearer cubes cover the ones behind them
+const IsometricBlocks = ({ grid, onCellClick }) => (
+    <svg viewBox="-150 -140 300 312" className={styles.isoSvg} role="img" aria-label="쌓기나무를 비스듬히 본 모양">
+        {grid.map((row, r) => row.map((_, c) => (
+            <polygon
+                key={`tile-${r}-${c}`}
+                className={styles.tile}
+                points={polygon([r, c, 0], [r, c + 1, 0], [r + 1, c + 1, 0], [r + 1, c, 0])}
+                onClick={() => onCellClick(r, c)}
+            />
+        )))}
+        {grid.map((row, r) => row.map((val, c) => Array.from({ length: val }, (_, h) => (
+            <g key={`block-${r}-${c}-${h}`} className={styles.cube} onClick={() => onCellClick(r, c)}>
+                <polygon className={styles.cubeFront} points={polygon([r + 1, c, h], [r + 1, c + 1, h], [r + 1, c + 1, h + 1], [r + 1, c, h + 1])} />
+                <polygon className={styles.cubeSide} points={polygon([r, c + 1, h], [r + 1, c + 1, h], [r + 1, c + 1, h + 1], [r, c + 1, h + 1])} />
+                <polygon className={styles.cubeTop} points={polygon([r, c, h + 1], [r, c + 1, h + 1], [r + 1, c + 1, h + 1], [r + 1, c, h + 1])} />
+            </g>
+        ))))}
+        <text x="-92" y="140" className={styles.isoLabel}>앞</text>
+        <text x="92" y="140" className={styles.isoLabel}>옆 (오른쪽)</text>
+    </svg>
+);
 
 const BlockBuilder3D = () => {
     // 3x3 grid representing heights of blocks (max 3)
@@ -84,7 +115,7 @@ const BlockBuilder3D = () => {
 
     return (
         <div className={styles.container}>
-            <PageHeader title="쌓기나무 3D 시뮬레이터" grade="6" />
+            <PageHeader title="쌓기나무 3D 시뮬레이터" />
             
             <div className={styles.intro}>
                 <h3 className={styles.subtitle}>위, 앞, 옆에서 본 모양을 통해 입체도형의 구조를 완벽하게 파악해봐요!</h3>
@@ -94,36 +125,27 @@ const BlockBuilder3D = () => {
                 </div>
             </div>
 
-            <main className={styles.mainContent}>
+            <div className={styles.mainContent}>
                 <div className={styles.builderArea}>
                     <h3>클릭하여 쌓기나무 쌓기 (최대 3층)</h3>
-                    <div className={styles.isometricGrid}>
-                        {grid.map((row, r) => (
-                            <div key={`row-${r}`} className={styles.gridRow}>
-                                {row.map((val, c) => (
-                                    <div 
-                                        key={`cell-${r}-${c}`} 
-                                        className={styles.gridCell}
-                                        onClick={() => handleGridClick(r, c)}
-                                    >
-                                        <div className={styles.baseCell}>{val === 0 && <span className={styles.plusIcon}>+</span>}</div>
-                                        {Array.from({ length: val }).map((_, h) => (
-                                            <motion.div 
-                                                key={`block-${r}-${c}-${h}`} 
-                                                className={styles.block}
-                                                style={{ bottom: `${h * 100}%` }}
-                                                initial={{ y: -20, opacity: 0 }}
-                                                animate={{ y: 0, opacity: 1 }}
-                                            >
-                                                <div className={styles.blockTop}></div>
-                                                <div className={styles.blockLeft}></div>
-                                                <div className={styles.blockRight}></div>
-                                            </motion.div>
-                                        ))}
-                                    </div>
-                                ))}
-                            </div>
-                        ))}
+                    <IsometricBlocks grid={grid} onCellClick={handleGridClick} />
+                    <div className={styles.padArea}>
+                        <div className={styles.heightPad}>
+                            {grid.map((row, r) => row.map((val, c) => (
+                                <button
+                                    key={`pad-${r}-${c}`}
+                                    type="button"
+                                    onClick={() => handleGridClick(r, c)}
+                                    aria-label={`위에서 ${r + 1}번째 줄 ${c + 1}번째 칸, 지금 ${val}층`}
+                                >
+                                    {val}
+                                </button>
+                            )))}
+                        </div>
+                        <p>
+                            칸마다 쌓은 층수예요. 가려진 칸은 여기를 눌러 쌓으세요.
+                            <strong>쌓기나무 {grid.flat().reduce((sum, val) => sum + val, 0)}개</strong>
+                        </p>
                     </div>
                     {mode === 'explore' && (
                         <Button onClick={() => setGrid(initialGrid)} variant="ghost" className={styles.clearBtn}>전체 지우기 🗑️</Button>
@@ -134,7 +156,7 @@ const BlockBuilder3D = () => {
                     <h3>{mode === 'challenge' ? '🎯 목표 모양' : '👀 실시간 투영 모양'}</h3>
                     <div className={styles.viewsContainer}>
                         <div className={styles.viewBox}>
-                            <h4>위치(바닥면)</h4>
+                            <h4>위</h4>
                             <div className={styles.viewGridTop}>
                                 {(mode === 'challenge' ? targetViews.top : views.top).map((row, r) => (
                                     row.map((val, c) => (
@@ -189,7 +211,7 @@ const BlockBuilder3D = () => {
                         </div>
                     )}
                 </div>
-            </main>
+            </div>
             <JsonLd data={generateCourseSchema("공간과 입체", "쌓기나무를 활용하여 공간 지각력과 입체도형의 개념을 배웁니다.")} />
         </div>
     );

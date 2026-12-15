@@ -73,7 +73,8 @@ const UnitConverter = () => {
                 question: `${sel.a}와 ${sel.b} 중 어느 것이 더 긴가요?`,
                 questionType: 'choice',
                 choices: [sel.a, sel.b, '같음'],
-                answer: sel.aVal > sel.bVal ? sel.a : (sel.aVal < sel.bVal ? sel.b : '같음')
+                answer: sel.aVal > sel.bVal ? sel.a : (sel.aVal < sel.bVal ? sel.b : '같음'),
+                hint: '같은 단위로 바꾸어 비교해 보세요.'
             });
         } else {
             const m1 = 5; const cm1 = 20;
@@ -101,7 +102,7 @@ const UnitConverter = () => {
     }, [mode]);
 
     const checkAnswer = () => {
-        if (!quizData) return;
+        if (!quizData || feedback === 'correct') return;
 
         let isCorrect = false;
 
@@ -124,8 +125,8 @@ const UnitConverter = () => {
     };
 
     return (
-        <div style={{ padding: '30px', maxWidth: '800px', margin: '0 auto', textAlign: 'center' }}>
-            <PageHeader title="길이 단위 변환" grade="3" />
+        <div style={{ padding: 'clamp(0px, 4vw - 15px, 30px)', maxWidth: '800px', margin: '0 auto', textAlign: 'center' }}>
+            <PageHeader title="길이 단위 변환" />
             {/* Mode Tabs */}
             <div style={{ display: 'flex', justifyContent: 'center', gap: '20px', marginBottom: '30px' }}>
                 <Button onClick={() => setMode('explore')} variant={mode === 'explore' ? 'primary' : 'secondary'}>🔍 단위 변환기</Button>
@@ -140,7 +141,7 @@ const UnitConverter = () => {
 
                     <div style={{
                         backgroundColor: '#fff',
-                        padding: '40px',
+                        padding: 'clamp(14px, 4vw, 40px)',
                         borderRadius: '20px',
                         boxShadow: '0 4px 15px rgba(0,0,0,0.1)',
                         display: 'flex',
@@ -175,7 +176,7 @@ const UnitConverter = () => {
                         </div>
 
                         {/* Converters */}
-                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '20px' }}>
                             <div style={{ backgroundColor: '#FFF9C4', padding: '20px', borderRadius: '15px' }}>
                                 <h3>미터(m)와 센티미터(cm)</h3>
                                 <div style={{ fontSize: '2rem', fontWeight: 'bold', color: '#333' }}>
@@ -206,7 +207,7 @@ const UnitConverter = () => {
             ) : (
                 <div style={{ maxWidth: '500px', margin: '0 auto' }}>
                     {quizData && (
-                        <div style={{ backgroundColor: 'white', padding: '40px', borderRadius: '20px', boxShadow: '0 10px 25px rgba(0,0,0,0.1)' }}>
+                        <div style={{ backgroundColor: 'white', padding: 'clamp(14px, 4vw, 40px)', borderRadius: '20px', boxShadow: '0 10px 25px rgba(0,0,0,0.1)' }}>
                             <h3 style={{ fontSize: '1.5rem', marginBottom: '30px', color: '#333' }}>{quizData.question}</h3>
 
                             {quizData.questionType === 'choice' ? (

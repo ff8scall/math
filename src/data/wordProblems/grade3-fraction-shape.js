@@ -2,6 +2,8 @@
  * 3학년 분수/도형 문장제 템플릿 (8개)
  */
 
+const regularPolygonName = (sides) => `정${['삼', '사', '오', '육', '칠', '팔'][sides - 3]}각형`;
+
 export const grade3FractionShapeTemplates = [
   {
     id: 'g3-fraction-part',
@@ -12,13 +14,13 @@ export const grade3FractionShapeTemplates = [
     skill: '전체의 일부 구하기',
     generate: ({ rand, FRACTION_CONTEXTS }) => {
       const ctx = rand.pick(FRACTION_CONTEXTS);
-      const denom = rand.pick([2, 3, 4, 6, 8, 12]);
+      const denom = rand.pick([2, 3, 4, 5, 6, 8, 12].filter((d) => ctx.total % d === 0));
       const count = ctx.total / denom;
       return {
-        q: `맛있는 ${ctx.item} ${ctx.total}개가 있습니다.\n그중에서 1/${denom}을 먹었습니다.\n먹은 ${ctx.item}는 몇 개인가요?`,
+        q: `${ctx.item} ${ctx.total}개가 있습니다.\n그중에서 1/${denom}을 나누어 주었습니다.\n나누어 준 ${ctx.item}는 몇 개인가요?`,
         ans: String(count),
         hint: '전체 개수를 분모만큼 등분한 것 중 하나를 생각해보세요.',
-        exp: `[풀이 과정]\n1. 전체 ${ctx.item}: ${ctx.total}개\n2. 1/${denom}은 전체를 ${denom}으로 나눈 것 중 1만큼\n3. 식: ${ctx.total} ÷ ${denom} = ${count}\n따라서 먹은 ${ctx.item}는 ${count}개입니다.`,
+        exp: `[풀이 과정]\n1. 전체 ${ctx.item}: ${ctx.total}개\n2. 1/${denom}은 전체를 ${denom}으로 나눈 것 중 1만큼\n3. 식: ${ctx.total} ÷ ${denom} = ${count}\n따라서 나누어 준 ${ctx.item}는 ${count}개입니다.`,
         equation: `${ctx.total}/${denom}`,
         answerType: 'number'
       };
@@ -33,7 +35,7 @@ export const grade3FractionShapeTemplates = [
     skill: '같은 분모 분수 비교',
     generate: ({ rand, FRACTION_CONTEXTS }) => {
       const ctx = rand.pick(FRACTION_CONTEXTS);
-      const denom = rand.pick([4, 6, 8, 12]);
+      const denom = rand.pick([3, 4, 5, 6, 8, 12].filter((d) => ctx.total % d === 0));
       const n1 = rand.int(1, Math.floor(denom / 2));
       const n2 = rand.int(n1 + 1, denom - 1);
       return {
@@ -76,13 +78,12 @@ export const grade3FractionShapeTemplates = [
     tags: ['fraction', 'subtraction', 'same-denominator'],
     skill: '같은 분모 분수 뺄셈',
     generate: ({ rand, FRACTION_CONTEXTS }) => {
-      const ctx = rand.pick(FRACTION_CONTEXTS);
+      const ctx = rand.pick(FRACTION_CONTEXTS.filter(({ item }) => item !== '스티커'));
       const denom = rand.pick([4, 6, 8, 12]);
-      const totalPart = rand.int(2, 4);
-      const eatenPart = rand.int(1, totalPart - 1);
-      const remainPart = totalPart - eatenPart;
+      const eatenPart = rand.int(1, denom - 1);
+      const remainPart = denom - eatenPart;
       return {
-        q: `${ctx.item} ${ctx.total}개의 ${totalPart}/${denom}을 먹었습니다. 남은 것은 전체의 얼마인가요? (분수로 답하세요)`,
+        q: `${ctx.item}의 ${eatenPart}/${denom}을 먹었습니다. 남은 것은 전체의 얼마인가요? (분수로 답하세요)`,
         ans: `${remainPart}/${denom}`,
         hint: '분모는 그대로 두고 분자끼리 빼보세요.',
         exp: `[풀이 과정]\n1. 전체: ${denom}/${denom}\n2. 먹은 것: ${eatenPart}/${denom}\n3. 식: ${denom}/${denom} - ${eatenPart}/${denom} = ${remainPart}/${denom}\n따라서 남은 것은 ${remainPart}/${denom}입니다.`,
@@ -103,9 +104,9 @@ export const grade3FractionShapeTemplates = [
       const sideLen = rand.int(5, 15);
       const perimeter = sideLen * ctx.sides;
       return {
-        q: `한 변의 길이가 ${sideLen}cm인 정${ctx.sides}각형의 모든 변의 길이의 합은 몇 cm인가요?`,
+        q: `한 변의 길이가 ${sideLen}cm인 ${regularPolygonName(ctx.sides)}의 모든 변의 길이의 합은 몇 cm인가요?`,
         ans: String(perimeter),
-        hint: `정${ctx.sides}각형은 변이 ${ctx.sides}개이고 길이는 모두 같아요.`,
+        hint: `${regularPolygonName(ctx.sides)}은 변이 ${ctx.sides}개이고 길이는 모두 같아요.`,
         exp: `[풀이 과정]\n1. 한 변의 길이: ${sideLen}cm\n2. 변의 개수: ${ctx.sides}개\n3. 식: ${sideLen} × ${ctx.sides} = ${perimeter}\n따라서 둘레는 ${perimeter}cm입니다.`,
         equation: `${sideLen}*${ctx.sides}`,
         answerType: 'number'
@@ -123,10 +124,10 @@ export const grade3FractionShapeTemplates = [
       const ctx = rand.pick(SHAPE_CONTEXTS);
       const vertices = ctx.sides;
       return {
-        q: `정${ctx.sides}각형의 꼭짓점은 모두 몇 개인가요?`,
+        q: `${regularPolygonName(ctx.sides)}의 꼭짓점은 모두 몇 개인가요?`,
         ans: String(vertices),
         hint: '꼭짓점의 개수는 변의 개수와 같습니다.',
-        exp: `[풀이 과정]\n정${ctx.sides}각형은 ${ctx.sides}개의 변을 가지므로, 꼭짓점도 ${vertices}개입니다.`,
+        exp: `[풀이 과정]\n${regularPolygonName(ctx.sides)}은 ${ctx.sides}개의 변을 가지므로, 꼭짓점도 ${vertices}개입니다.`,
         equation: `${vertices}`,
         answerType: 'number'
       };

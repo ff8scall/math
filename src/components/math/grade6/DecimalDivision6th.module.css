@@ -67,3 +67,16 @@
     font-weight: bold;
     margin-top: 15px;
 }
+
+/* Phone paddings */
+@media (max-width: 600px) {
+    .container {
+        padding: 0;
+    }
+
+    .content,
+    .expBox,
+    .quizCard {
+        padding: 16px 14px;
+    }
+}

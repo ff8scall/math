@@ -38,6 +38,7 @@
     border: 2px solid transparent;
     position: relative;
     cursor: pointer;
+    text-decoration: none;
 }
 
 .card:hover {

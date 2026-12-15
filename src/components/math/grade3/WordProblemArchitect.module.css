@@ -124,3 +124,17 @@
 
 .correct { color: #059669; }
 .incorrect { color: #dc2626; }
+
+/* Phone paddings */
+@media (max-width: 600px) {
+    .container {
+        padding: 0;
+    }
+
+    .workspace,
+    .problemBox,
+    .builderArea,
+    .resultSection {
+        padding: 16px 14px;
+    }
+}

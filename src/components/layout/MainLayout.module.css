@@ -38,3 +38,22 @@
     color: #1a73e8;
     text-decoration: underline;
 }
+
+@media (max-width: 600px) {
+    .mainContent {
+        padding: 16px 12px;
+    }
+}
+
+/* Room for the tab bar of NavigationBar */
+@media (max-width: 768px) {
+    .footer {
+        padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+    }
+}
+
+@media print {
+    .footer {
+        display: none;
+    }
+}

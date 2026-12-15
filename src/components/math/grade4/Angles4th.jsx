@@ -28,20 +28,29 @@ const Angles4th = () => {
         deg = -deg; // Invert y for standard math coords
         if (deg < 0) deg += 360;
         
-        return Math.round(deg);
+        return Math.round(deg) % 360;
     };
 
-    const handleMouseDown = (e) => {
+    const getAngleName = () => {
+        if (angle === 0) return '두 변이 겹쳤어요';
+        if (angle < 90) return '예각 🔹';
+        if (angle === 90) return '직각 📐';
+        if (angle < 180) return '둔각 🔸';
+        return angle === 180 ? '평각 ➖' : '180°보다 큰 각';
+    };
+
+    const handlePointerDown = (e) => {
+        e.currentTarget.setPointerCapture(e.pointerId);
         setIsDragging(true);
         setAngle(getAngleFromEvent(e));
     };
 
-    const handleMouseMove = (e) => {
+    const handlePointerMove = (e) => {
         if (!isDragging) return;
         setAngle(getAngleFromEvent(e));
     };
 
-    const handleMouseUp = () => {
+    const handlePointerUp = () => {
         setIsDragging(false);
     };
 
@@ -70,7 +79,7 @@ const Angles4th = () => {
             <PageHeader />
             <header className={styles.header}>
                 <h2 className={styles.title}>4학년 수학: 각도 마스터! 각도기 탐험</h2>
-                <p className={styles.subtitle}>각도기를 자유자재로 움직이며 여러 가지 각을 만들어보세요.</p>
+                <p className={styles.subtitle}>빨간 선을 돌려 보며 여러 가지 각을 만들어 보세요.</p>
             </header>
 
             <div className={styles.toolbar}>
@@ -84,18 +93,19 @@ const Angles4th = () => {
                 </div>
             </div>
 
-            <main 
+            <div 
                 className={styles.stage} 
                 ref={containerRef}
-                onMouseDown={handleMouseDown}
-                onMouseMove={handleMouseMove}
-                onMouseUp={handleMouseUp}
-                onMouseLeave={handleMouseUp}
+                onPointerDown={handlePointerDown}
+                onPointerMove={handlePointerMove}
+                onPointerUp={handlePointerUp}
+                onPointerCancel={handlePointerUp}
             >
                 <div className={styles.origin}></div>
                 <div className={styles.baseRay}></div>
                 <motion.div className={styles.movingRay} style={{ transform: `rotate(${-angle}deg)` }}>
-                    <div className={styles.rayLabel}>{angle}°</div>
+                    {/* In the game the number would give the answer away */}
+                    {mode !== 'game' && <div className={styles.rayLabel} style={{ transform: `rotate(${angle}deg)` }}>{angle}°</div>}
                 </motion.div>
 
                 <AnimatePresence>
@@ -105,8 +115,7 @@ const Angles4th = () => {
                             animate={{ opacity: 0.7, scale: 1 }}
                             exit={{ opacity: 0, scale: 0.8 }}
                             className={styles.protractor}
-                            drag
-                            dragMomentum={false}
+                            style={{ originY: 1 }}
                         >
                             <svg viewBox="0 0 400 200" width="100%" height="100%">
                                 <path d="M 0 200 A 200 200 0 0 1 400 200 Z" fill="none" stroke="#333" strokeWidth="2" />
@@ -117,7 +126,7 @@ const Angles4th = () => {
                                     return (
                                         <g key={deg}>
                                             <line x1={200 + 180 * Math.cos(rad)} y1={200 - 180 * Math.sin(rad)} x2={200 + 200 * Math.cos(rad)} y2={200 - 200 * Math.sin(rad)} stroke="#333" strokeWidth="2" />
-                                            <text x={tx} y={ty} textAnchor="middle" fontSize="12" fill="#333" transform={`rotate(${90-deg}, ${tx}, ${ty})`}>{deg}</text>
+                                            <text x={tx} y={ty} textAnchor="middle" fontSize="15" fill="#333" transform={`rotate(${90-deg}, ${tx}, ${ty})`}>{deg}</text>
                                         </g>
                                     );
                                 })}
@@ -131,16 +140,17 @@ const Angles4th = () => {
                         🎯 목표 각도: <strong>{targetAngle}도</strong>
                     </div>
                 )}
-            </main>
+            </div>
 
             <footer className={styles.footer}>
                 {mode === 'game' ? (
                     <Button onClick={checkGameAnswer} size="large" fullWidth variant="accent">정답 확인!</Button>
                 ) : (
                     <div className={styles.infoBox}>
-                        <p>💡 마우스로 빨간 선을 움직여 각도를 조절해보세요. 각도기를 드래그해서 위치를 맞출 수도 있어요!</p>
+                        <p>💡 손가락이나 마우스로 빨간 선을 돌려 보세요. 회색 선이 각도기의 0에 맞춰져 있으니, 빨간 선이 가리키는 눈금을 읽으면 돼요.</p>
                         <div className={styles.angleClass}>
-                            분류: <strong>{angle === 90 ? '직각 📐' : angle < 90 ? '예각 🔹' : angle === 180 ? '평각 ➖' : '둔각 🔸'}</strong>
+                            각도: <strong>{angle}°</strong><br />
+                            분류: <strong>{getAngleName()}</strong>
                         </div>
                     </div>
                 )}

@@ -181,3 +181,19 @@
     text-align: left;
     margin-bottom: 20px;
 }
+
+/* Phone paddings */
+@media (max-width: 600px) {
+    .container {
+        padding: 0;
+    }
+
+    .visualStack,
+    .divCheck,
+    .problemCard,
+    .feedbackCorrect,
+    .feedbackIncorrect,
+    .answerBox {
+        padding: 16px 14px;
+    }
+}

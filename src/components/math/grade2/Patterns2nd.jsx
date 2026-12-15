@@ -22,7 +22,7 @@ const Patterns2nd = () => {
       // 2학년 수준: +2, +5, +10, -2 등 일정한 차이
       const start = Math.floor(Math.random() * 20) + 1;
       const step = [2, 3, 5, 10][Math.floor(Math.random() * 4)];
-      const isPlus = Math.random() > 0.3 || start < 10;
+      const isPlus = Math.random() > 0.3 || start - step * 4 < 0;
       
       const pattern = [];
       for (let i = 0; i < 4; i++) {
@@ -51,13 +51,13 @@ const Patterns2nd = () => {
   }, []);
 
   const handleCheck = () => {
-    const isCorrect = userInput.toString() === answer.toString();
+    const isCorrect = userInput.trim() === answer.toString();
     if (isCorrect) {
       setScore(s => s + 1);
       setFeedback({ type: 'success', text: '정답입니다! 규칙을 잘 찾았어요. (+15코인)' });
       updateCoins(15);
     } else {
-      setFeedback({ type: 'error', text: `아쉬워요. 정답은 ${answer}였어요.` });
+      setFeedback({ type: 'error', text: `아쉬워요. 정답: ${answer}` });
     }
   };
 
@@ -111,15 +111,32 @@ const Patterns2nd = () => {
           </div>
 
           <div className={styles.inputSection}>
-            <input 
-              type="text"
-              className={styles.inputField}
-              value={userInput}
-              onChange={(e) => setUserInput(e.target.value)}
-              placeholder="정답"
-              disabled={!!feedback}
-              onKeyPress={(e) => e.key === 'Enter' && !feedback && handleCheck()}
-            />
+            {mode === 'shape' ? (
+              <div className={styles.optionGrid} style={{ gridTemplateColumns: 'repeat(4, 1fr)', gap: '0.75rem', marginBottom: '1.5rem' }}>
+                {['▲', '▶', '▼', '◀'].map(shape => (
+                  <button
+                    key={shape}
+                    className={styles.optionCard}
+                    style={{ padding: '1rem 0', fontSize: '2rem', borderColor: userInput === shape ? '#e17055' : undefined }}
+                    onClick={() => setUserInput(shape)}
+                    disabled={!!feedback}
+                  >
+                    {shape}
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <input
+                type="text"
+                inputMode="numeric"
+                className={styles.inputField}
+                value={userInput}
+                onChange={(e) => setUserInput(e.target.value)}
+                placeholder="정답"
+                disabled={!!feedback}
+                onKeyPress={(e) => e.key === 'Enter' && userInput && !feedback && handleCheck()}
+              />
+            )}
             {!feedback ? (
               <button 
                 className={styles.checkBtn}

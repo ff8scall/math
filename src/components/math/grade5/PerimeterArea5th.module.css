@@ -86,7 +86,7 @@
 }
 
 .trap {
-    width: 60px;
+    width: 120px;
     height: 0;
     border-left: 30px solid transparent;
     border-right: 30px solid transparent;
@@ -176,5 +176,19 @@
     .shapePreview {
         width: 150px;
         height: 150px;
+    }
+}
+
+/* Phone paddings */
+@media (max-width: 600px) {
+    .container {
+        padding: 0;
+    }
+
+    .infoCard,
+    .formulaBox,
+    .quizCard,
+    .tipBox {
+        padding: 16px 14px;
     }
 }

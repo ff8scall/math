@@ -3,6 +3,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import Button from '../../common/Button';
 import confetti from 'canvas-confetti';
 import { updateCoins } from '../../../utils/storage/storageManager';
+import { fixNumberParticles } from '../../../utils/math/particles';
+import { isSameAnswer } from '../../../utils/math/checkAnswer';
 import { JsonLd, generateCourseSchema } from '../../seo/JsonLd';
 import PageHeader from '../../common/PageHeader';
 import styles from './ReductionCommonDenom5th.module.css';
@@ -37,17 +39,24 @@ const ReductionCommonDenom5th = () => {
 
             setQuizData({
                 type: 'reduction',
-                question: `${n}/${d} 을 약분하여 기약분수로 만들면 분자는 얼마일까요?`,
+                question: fixNumberParticles(`${n}/${d}을 약분하여 기약분수로 만들면 분자는 얼마일까요?`),
                 answer: (n / gcd).toString(),
                 explanation: `${n}/${d}의 최대공약수는 ${gcd}이므로, ${n}÷${gcd}=${n / gcd} 입니다.`
             });
         } else {
-            const n1 = 1, d1 = 2, n2 = 2, d2 = 4; // Simple case
+            const n = Math.floor(Math.random() * 4) + 1;
+            const d = n + Math.floor(Math.random() * 4) + 1;
+            const k = Math.floor(Math.random() * 3) + 2;
+            // The wrong version adds k instead of multiplying, the usual mistake
+            const isSame = Math.random() < 0.5;
+            const other = isSame ? `${n * k}/${d * k}` : `${n + k}/${d + k}`;
             setQuizData({
                 type: 'equivalent_check',
-                question: `1/3 과 3/9 는 크기가 같은 분수일까요? (O/X)`,
-                answer: 'O',
-                explanation: `1/3의 분모와 분자에 3을 곱하면 3/9가 되므로 크기가 같습니다.`
+                question: fixNumberParticles(`${n}/${d}과 ${other}은 크기가 같은 분수일까요?`),
+                answer: isSame ? 'O' : 'X',
+                explanation: fixNumberParticles(isSame
+                    ? `${n}/${d}의 분모와 분자에 ${k}를 곱하면 ${other}이 되므로 크기가 같습니다.`
+                    : `분모와 분자에 ${k}를 더하면 크기가 달라집니다. ${k}를 곱한 ${n * k}/${d * k}이 크기가 같은 분수입니다.`)
             });
         }
         setUserAnswer('');
@@ -58,8 +67,9 @@ const ReductionCommonDenom5th = () => {
         if (!quizData) generateQuiz();
     }, []);
 
-    const checkAnswer = () => {
-        if (userAnswer.toUpperCase() === quizData.answer) {
+    const checkAnswer = (given) => {
+        if (feedback === 'correct') return;
+        if (isSameAnswer(given, quizData.answer)) {
             setFeedback('correct');
             confetti();
             updateCoins(4);
@@ -175,8 +185,17 @@ const ReductionCommonDenom5th = () => {
                     <div className={styles.quizCard}>
                         <p className={styles.question}>{quizData.question}</p>
                         <div className={styles.qInput}>
-                            <input type="text" value={userAnswer} onChange={(e) => setUserAnswer(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && checkAnswer()} />
-                            <Button onClick={checkAnswer}>확인</Button>
+                            {quizData.type === 'equivalent_check' ? (
+                                <>
+                                    <Button onClick={() => checkAnswer('O')} variant="secondary" size="large">O</Button>
+                                    <Button onClick={() => checkAnswer('X')} variant="secondary" size="large">X</Button>
+                                </>
+                            ) : (
+                                <>
+                                    <input type="text" inputMode="numeric" value={userAnswer} onChange={(e) => setUserAnswer(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && checkAnswer(userAnswer)} />
+                                    <Button onClick={() => checkAnswer(userAnswer)}>확인</Button>
+                                </>
+                            )}
                         </div>
                         <AnimatePresence>
                             {feedback === 'correct' && <motion.p className={styles.correct}>정답! 아주 훌륭해요.</motion.p>}

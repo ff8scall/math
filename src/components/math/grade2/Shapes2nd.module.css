@@ -243,3 +243,20 @@
         fill: var(--primary-color);
     }
 }
+
+/* Phone paddings */
+@media (max-width: 600px) {
+    .container {
+        padding: 0;
+    }
+
+    .shapeDetail,
+    .helpBox,
+    .problemCard,
+    .quizShape,
+    .feedbackCorrect,
+    .feedbackIncorrect,
+    .answerBox {
+        padding: 16px 14px;
+    }
+}

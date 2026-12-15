@@ -74,6 +74,7 @@ const Polygons4th = () => {
     }, [mode]);
 
     const checkAnswer = (choice) => {
+        if (feedback === 'correct') return;
         if (choice === quizData.answer) {
             setFeedback('correct');
             confetti();
@@ -181,7 +182,7 @@ const Polygons4th = () => {
                             </div>
                             <AnimatePresence>
                                 {feedback === 'correct' && <motion.div className={styles.feedback} style={{ color: '#2e7d32', backgroundColor: '#e8f5e9' }}>🎉 정답입니다! 아주 잘했어요!</motion.div>}
-                                {feedback === 'incorrect' && <motion.div className={styles.feedback} style={{ color: '#c62828', backgroundColor: '#ffebee' }}>😅 힌트: 변의 숫자를 잘 세어보세요!</motion.div>}
+                                {feedback === 'incorrect' && <motion.div className={styles.feedback} style={{ color: '#c62828', backgroundColor: '#ffebee' }}>{quizData.type === 'name' ? '😅 힌트: 변이 몇 개인지 다시 읽어 보세요!' : '😅 다각형 탐험에서 대각선이 무엇인지 다시 찾아볼까요?'}</motion.div>}
                             </AnimatePresence>
                         </div>
                     )}

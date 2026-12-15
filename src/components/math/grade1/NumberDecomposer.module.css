@@ -89,8 +89,9 @@
 }
 
 .numberCircle {
-    width: 80px;
-    height: 80px;
+    flex-shrink: 0;
+    width: clamp(56px, 16vw, 80px);
+    height: clamp(56px, 16vw, 80px);
     border-radius: 50%;
     background: #fff;
     border: 3px solid #2d3748;
@@ -124,5 +125,18 @@
 @media (max-width: 600px) {
     .playZone {
         grid-template-columns: 1fr;
+    }
+}
+
+/* Phone paddings */
+@media (max-width: 600px) {
+    .container {
+        padding: 0;
+    }
+
+    .card,
+    .box,
+    .explanation {
+        padding: 16px 14px;
     }
 }

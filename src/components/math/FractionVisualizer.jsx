@@ -26,6 +26,11 @@ const FractionVisualizer = () => {
         }
     };
 
+    const changeDenominator = (next) => {
+        setDenominator(next);
+        setNumerator(Math.min(numerator, next));
+    };
+
     // --- Challenge Logic ---
     const startChallenge = () => {
         const denom = Math.floor(Math.random() * 8) + 2; // 2~9
@@ -40,7 +45,7 @@ const FractionVisualizer = () => {
     };
 
     const checkAnswer = (operator) => { // '<', '>', '='
-        if (!qData) return;
+        if (!qData || feedback === 'correct') return;
         const { n1, n2 } = qData;
         let isCorrect = false;
 
@@ -130,9 +135,9 @@ const FractionVisualizer = () => {
                             <div className={styles.controlGroup}>
                                 <label>몇 조각으로 나눌까요? (분모)</label>
                                 <div className={styles.buttonGroup}>
-                                    <Button onClick={() => setDenominator(Math.max(2, denominator - 1))} size="small" variant="secondary">-</Button>
+                                    <Button onClick={() => changeDenominator(Math.max(2, denominator - 1))} size="small" variant="secondary">-</Button>
                                     <span className={styles.valueDisplay}>{denominator}</span>
-                                    <Button onClick={() => setDenominator(Math.min(12, denominator + 1))} size="small" variant="secondary">+</Button>
+                                    <Button onClick={() => changeDenominator(Math.min(12, denominator + 1))} size="small" variant="secondary">+</Button>
                                 </div>
                             </div>
                             <div className={styles.fractionDisplay}>

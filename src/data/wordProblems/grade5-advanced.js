@@ -1,5 +1,5 @@
 /**
- * 5학년 심화 문장제 템플릿 (3개)
+ * 5학년 심화 문장제 템플릿
  */
 
 export const grade5AdvancedTemplates = [
@@ -36,7 +36,7 @@ export const grade5AdvancedTemplates = [
     skill: '분수 덧셈 뺄셈',
     generate: () => {
       return {
-        q: `어떤 수에서 1/2을 뺐더니 1/3이 되었습니다. 어떤 수에서 1/4을 더하면 얼마인가요?(분수로 답하세요)`,
+        q: `어떤 수에서 1/2을 뺐더니 1/3이 되었습니다. 어떤 수에 1/4을 더하면 얼마인가요?(분수로 답하세요)`,
         ans: `13/12`,
         hint: '먼저 어떤 수를 구한 다음 1/4을 더해보세요.',
         exp: `[풀이 과정]\n1. 어떤 수 구하기: 1/3 + 1/2 = 2/6 + 3/6 = 5/6\n2. 1/4 더하기: 5/6 + 1/4 = 10/12 + 3/12 = 13/12\n따라서 13/12입니다.`,
@@ -56,7 +56,9 @@ export const grade5AdvancedTemplates = [
       const s1 = rand.int(75, 85);
       const s2 = rand.int(85, 95);
       const s3 = rand.int(80, 90);
-      const target = rand.int(85, 95);
+      // Keep the missing score between 70 and 100
+      const known = s1 + s2 + s3;
+      const target = rand.int(Math.ceil((known + 70) / 4), Math.floor((known + 100) / 4));
       return {
         q: `국어 ${s1}점, 수학 ${s2}점, 영어 ${s3}점을 받았습니다. 네 과목의 평균 점수가 ${target}점이 되려면 사회 점수를 몇 점 받아야 하나요?`,
         ans: String(target * 4 - (s1 + s2 + s3)),
@@ -64,6 +66,88 @@ export const grade5AdvancedTemplates = [
         exp: `[풀이 과정]\n1. 네 과목 총점: ${target} × 4 = ${target * 4}점\n2. 세 과목 총점: ${s1} + ${s2} + ${s3} = ${s1 + s2 + s3}점\n3. 식: ${target * 4} - ${s1 + s2 + s3} = ${target * 4 - (s1 + s2 + s3)}\n따라서 ${target * 4 - (s1 + s2 + s3)}점입니다.`,
         equation: `${target*4}-(${s1+s2+s3})`,
         answerType: 'number'
+      };
+    }
+  },
+  {
+    id: 'g5-tile-gcd',
+    grade: 5,
+    unit: 'advanced',
+    difficulty: 'advanced',
+    tags: ['tile'],
+    skill: '최대공약수의 활용',
+    generate: ({ rand }) => {
+      const g = rand.int(4, 9);
+      const [p, q] = rand.pick([[2, 3], [3, 4], [3, 5], [4, 5], [5, 7]]);
+      return {
+        q: `가로 ${g * q}cm, 세로 ${g * p}cm인 직사각형 종이를 남는 부분 없이 크기가 같은 가장 큰 정사각형으로 자르려고 합니다. 정사각형은 모두 몇 장 나오나요?`,
+        ans: String(p * q),
+        hint: '가장 큰 정사각형의 한 변은 가로와 세로의 최대공약수입니다.',
+        exp: `[풀이 과정]\n1. ${g * q}와 ${g * p}의 최대공약수: ${g}\n2. 가로로 ${g * q} ÷ ${g} = ${q}장, 세로로 ${g * p} ÷ ${g} = ${p}장\n3. 식: ${q} × ${p} = ${p * q}\n따라서 모두 ${p * q}장 나옵니다.`,
+        answerType: 'text'
+      };
+    }
+  },
+  {
+    id: 'g5-pack-roundup',
+    grade: 5,
+    unit: 'advanced',
+    difficulty: 'advanced',
+    tags: ['pack'],
+    skill: '올림의 활용',
+    generate: ({ rand }) => {
+      const packs = rand.int(6, 18);
+      const need = packs * 10 + rand.int(1, 9);
+      const price = rand.int(3, 9) * 500;
+      return {
+        q: `색연필 ${need}자루가 필요합니다. 색연필은 10자루씩 묶음으로만 팔고 한 묶음에 ${price}원입니다. 색연필을 사는 데 적어도 얼마가 필요한가요?`,
+        ans: String((packs + 1) * price),
+        hint: '모자라지 않게 사려면 올림해야 합니다.',
+        exp: `[풀이 과정]\n1. ${need}자루를 올림하여 십의 자리까지 나타내면 ${(packs + 1) * 10}자루이므로 ${packs + 1}묶음을 사야 합니다.\n2. 식: ${packs + 1} × ${price} = ${(packs + 1) * price}\n따라서 적어도 ${(packs + 1) * price}원이 필요합니다.`,
+        answerType: 'text'
+      };
+    }
+  },
+  {
+    id: 'g5-fraction-rest',
+    grade: 5,
+    unit: 'advanced',
+    difficulty: 'advanced',
+    tags: ['fraction'],
+    skill: '남은 부분의 분수',
+    generate: ({ rand }) => {
+      const a = rand.int(3, 5);
+      const b = rand.pick([2, 3, 4]);
+      const total = a * b * rand.int(2, 6);
+      const afterFirst = total - total / a;
+      const rest = afterFirst - afterFirst / b;
+      return {
+        q: `구슬 ${total}개 중에서 1/${a}만큼을 동생에게 주고, 남은 구슬의 1/${b}만큼을 친구에게 주었습니다. 남은 구슬은 몇 개인가요?`,
+        ans: String(rest),
+        hint: '동생에게 주고 남은 개수를 먼저 구하세요.',
+        exp: `[풀이 과정]\n1. 동생에게 준 구슬: ${total} ÷ ${a} = ${total / a}개, 남은 구슬: ${afterFirst}개\n2. 친구에게 준 구슬: ${afterFirst} ÷ ${b} = ${afterFirst / b}개\n3. 식: ${afterFirst} - ${afterFirst / b} = ${rest}\n따라서 ${rest}개 남았습니다.`,
+        answerType: 'text'
+      };
+    }
+  },
+  {
+    id: 'g5-trapezoid-height',
+    grade: 5,
+    unit: 'advanced',
+    difficulty: 'advanced',
+    tags: ['trapezoid'],
+    skill: '사다리꼴의 높이 구하기',
+    generate: ({ rand }) => {
+      const height = rand.int(4, 12);
+      const top = rand.int(3, 9);
+      const bottom = top + rand.int(1, 4) * 2;
+      const area = (top + bottom) * height / 2;
+      return {
+        q: `윗변이 ${top}cm, 아랫변이 ${bottom}cm인 사다리꼴의 넓이가 ${area}cm²입니다. 이 사다리꼴의 높이는 몇 cm인가요?`,
+        ans: String(height),
+        hint: '넓이에 2를 곱한 다음 두 변의 합으로 나누어 보세요.',
+        exp: `[풀이 과정]\n1. (윗변 + 아랫변) × 높이 = ${area} × 2 = ${area * 2}\n2. 식: ${area * 2} ÷ ${top + bottom} = ${height}\n따라서 높이는 ${height}cm입니다.`,
+        answerType: 'text'
       };
     }
   }

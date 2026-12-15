@@ -39,10 +39,10 @@ export const grade1BasicTemplates = [
       const n1 = rand.int(10, 17);
       const n2 = rand.int(1, 9);
       return {
-        q: `바구니에 ${item}가 ${n1}개 있었습니다. 그중에서 ${name}가 ${n2}개를 먹었습니다. 남은 ${item}는 몇 개인가요?`,
+        q: `바구니에 ${item}가 ${n1}개 있었습니다. 그중에서 ${name}가 ${n2}개를 꺼냈습니다. 남은 ${item}는 몇 개인가요?`,
         ans: String(n1 - n2),
-        hint: '전체에서 먹은 만큼 빼보세요.',
-        exp: `[풀이 과정]\n1. 전체: ${n1}개\n2. 먹은 양: ${n2}개\n3. 식: ${n1} - ${n2} = ${n1 - n2}\n따라서 ${n1 - n2}개 남았습니다.`,
+        hint: '전체에서 꺼낸 만큼 빼보세요.',
+        exp: `[풀이 과정]\n1. 전체: ${n1}개\n2. 꺼낸 것: ${n2}개\n3. 식: ${n1} - ${n2} = ${n1 - n2}\n따라서 ${n1 - n2}개 남았습니다.`,
         equation: `${n1}-${n2}`,
         answerType: 'number'
       };

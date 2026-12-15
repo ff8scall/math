@@ -343,3 +343,35 @@
         padding: 15px;
     }
 }
+
+@media (max-width: 600px) {
+    .numberPoint > * {
+        max-width: 100%;
+    }
+    .lineContainer {
+        gap: 0;
+        padding-left: 0;
+        padding-right: 0;
+    }
+    .numberPoint {
+        min-width: 0;
+        flex: 1;
+    }
+}
+
+/* Phone paddings */
+@media (max-width: 600px) {
+    .container {
+        padding: 0;
+    }
+
+    .numberLine,
+    .helpBox,
+    .problemCard,
+    .quizItemGrid,
+    .feedbackCorrect,
+    .feedbackIncorrect,
+    .answerBox {
+        padding: 16px 14px;
+    }
+}

@@ -270,3 +270,19 @@
     font-size: 1.5rem;
     margin: 10px 0
 }
+
+/* Phone paddings */
+@media (max-width: 600px) {
+    .container {
+        padding: 0;
+    }
+
+    .timeText,
+    .helpBox,
+    .problemCard,
+    .feedbackCorrect,
+    .feedbackIncorrect,
+    .answerBox {
+        padding: 16px 14px;
+    }
+}

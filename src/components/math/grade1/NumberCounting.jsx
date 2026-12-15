@@ -5,11 +5,10 @@ import confetti from 'canvas-confetti';
 import { updateCoins } from '../../../utils/storage/storageManager';
 import PageHeader from '../../common/PageHeader';
 import { JsonLd, generateCourseSchema } from '../../seo/JsonLd';
-import { useTrackProgress } from '../../../hooks/useTrackProgress';
+import { fixNumberParticles } from '../../../utils/math/particles';
 import styles from './NumberCounting.module.css';
 
 const NumberCounting = () => {
-    useTrackProgress('1학년: 9까지의 수 세기');
     const [mode, setMode] = useState('explore');
 
     // 탐험 모드 상태
@@ -33,20 +32,21 @@ const NumberCounting = () => {
             const item = items[Math.floor(Math.random() * items.length)];
             setQuizData({
                 type,
-                question: `${item}가 몇 개인가요?`,
+                question: '그림은 모두 몇 개인가요?',
                 answer: count,
                 items: Array(count).fill(item),
                 explanation: `하나씩 세어보면 ${count}개예요.`
             });
         } else if (type === 'comparison') {
             const num1 = Math.floor(Math.random() * 8) + 1;
-            const num2 = Math.floor(Math.random() * 8) + 1;
+            let num2;
+            do { num2 = Math.floor(Math.random() * 8) + 1; } while (num2 === num1);
             const bigger = Math.max(num1, num2);
             setQuizData({
                 type,
-                question: `${num1}과 ${num2} 중에서 더 큰 수는?`,
+                question: fixNumberParticles(`${num1}과 ${num2} 중에서 더 큰 수는?`),
                 answer: bigger,
-                explanation: `${num1}과 ${num2}를 비교하면 ${bigger}가 더 커요.`
+                explanation: fixNumberParticles(`${num1}과 ${num2}를 비교하면 ${bigger}가 더 커요.`)
             });
         } else {
             const start = Math.floor(Math.random() * 5) + 1;
@@ -55,7 +55,7 @@ const NumberCounting = () => {
                 type,
                 question: `빈칸에 들어갈 수는? ${start}, ${start + 1}, ?, ${start + 3}`,
                 answer: missing,
-                explanation: `순서대로 세면 ${start}, ${start + 1}, ${missing}, ${start + 3}이에요.`
+                explanation: fixNumberParticles(`순서대로 세면 ${start}, ${start + 1}, ${missing}, ${start + 3}이에요.`)
             });
         }
 
@@ -215,7 +215,7 @@ const NumberCounting = () => {
                                 value={userAnswer}
                                 onChange={(e) => setUserAnswer(e.target.value)}
                                 placeholder="숫자를 입력하세요"
-                                onKeyDown={(e) => e.key === 'Enter' && !showAnswer && !feedback && checkAnswer()}
+                                onKeyDown={(e) => e.key === 'Enter' && feedback !== 'correct' && userAnswer && checkAnswer()}
                                 disabled={feedback === 'correct' || showAnswer}
                                 className={styles.input}
                                 min="0"

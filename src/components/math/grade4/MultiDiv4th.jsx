@@ -1,8 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Button from '../../common/Button';
 import confetti from 'canvas-confetti';
 import { updateCoins } from '../../../utils/storage/storageManager';
+import { fixNumberParticles } from '../../../utils/math/particles';
 import { JsonLd, generateCourseSchema } from '../../seo/JsonLd';
 import PageHeader from '../../common/PageHeader';
 import styles from './MultiDiv4th.module.css';
@@ -15,6 +16,7 @@ const MultiDiv4th = () => {
     const [quizData, setQuizData] = useState(null);
     const [userAnswer, setUserAnswer] = useState('');
     const [feedback, setFeedback] = useState(null);
+    const timerRef = useRef(null);
     const [showAnswer, setShowAnswer] = useState(false);
 
     // --- Multiplication Helpers ---
@@ -35,6 +37,7 @@ const MultiDiv4th = () => {
     };
 
     const generateQuiz = () => {
+        clearTimeout(timerRef.current);
         if (operation === 'multi') {
             const num1 = Math.floor(Math.random() * 800) + 100; // 100~899
             const num2 = Math.floor(Math.random() * 80) + 10;  // 10~89
@@ -48,16 +51,16 @@ const MultiDiv4th = () => {
             const types = ['quotient', 'remainder'];
             const type = types[Math.floor(Math.random() * types.length)];
             const num2 = Math.floor(Math.random() * 80) + 10;  // 10~89 (divisor)
-            const quotient = Math.floor(Math.random() * 40) + 10; // 10~49 (quotient)
-            const remainder = Math.floor(Math.random() * num2);
-            const num1 = (num2 * quotient) + remainder; // dividend
+            const num1 = Math.floor(Math.random() * 900) + 100; // 100~999 (dividend)
+            const quotient = Math.floor(num1 / num2);
+            const remainder = num1 % num2;
 
             if (type === 'quotient') {
                 setQuizData({
                     num1, num2,
                     answer: quotient.toString(),
                     question: `${num1} ÷ ${num2} 의 몫은 얼마인가요?`,
-                    explanation: `${num1} 안에 ${num2}가 ${quotient}번 들어가고 ${remainder}가 남습니다.`
+                    explanation: fixNumberParticles(`${num1} 안에 ${num2}가 ${quotient}번 들어가고 ${remainder}가 남습니다.`)
                 });
             } else {
                 setQuizData({
@@ -79,11 +82,12 @@ const MultiDiv4th = () => {
     }, [mode, operation]);
 
     const checkAnswer = () => {
+        if (feedback === 'correct') return;
         if (userAnswer === quizData.answer) {
             setFeedback('correct');
             confetti();
             updateCoins(20);
-            setTimeout(generateQuiz, 2000);
+            timerRef.current = setTimeout(generateQuiz, 2000);
         } else {
             setFeedback('incorrect');
         }
@@ -91,7 +95,7 @@ const MultiDiv4th = () => {
 
     return (
         <div className={styles.container}>
-            <PageHeader title="곱셈과 나눗셈" grade="4" />
+            <PageHeader title="곱셈과 나눗셈" />
             <div className={styles.modeTabs}>
                 <Button onClick={() => setMode('explore')} variant={mode === 'explore' ? 'primary' : 'secondary'} size="large">🔍 원리 탐험</Button>
                 <Button onClick={() => setMode('practice')} variant={mode === 'practice' ? 'primary' : 'secondary'} size="large">✏️ 문제 풀기</Button>
@@ -150,15 +154,19 @@ const MultiDiv4th = () => {
                                 <input type="number" value={n2} onChange={(e) => setN2(parseInt(e.target.value) || 0)} />
                             </div>
 
-                            <div className={styles.visualTable}>
-                                <div className={styles.divResult}>
-                                    <div>몫: <strong>{Math.floor(n1 / n2)}</strong></div>
-                                    <div>나머지: <strong>{n1 % n2}</strong></div>
+                            {n1 >= 0 && n2 > 0 ? (
+                                <div className={styles.visualTable}>
+                                    <div className={styles.divResult}>
+                                        <div>몫: <strong>{Math.floor(n1 / n2)}</strong></div>
+                                        <div>나머지: <strong>{n1 % n2}</strong></div>
+                                    </div>
+                                    <div className={styles.divCheck}>
+                                        <p>검토: {n2} × {Math.floor(n1 / n2)} + {n1 % n2} = {n1}</p>
+                                    </div>
                                 </div>
-                                <div className={styles.divCheck}>
-                                    <p>검토: {n2} × {Math.floor(n1 / n2)} + {n1 % n2} = {n1}</p>
-                                </div>
-                            </div>
+                            ) : (
+                                <p>나누는 수에는 1보다 크거나 같은 수를 써 주세요. 0으로는 나눌 수 없어요!</p>
+                            )}
                         </div>
                     )}
                 </div>

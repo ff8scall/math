@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Button from '../common/Button';
 import PageHeader from '../common/PageHeader';
@@ -21,6 +21,7 @@ const SubtractionWithBorrow = () => {
     const [choiceData, setChoiceData] = useState(null);
     const [userResponse, setUserResponse] = useState('');
     const [feedback, setFeedback] = useState(null);
+    const nextTimer = useRef(null);
 
     // --- Explore Logic ---
     const reset = () => { setStep(0); };
@@ -39,18 +40,28 @@ const SubtractionWithBorrow = () => {
     const needBorrow1 = m_o < s_o;
     const needBorrow2 = (needBorrow1 ? m_t - 1 : m_t) < s_t;
 
+    // With 0 tens there is nothing to lend to the ones, so the hundreds lend first: 300 -> 2, 9, 10
+    const borrowThroughZero = needBorrow1 && m_t === 0;
+    const hundredsStep = borrowThroughZero ? 1 : 2;
+    const tensAfterLending = needBorrow1 ? m_t - 1 : m_t;
+    const tensTop = needBorrow2 ? tensAfterLending + 10 : tensAfterLending;
+
     const finalResult = minuend - subtrahend;
+    const onesResult = finalResult % 10;
+    const tensResult = Math.floor((finalResult % 100) / 10);
 
     const [difficulty, setDifficulty] = useState('random');
 
     // --- Practice Logic ---
-    const startPractice = () => {
+    // State set in the same click is not readable yet, so the buttons pass the level in
+    const startPractice = (level = difficulty) => {
+        clearTimeout(nextTimer.current);
         let m, s;
-        if (difficulty === 'zero-middle') {
+        if (level === 'zero-middle') {
             m = (Math.floor(Math.random() * 8) + 1) * 100 + (Math.floor(Math.random() * 9) + 1); // e.g. 405
             s = Math.floor(Math.random() * (m - 50)) + 50;
-            if (s % 10 < m % 10) s += 5; // Force borrow if possible
-        } else if (difficulty === 'full-hundreds') {
+            if (s % 10 < m % 10 && s + 5 < m) s += 5; // Force borrow if possible
+        } else if (level === 'full-hundreds') {
             m = (Math.floor(Math.random() * 8) + 2) * 100; // 200, 300...
             s = Math.floor(Math.random() * (m - 100)) + 55;
         } else {
@@ -69,13 +80,13 @@ const SubtractionWithBorrow = () => {
     }, [mode]);
 
     const checkAnswer = () => {
-        if (!choiceData) return;
+        if (!choiceData || feedback === 'correct') return;
         const correct = choiceData.m - choiceData.s;
         if (parseInt(userResponse) === correct) {
             setFeedback('correct');
             confetti();
             updateCoins(15);
-            setTimeout(startPractice, 2000);
+            nextTimer.current = setTimeout(startPractice, 2000);
         } else {
             setFeedback('incorrect');
         }
@@ -83,7 +94,7 @@ const SubtractionWithBorrow = () => {
 
     return (
         <div className={styles.container}>
-            <PageHeader title="세 자리 수 뺄셈: 받아내림" grade="3" />
+            <PageHeader title="세 자리 수 뺄셈: 받아내림" />
             <div style={{ display: 'flex', justifyContent: 'center', gap: '20px', marginBottom: '30px' }}>
                 <Button onClick={() => setMode('explore')} variant={mode === 'explore' ? 'primary' : 'secondary'}>🔍 원리 탐험</Button>
                 <Button onClick={() => setMode('practice')} variant={mode === 'practice' ? 'primary' : 'secondary'}>✏️ 실전 연습</Button>
@@ -105,7 +116,7 @@ const SubtractionWithBorrow = () => {
                             {/* Hundreds Borrow Marker */}
                             <div className={styles.cell}>
                                 <AnimatePresence>
-                                    {step >= 2 && needBorrow2 && (
+                                    {step >= hundredsStep && needBorrow2 && (
                                         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className={styles.borrowMark}>{m_h - 1}</motion.div>
                                     )}
                                 </AnimatePresence>
@@ -115,10 +126,10 @@ const SubtractionWithBorrow = () => {
                                 <AnimatePresence>
                                     {step >= 1 && needBorrow1 && (
                                         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className={styles.borrowMark}>
-                                            {needBorrow2 ? 10 + (m_t - 1) : m_t - 1}
+                                            {step >= hundredsStep ? tensTop : tensAfterLending}
                                         </motion.div>
                                     )}
-                                    {step >= 2 && needBorrow2 && (
+                                    {step >= 2 && needBorrow2 && !needBorrow1 && (
                                         <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} className={styles.borrowValue}>10</motion.div>
                                     )}
                                 </AnimatePresence>
@@ -134,9 +145,9 @@ const SubtractionWithBorrow = () => {
 
                             {/* Row 2: Minuend */}
                             <div className={styles.operator}></div>
-                            <div className={`${styles.cell} ${step >= 2 && needBorrow2 ? styles.dimmed : ''}`}>
+                            <div className={`${styles.cell} ${step >= hundredsStep && needBorrow2 ? styles.dimmed : ''}`}>
                                 <div className={styles.numberBlock}>{m_h}</div>
-                                {step >= 2 && needBorrow2 && <motion.div initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} className={styles.strikeThrough} />}
+                                {step >= hundredsStep && needBorrow2 && <motion.div initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} className={styles.strikeThrough} />}
                             </div>
                             <div className={`${styles.cell} ${step >= 1 && needBorrow1 ? styles.dimmed : ''}`}>
                                 <div className={styles.numberBlock}>{m_t}</div>
@@ -148,8 +159,8 @@ const SubtractionWithBorrow = () => {
 
                             {/* Row 3: Subtrahend */}
                             <div className={styles.operator}>-</div>
-                            <div className={styles.cell}><div className={styles.numberBlock}>{s_h}</div></div>
-                            <div className={styles.cell}><div className={styles.numberBlock}>{s_t}</div></div>
+                            <div className={styles.cell}>{subtrahend >= 100 && <div className={styles.numberBlock}>{s_h}</div>}</div>
+                            <div className={styles.cell}>{subtrahend >= 10 && <div className={styles.numberBlock}>{s_t}</div>}</div>
                             <div className={styles.cell}><div className={styles.numberBlock}>{s_o}</div></div>
 
                             {/* Divider */}
@@ -161,13 +172,13 @@ const SubtractionWithBorrow = () => {
                             {/* Row 4: Result */}
                             <div className={styles.operator}></div>
                             <div className={styles.cell}>
-                                {step >= 4 && <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className={styles.resultBlock}>{Math.floor(finalResult / 100)}</motion.div>}
+                                {step >= 4 && finalResult >= 100 && <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className={styles.resultBlock}>{Math.floor(finalResult / 100)}</motion.div>}
                             </div>
                             <div className={styles.cell}>
-                                {step >= 3 && <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className={styles.resultBlock}>{Math.floor((finalResult % 100) / 10)}</motion.div>}
+                                {step >= 3 && finalResult >= 10 && <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className={styles.resultBlock}>{tensResult}</motion.div>}
                             </div>
                             <div className={styles.cell}>
-                                {step >= 2 && <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className={styles.resultBlock}>{finalResult % 10}</motion.div>}
+                                {step >= 2 && <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className={styles.resultBlock}>{onesResult}</motion.div>}
                             </div>
                         </div>
                     </div>
@@ -177,9 +188,11 @@ const SubtractionWithBorrow = () => {
                             <div className={styles.stepBadge}>단계 {step + 1} / 5</div>
                             <p>
                                 {step === 0 && "일의 자리부터 확인해요. 빌려와야 할까요?"}
-                                {step === 1 && (needBorrow1 ? `일의 자리가 부족해요! 십의 자리에서 10을 빌려와요.` : `일의 자리는 그대로 뺄 수 있어요!`)}
-                                {step === 2 && (needBorrow1 ? `일의 자리를 빼고 나서(${10 + m_o} - ${s_o} = ${finalResult % 10}), 이제 십의 자리를 봐요.` : `일의 자리를 빼고(${m_o} - ${s_o}), 십의 자리를 봐요.`)}
-                                {step === 3 && (needBorrow2 ? `십의 자리가 부족해서 백의 자리에서 빌려왔어요! 십의 자리를 계산해요.` : `십의 자리도 차례대로 빼주세요.`)}
+                                {step === 1 && (borrowThroughZero
+                                    ? `일의 자리가 부족한데 십의 자리가 0이에요! 백의 자리에서 먼저 빌려오면 십의 자리에는 9가 남아요.`
+                                    : needBorrow1 ? `일의 자리가 부족해요! 십의 자리에서 10을 빌려와요.` : `일의 자리는 그대로 뺄 수 있어요!`)}
+                                {step === 2 && (needBorrow1 ? `일의 자리를 빼고 나서(${10 + m_o} - ${s_o} = ${onesResult}), 이제 십의 자리를 봐요.` : `일의 자리를 빼고(${m_o} - ${s_o} = ${onesResult}), 십의 자리를 봐요.`)}
+                                {step === 3 && (needBorrow2 && !borrowThroughZero ? `십의 자리가 부족해서 백의 자리에서 빌려왔어요! 십의 자리를 계산해요. (${tensTop} - ${s_t} = ${tensResult})` : `십의 자리도 차례대로 빼주세요. (${tensTop} - ${s_t} = ${tensResult})`)}
                                 {step === 4 && `마지막 백의 자리까지 계산하면 끝! 정답은 ${finalResult}입니다.`}
                             </p>
                         </div>
@@ -205,14 +218,14 @@ const SubtractionWithBorrow = () => {
                 <div style={{ maxWidth: '400px', margin: '0 auto' }}>
 
                     <div style={{ display: 'flex', gap: '10px', marginBottom: '20px', justifyContent: 'center' }}>
-                        <Button onClick={() => { setDifficulty('random'); startPractice(); }} size="small" variant={difficulty === 'random' ? 'primary' : 'outline'}>랜덤</Button>
-                        <Button onClick={() => { setDifficulty('zero-middle'); startPractice(); }} size="small" variant={difficulty === 'zero-middle' ? 'primary' : 'outline'}>0 포함</Button>
-                        <Button onClick={() => { setDifficulty('full-hundreds'); startPractice(); }} size="small" variant={difficulty === 'full-hundreds' ? 'primary' : 'outline'}>100 단위</Button>
+                        <Button onClick={() => { setDifficulty('random'); startPractice('random'); }} size="small" variant={difficulty === 'random' ? 'primary' : 'outline'}>랜덤</Button>
+                        <Button onClick={() => { setDifficulty('zero-middle'); startPractice('zero-middle'); }} size="small" variant={difficulty === 'zero-middle' ? 'primary' : 'outline'}>0 포함</Button>
+                        <Button onClick={() => { setDifficulty('full-hundreds'); startPractice('full-hundreds'); }} size="small" variant={difficulty === 'full-hundreds' ? 'primary' : 'outline'}>100 단위</Button>
                     </div>
 
                     {choiceData && (
 
-                        <div style={{ backgroundColor: 'white', padding: '30px', borderRadius: '20px', boxShadow: '0 5px 15px rgba(0,0,0,0.1)' }}>
+                        <div style={{ backgroundColor: 'white', padding: 'clamp(14px, 4vw, 30px)', borderRadius: '20px', boxShadow: '0 5px 15px rgba(0,0,0,0.1)' }}>
                             <div style={{ fontSize: '3.5rem', fontWeight: 'bold', fontFamily: 'monospace', marginBottom: '30px', textAlign: 'right', paddingRight: '40px' }}>
                                 <div>{choiceData.m}</div>
                                 <div>- {choiceData.s}</div>

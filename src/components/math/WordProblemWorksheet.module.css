@@ -221,6 +221,36 @@
 }
 
 /* PRINT MEDIA */
+@media screen and (max-width: 850px) {
+    .configBox {
+        flex-wrap: wrap;
+    }
+
+    .wsHeader {
+        flex-wrap: wrap;
+    }
+
+    .answerKey {
+        min-height: 0;
+    }
+
+    .answerSpace {
+        margin-left: 0;
+    }
+
+    .solutionLine,
+    .answerLine {
+        overflow: hidden;
+        white-space: nowrap;
+    }
+
+    .worksheet {
+        width: 100%;
+        min-height: 0;
+        padding: 20px 14px;
+    }
+}
+
 @media print {
     @page {
         size: A4 portrait;
@@ -235,15 +265,10 @@
         print-color-adjust: exact;
     }
 
-    /* Hide EVERYTHING by default */
-    body * {
-        visibility: hidden;
-    }
-
-    /* Show the main worksheet and its children */
-    .worksheet,
-    .worksheet * {
-        visibility: visible;
+    /* Scoped on purpose: a global `body *` rule stays loaded after navigation
+       and would blank the print-out of other pages. */
+    .container > :not(.worksheet) {
+        display: none !important;
     }
 
     /* Target the worksheet elements differently for printing */
@@ -263,6 +288,18 @@
         page-break-inside: avoid;
         overflow: visible !important;
         background: white !important;
+    }
+
+    /* Long answer keys run over two pages: keep the margin on both */
+    .answerKey {
+        display: block !important;
+        page-break-inside: auto;
+        box-decoration-break: clone;
+        -webkit-box-decoration-break: clone;
+    }
+
+    .aItem {
+        page-break-inside: avoid;
     }
 
     .container,
@@ -285,5 +322,17 @@
     .levelCard {
         display: none !important;
         visibility: hidden !important;
+    }
+}
+
+/* Phone paddings */
+@media (max-width: 600px) {
+    .container {
+        padding: 0;
+    }
+
+    .noPrint,
+    .levelCard {
+        padding: 16px 14px;
     }
 }

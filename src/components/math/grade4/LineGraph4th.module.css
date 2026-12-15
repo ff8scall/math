@@ -194,3 +194,23 @@
     font-size: 1.3rem;
     font-weight: bold;
 }
+.graphArea svg {
+    max-width: 100%;
+    height: auto;
+}
+
+/* Phone paddings */
+@media (max-width: 600px) {
+    .container {
+        padding: 0;
+    }
+
+    .exploreCard,
+    .graphArea,
+    .controls,
+    .problemCard,
+    .noteCard,
+    .feedback {
+        padding: 16px 14px;
+    }
+}

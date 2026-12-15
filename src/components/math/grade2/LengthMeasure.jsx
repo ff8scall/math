@@ -13,6 +13,7 @@ const LengthMeasure = () => {
     const [quizData, setQuizData] = useState(null);
     const [userAnswer, setUserAnswer] = useState('');
     const [feedback, setFeedback] = useState(null);
+    const [showAnswer, setShowAnswer] = useState(false);
 
     const generateQuiz = () => {
         const types = ['convert-cm', 'convert-m', 'add'];
@@ -28,7 +29,7 @@ const LengthMeasure = () => {
             const c2 = Math.floor(Math.random() * 50) + 10;
             setQuizData({ question: `${c1}cm + ${c2}cm = ?`, answer: c1 + c2, explanation: `${c1} + ${c2} = ${c1 + c2}cm` });
         }
-        setUserAnswer(''); setFeedback(null);
+        setUserAnswer(''); setFeedback(null); setShowAnswer(false);
     };
 
     useEffect(() => { if (mode === 'practice' && !quizData) generateQuiz(); }, [mode]);
@@ -44,7 +45,7 @@ const LengthMeasure = () => {
 
     return (
         <div className={styles.container}>
-            <PageHeader title="길이 재기 (cm, m)" grade="2" />
+            <PageHeader title="길이 재기 (cm, m)" />
             <div className={styles.modeTabs}>
                 <Button onClick={() => setMode('explore')} variant={mode === 'explore' ? 'primary' : 'secondary'}>🔍 탐험</Button>
                 <Button onClick={() => setMode('practice')} variant={mode === 'practice' ? 'primary' : 'secondary'}>✏️ 문제</Button>
@@ -64,7 +65,7 @@ const LengthMeasure = () => {
                             ))}
                         </div>
                     </div>
-                    <div className={styles.display}>{cm} cm = {(cm / 100).toFixed(2)} m</div>
+                    <div className={styles.display}>{cm < 100 ? `${cm} cm` : '100 cm = 1 m'}</div>
                     <input type="range" min="1" max="100" value={cm} onChange={(e) => setCm(parseInt(e.target.value))} className={styles.slider} />
                     <div className={styles.helpBox}><p>• 1m = 100cm</p><p>• 1cm = 10mm</p></div>
                 </div>
@@ -73,20 +74,20 @@ const LengthMeasure = () => {
                     {quizData && (
                         <div className={styles.problemCard}>
                             <h3 className={styles.question}>{quizData.question}</h3>
-                            <input type="number" value={userAnswer} onChange={(e) => setUserAnswer(e.target.value)} className={styles.input} />
+                            <input type="number" value={userAnswer} onChange={(e) => setUserAnswer(e.target.value)} disabled={feedback === 'correct' || showAnswer} className={styles.input} />
                             <div className={styles.buttons}>
                                 <Button
                                     onClick={checkAnswer}
-                                    disabled={!userAnswer || feedback === 'correct'}
+                                    disabled={!userAnswer || feedback === 'correct' || showAnswer}
                                     fullWidth
                                     size="large"
                                     variant="primary"
                                 >
                                     제출하기
                                 </Button>
-                                {feedback === 'incorrect' && (
+                                {!showAnswer && feedback !== 'correct' && (
                                     <Button
-                                        onClick={() => generateQuiz()}
+                                        onClick={() => { setShowAnswer(true); setFeedback('skipped'); }}
                                         variant="ghost"
                                         fullWidth
                                         size="medium"
@@ -97,6 +98,12 @@ const LengthMeasure = () => {
                             </div>
                             {feedback === 'correct' && <motion.div className={styles.correct}>🎉 정답!</motion.div>}
                             {feedback === 'incorrect' && <motion.div className={styles.incorrect}>😅 다시!</motion.div>}
+                            {showAnswer && (
+                                <div>
+                                    <div className={styles.answerBox}><p><strong>정답:</strong> {quizData.answer}</p><p>{quizData.explanation}</p></div>
+                                    <Button onClick={generateQuiz} size="large">다음 문제</Button>
+                                </div>
+                            )}
                         </div>
                     )}
                 </div>

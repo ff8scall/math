@@ -149,3 +149,14 @@
 }
 
 .results strong { color: #FF6B6B; }
+
+/* Phone paddings */
+@media (max-width: 600px) {
+    .container,
+    .controls,
+    .visualBoard,
+    .vennCircle,
+    .vennCenter {
+        padding: 16px 14px;
+    }
+}

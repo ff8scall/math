@@ -147,3 +147,14 @@
     text-align: center;
     margin-top: 25px;
 }
+
+/* Phone paddings */
+@media (max-width: 600px) {
+    .container,
+    .gameBoard,
+    .conditionBox,
+    .fbCorrect,
+    .fbError {
+        padding: 16px 14px;
+    }
+}

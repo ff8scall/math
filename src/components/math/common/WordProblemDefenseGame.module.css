@@ -12,6 +12,10 @@
     margin-bottom: 30px;
 }
 
+.container h1 {
+    color: #edf2f7;
+}
+
 .title {
     font-size: 2.2rem;
     color: #edf2f7;
@@ -166,4 +170,33 @@
     font-size: 1.5rem;
     font-weight: bold;
     z-index: 100;
+}
+
+/* Phone paddings */
+@media (max-width: 600px) {
+    .container,
+    .healthBar,
+    .gameBoard,
+    .monster,
+    .problemBox,
+    .stageBox,
+    .fbCorrect,
+    .fbVictory,
+    .fbError {
+        padding: 16px 14px;
+    }
+
+    .monster {
+        font-size: 1.6rem;
+    }
+
+    .answerInput {
+        min-width: 0;
+    }
+
+    .fbCorrect,
+    .fbError {
+        width: 85%;
+        text-align: center;
+    }
 }

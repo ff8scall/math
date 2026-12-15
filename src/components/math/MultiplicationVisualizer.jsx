@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Button from '../common/Button';
 import { JsonLd, generateCourseSchema } from '../seo/JsonLd';
@@ -6,6 +6,7 @@ import PageHeader from '../common/PageHeader';
 import styles from './MultiplicationVisualizer.module.css';
 
 import { updateCoins } from '../../utils/storage/storageManager';
+import { fixNumberParticles } from '../../utils/math/particles';
 import confetti from 'canvas-confetti';
 
 const MultiplicationVisualizer = () => {
@@ -20,6 +21,7 @@ const MultiplicationVisualizer = () => {
     const [qData, setQData] = useState(null);
     const [userAns, setUserAns] = useState('');
     const [feedback, setFeedback] = useState(null);
+    const nextTimer = useRef(null);
 
     // --- Explore Logic ---
     const handleNext = () => {
@@ -34,12 +36,14 @@ const MultiplicationVisualizer = () => {
     const [difficulty, setDifficulty] = useState('times-table'); // 'times-table', 'tens-ones', 'two-by-one'
 
     // --- Practice Logic ---
-    const startPractice = () => {
+    // State set in the same click is not readable yet, so the buttons pass the level in
+    const startPractice = (level = difficulty) => {
+        clearTimeout(nextTimer.current);
         let d, s;
-        if (difficulty === 'tens-ones') {
+        if (level === 'tens-ones') {
             d = (Math.floor(Math.random() * 8) + 2) * 10; // 20, 30... 90
             s = Math.floor(Math.random() * 8) + 2;
-        } else if (difficulty === 'two-by-one') {
+        } else if (level === 'two-by-one') {
             d = Math.floor(Math.random() * 80) + 11; // 11~90
             s = Math.floor(Math.random() * 8) + 2;
         } else {
@@ -57,13 +61,13 @@ const MultiplicationVisualizer = () => {
     }, [mode]);
 
     const checkAnswer = () => {
-        if (!qData) return;
+        if (!qData || feedback === 'correct') return;
         const correct = qData.d * qData.s;
         if (parseInt(userAns) === correct) {
             setFeedback('correct');
             confetti();
             updateCoins(10);
-            setTimeout(startPractice, 1500);
+            nextTimer.current = setTimeout(startPractice, 1500);
         } else {
             setFeedback('incorrect');
         }
@@ -151,13 +155,13 @@ const MultiplicationVisualizer = () => {
                     <h2>곱셈 실력 키우기 ⚡</h2>
 
                     <div style={{ display: 'flex', gap: '8px', marginBottom: '20px', justifyContent: 'center' }}>
-                        <Button onClick={() => { setDifficulty('times-table'); startPractice(); }} size="small" variant={difficulty === 'times-table' ? 'primary' : 'outline'}>구구단</Button>
-                        <Button onClick={() => { setDifficulty('tens-ones'); startPractice(); }} size="small" variant={difficulty === 'tens-ones' ? 'primary' : 'outline'}>(몇십)×(몇)</Button>
-                        <Button onClick={() => { setDifficulty('two-by-one'); startPractice(); }} size="small" variant={difficulty === 'two-by-one' ? 'primary' : 'outline'}>(두자리)×(한자리)</Button>
+                        <Button onClick={() => { setDifficulty('times-table'); startPractice('times-table'); }} size="small" variant={difficulty === 'times-table' ? 'primary' : 'outline'}>구구단</Button>
+                        <Button onClick={() => { setDifficulty('tens-ones'); startPractice('tens-ones'); }} size="small" variant={difficulty === 'tens-ones' ? 'primary' : 'outline'}>(몇십)×(몇)</Button>
+                        <Button onClick={() => { setDifficulty('two-by-one'); startPractice('two-by-one'); }} size="small" variant={difficulty === 'two-by-one' ? 'primary' : 'outline'}>(두자리)×(한자리)</Button>
                     </div>
 
                     {qData && (
-                        <div style={{ backgroundColor: 'white', padding: '40px', borderRadius: '30px', boxShadow: '0 10px 20px rgba(0,0,0,0.1)', textAlign: 'center' }}>
+                        <div style={{ backgroundColor: 'white', padding: 'clamp(14px, 4vw, 40px)', borderRadius: '30px', boxShadow: '0 10px 20px rgba(0,0,0,0.1)', textAlign: 'center' }}>
                             <div style={{ fontSize: '4rem', fontWeight: 'bold', color: 'var(--primary-color)', marginBottom: '30px' }}>
                                 {qData.d} × {qData.s} = ?
                             </div>
@@ -189,7 +193,7 @@ const MultiplicationVisualizer = () => {
                 <h3>🧮 곱셈, 덧셈의 지름길!</h3>
                 <p>
                     곱셈은 같은 수를 여러 번 더하는 것을 빠르게 계산하기 위해 만들어졌어요.<br />
-                    <strong>"{dan} × {step}"</strong>은 <strong>"{dan}을 {step}번 더한다"</strong>는 뜻입니다.
+                    <strong>"{dan} × {step}"</strong>에는 <strong>"{fixNumberParticles(`${dan}을 ${step}번 더한다`)}"</strong>는 뜻이 있습니다.
                 </p>
             </article>
 

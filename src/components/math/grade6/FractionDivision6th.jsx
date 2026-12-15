@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Button from '../../common/Button';
 import confetti from 'canvas-confetti';
@@ -13,10 +13,12 @@ const FractionDivision6th = () => {
     const [userNum, setUserNum] = useState('');
     const [userDen, setUserDen] = useState('');
     const [feedback, setFeedback] = useState(null);
+    const timerRef = useRef(null);
 
     const getGCD = (a, b) => b ? getGCD(b, a % b) : a;
 
     const generateQuiz = () => {
+        clearTimeout(timerRef.current);
         const types = ['fraction_fraction', 'nat_fraction', 'fraction_nat'];
         const type = types[Math.floor(Math.random() * types.length)];
 
@@ -58,11 +60,13 @@ const FractionDivision6th = () => {
     }, []);
 
     const checkAnswer = () => {
-        if (parseInt(userNum) === quizData.ansNum && parseInt(userDen) === quizData.ansDen) {
+        if (feedback === 'correct') return;
+        // A whole-number answer may be written without a denominator
+        if (parseInt(userNum) === quizData.ansNum && parseInt(userDen || '1') === quizData.ansDen) {
             setFeedback('correct');
             confetti();
             updateCoins(5);
-            setTimeout(generateQuiz, 2000);
+            timerRef.current = setTimeout(generateQuiz, 2000);
         } else {
             setFeedback('incorrect');
         }
@@ -80,10 +84,10 @@ const FractionDivision6th = () => {
                 <div className={styles.content}>
                     <h2 className={styles.title}>분수 ÷ 분수의 원리 📖</h2>
                     <div className={styles.guide}>
-                        <p>분수의 나눗셈은 **곱셈**으로 바꿔서 계산해요!</p>
-                        <p>1. 나누는 분수의 **분모와 분자를 바꿉니다** (역수).</p>
-                        <p>2. 나눗셈 기호를 **곱셈** 기호로 바꿉니다.</p>
-                        <p>3. 분수는 분수끼리, 분모는 분모끼리 곱합니다.</p>
+                        <p>분수의 나눗셈은 <strong>곱셈</strong>으로 바꿔서 계산해요!</p>
+                        <p>1. 나누는 분수의 <strong>분모와 분자를 바꿉니다</strong> (역수).</p>
+                        <p>2. 나눗셈 기호를 <strong>곱셈</strong> 기호로 바꿉니다.</p>
+                        <p>3. 분자는 분자끼리, 분모는 분모끼리 곱합니다.</p>
                         <div className={styles.formula}>
                             {"(n1/d1) ÷ (n2/d2) = (n1/d1) × (d2/n2)"}
                         </div>

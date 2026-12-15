@@ -5,6 +5,7 @@ import confetti from 'canvas-confetti';
 import { updateCoins } from '../../../utils/storage/storageManager';
 import { JsonLd, generateCourseSchema } from '../../seo/JsonLd';
 import PageHeader from '../../common/PageHeader';
+import { fixNumberParticles } from '../../../utils/math/particles';
 import styles from './ThreeDigitNumber.module.css';
 
 const ThreeDigitNumber = () => {
@@ -20,22 +21,28 @@ const ThreeDigitNumber = () => {
 
     const currentNumber = hundreds * 100 + tens * 10 + ones;
 
+    // 235 -> 이백삼십오, 110 -> 백십
+    const readNumber = (n) => {
+        const digits = '영일이삼사오육칠팔구';
+        const part = (digit, unit) => digit === 0 ? '' : (digit === 1 ? '' : digits[digit]) + unit;
+        return part(Math.floor(n / 100), '백') + part(Math.floor(n / 10) % 10, '십') + (n % 10 ? digits[n % 10] : '');
+    };
+
     const generateQuiz = () => {
         const types = ['read', 'place-value', 'compare', 'compose'];
         const type = types[Math.floor(Math.random() * types.length)];
 
         if (type === 'read') {
             const num = Math.floor(Math.random() * 900) + 100;
+            const options = new Set([num]);
+            while (options.size < 4) options.add(Math.floor(Math.random() * 900) + 100);
             setQuizData({
                 type,
-                question: `${num}을 읽으면?`,
+                question: fixNumberParticles(`${num}을 읽으면?`),
                 number: num,
-                choices: [
-                    (Math.floor(num / 100) * 100 + Math.floor((num % 100) / 10) * 10 + num % 10).toString(),
-                    '이백삼십오', '삼백사십이', '사백오십육'
-                ].filter((_, i) => i === 0 || Math.random() > 0.3).slice(0, 4),
-                answer: num.toString(),
-                explanation: `${num}은 백의 자리가 ${Math.floor(num / 100)}, 십의 자리가 ${Math.floor((num % 100) / 10)}, 일의 자리가 ${num % 10}이에요.`
+                choices: [...options].sort(() => 0.5 - Math.random()).map(readNumber),
+                answer: readNumber(num),
+                explanation: fixNumberParticles(`${num}은 백의 자리가 ${Math.floor(num / 100)}, 십의 자리가 ${Math.floor((num % 100) / 10)}, 일의 자리가 ${num % 10}이에요.`)
             });
         } else if (type === 'place-value') {
             const num = Math.floor(Math.random() * 900) + 100;
@@ -56,18 +63,19 @@ const ThreeDigitNumber = () => {
                 question: `${num}에서 ${digitName} 숫자는?`,
                 number: num,
                 answer,
-                explanation: `${num}의 ${digitName}는 ${answer}예요.`
+                explanation: fixNumberParticles(`${num}의 ${digitName}는 ${answer}이에요.`)
             });
         } else if (type === 'compare') {
             const num1 = Math.floor(Math.random() * 900) + 100;
-            const num2 = Math.floor(Math.random() * 900) + 100;
+            let num2;
+            do { num2 = Math.floor(Math.random() * 900) + 100; } while (num2 === num1);
             setQuizData({
                 type,
-                question: `${num1}과 ${num2} 중 더 큰 수는?`,
+                question: fixNumberParticles(`${num1}과 ${num2} 중 더 큰 수는?`),
                 num1, num2,
                 choices: [num1, num2],
                 answer: Math.max(num1, num2),
-                explanation: `${Math.max(num1, num2)}가 더 커요.`
+                explanation: fixNumberParticles(`${Math.max(num1, num2)}가 더 커요.`)
             });
         } else {
             const h = Math.floor(Math.random() * 9) + 1;
@@ -77,7 +85,7 @@ const ThreeDigitNumber = () => {
                 type,
                 question: `백 ${h}개, 십 ${t}개, 일 ${o}개는?`,
                 answer: h * 100 + t * 10 + o,
-                explanation: `백 ${h}개 = ${h * 100}, 십 ${t}개 = ${t * 10}, 일 ${o}개 = ${o}이므로 ${h * 100 + t * 10 + o}예요.`
+                explanation: fixNumberParticles(`백 ${h}개 = ${h * 100}, 십 ${t}개 = ${t * 10}, 일 ${o}개 = ${o}이므로 ${h * 100 + t * 10 + o}이에요.`)
             });
         }
 
@@ -91,8 +99,8 @@ const ThreeDigitNumber = () => {
     }, [mode]);
 
     const checkAnswer = () => {
-        const isCorrect = quizData.type === 'compare'
-            ? parseInt(userAnswer) === quizData.answer
+        const isCorrect = quizData.type === 'read'
+            ? userAnswer === quizData.answer
             : parseInt(userAnswer) === quizData.answer;
 
         if (isCorrect) {
@@ -139,7 +147,7 @@ const ThreeDigitNumber = () => {
                                 ))}
                             </div>
                             <div className={styles.controls}>
-                                <button onClick={() => setHundreds(Math.max(0, hundreds - 1))}>-</button>
+                                <button onClick={() => setHundreds(Math.max(1, hundreds - 1))}>-</button>
                                 <span>{hundreds}</span>
                                 <button onClick={() => setHundreds(Math.min(9, hundreds + 1))}>+</button>
                             </div>

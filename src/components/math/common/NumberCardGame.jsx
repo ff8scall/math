@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import Button from '../../common/Button';
 import { updateCoins } from '../../../utils/storage/storageManager';
@@ -8,7 +9,10 @@ import PageHeader from '../../common/PageHeader';
 import styles from './NumberCardGame.module.css';
 
 const NumberCardGame = () => {
-    const [difficulty, setDifficulty] = useState(3); // 3-digit or 4-digit
+    const { gradeId } = useParams();
+    // Grade 1 only knows numbers up to 100
+    const levels = gradeId === '1' ? [2, 3] : [3, 4];
+    const [difficulty, setDifficulty] = useState(levels[0]); // number of digits
     const [cards, setCards] = useState([]);
     const [slots, setSlots] = useState([]);
     const [condition, setCondition] = useState('');
@@ -26,8 +30,9 @@ const NumberCardGame = () => {
         // Ensure 0 is not the only card, actually it's fine as long as they can form a valid number
         
         const sorted = [...tempCards].sort((a,b) => a - b);
-        const types = ['largest', 'smallest', 'second-largest'];
-        const type = types[Math.floor(Math.random() * 3)];
+        // Cards 0 and 5 only make one two-digit number, so there is no second largest
+        const types = difficulty === 2 ? ['largest', 'smallest'] : ['largest', 'smallest', 'second-largest'];
+        const type = types[Math.floor(Math.random() * types.length)];
         
         let answerStr = '';
         if (type === 'largest') {
@@ -79,7 +84,7 @@ const NumberCardGame = () => {
     };
 
     const handleSlotClick = (slotIndex) => {
-        if (slots[slotIndex] === null) return;
+        if (slots[slotIndex] === null || feedback === 'correct') return;
 
         const cardToReturn = slots[slotIndex];
         const newSlots = [...slots];
@@ -92,10 +97,7 @@ const NumberCardGame = () => {
     };
 
     const checkAnswer = () => {
-        if (slots.includes(null)) {
-            alert('모든 칸을 채워주세요!');
-            return;
-        }
+        if (slots.includes(null) || feedback === 'correct') return;
 
         const userAnswer = slots.map(s => s.value).join('');
         
@@ -119,14 +121,15 @@ const NumberCardGame = () => {
             <PageHeader title="숫자 카드 추리 게임" />
             
             <div className={styles.intro}>
-                <h3 className={styles.subtitle}>주어진 숫자 카드를 조건에 맞게 배열해 최고/최저의 수를 찾아내세요!</h3>
+                <h3 className={styles.subtitle}>주어진 숫자 카드를 조건에 맞게 놓아 가장 큰 수나 가장 작은 수를 만들어 보세요!</h3>
                 <div className={styles.levelBtns}>
-                    <Button onClick={() => setDifficulty(3)} variant={difficulty === 3 ? 'primary' : 'secondary'}>3자리 수 (초급)</Button>
-                    <Button onClick={() => setDifficulty(4)} variant={difficulty === 4 ? 'primary' : 'secondary'}>4자리 수 (중급)</Button>
+                    {levels.map((digits) => (
+                        <Button key={digits} onClick={() => setDifficulty(digits)} variant={difficulty === digits ? 'primary' : 'secondary'}>{['두', '세', '네'][digits - 2]} 자리 수</Button>
+                    ))}
                 </div>
             </div>
 
-            <main className={styles.gameBoard}>
+            <div className={styles.gameBoard}>
                 <div className={styles.conditionBox}>
                     <span className={styles.badge}>Mission</span>
                     <p>{condition}</p>
@@ -167,7 +170,7 @@ const NumberCardGame = () => {
                 <AnimatePresence>
                     {feedback === 'correct' && (
                         <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className={styles.fbCorrect}>
-                            🎉 완벽합니다! 조건에 딱 맞는 숫자예요! (+20 코인)
+                            🎉 완벽합니다! 조건에 딱 맞는 수예요! (+20 코인)
                             <Button onClick={generateProblem} style={{ marginTop: '10px' }}>다음 문제 도전 👉</Button>
                         </motion.div>
                     )}
@@ -183,7 +186,7 @@ const NumberCardGame = () => {
                     )}
                 </AnimatePresence>
 
-            </main>
+            </div>
 
             <JsonLd data={generateCourseSchema("수의 크기 비교", "주어진 숫자를 조합하여 조건에 맞는 가장 크거나 작은 수를 만드는 논리력을 기릅니다.")} />
         </div>

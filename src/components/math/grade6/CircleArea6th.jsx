@@ -53,7 +53,7 @@ const CircleArea6th = () => {
     };
 
     const checkAnswer = () => {
-        if (!qData) return;
+        if (!qData || feedback === 'correct') return;
         if (parseFloat(userAnswer) === parseFloat(qData.ans)) {
             setFeedback('correct');
             confetti();
@@ -97,7 +97,7 @@ const CircleArea6th = () => {
                         </div>
                         <div className={styles.sec}>
                             <h3>원의 넓이 구하기: "마법 같은 변신" ✨</h3>
-                            <p>원을 피자 조각처럼 아주 잘게 잘려서 서로 엇갈려 붙여볼까요?</p>
+                            <p>원을 피자 조각처럼 아주 잘게 잘라서 서로 엇갈려 붙여볼까요?</p>
                             <div className={styles.vizBox}>
                                 <div className={styles.vizText}>
                                     원 ➡️ ✂️ ➡️ 직사각형!

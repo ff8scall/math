@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Star, Circle, Square, Triangle, Heart, Smile, ArrowRight, RefreshCw, Trophy } from 'lucide-react';
 import { updateCoins } from '../../../utils/storage/storageManager';
+import { hasFinalConsonant, matchParticle } from '../../../utils/math/particles';
 import styles from './Patterns1st.module.css';
 
 const SHAPES = [
@@ -155,7 +156,7 @@ const Patterns1st = () => {
                 {isCorrect ? (
                   <>🎉 정답이에요! 참 잘했어요. (+10코인)</>
                 ) : (
-                  <>아쉬워요! 다시 한번 생각해보세요. 정답은 '{correctAnswer.label}'였어요.</>
+                  <>아쉬워요! 정답은 '{correctAnswer.label}'{matchParticle('였', hasFinalConsonant(correctAnswer.label))}어요.</>
                 )}
                 <br />
                 <button className={styles.nextBtn} onClick={nextRound}>

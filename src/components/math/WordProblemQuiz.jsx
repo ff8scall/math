@@ -4,7 +4,9 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Lightbulb, CheckCircle2, AlertCircle, Info } from 'lucide-react';
 import Button from '../common/Button';
 import PageHeader from '../common/PageHeader';
-import { updateCoins } from '../../utils/storage/storageManager';
+import MathText from '../common/MathText';
+import { updateCoins, recordWrongAnswer, addWrongNote } from '../../utils/storage/storageManager';
+import { isSameAnswer } from '../../utils/math/checkAnswer';
 import confetti from 'canvas-confetti';
 import styles from './MathQuiz.module.css';
 import { generateProblemData } from '../../utils/math/wordProblemGenerator';
@@ -15,6 +17,7 @@ const WordProblemQuiz = () => {
     const [userAnswer, setUserAnswer] = useState('');
     const [feedback, setFeedback] = useState(null);
     const [score, setScore] = useState(0);
+    const [earned, setEarned] = useState(0);
     const [showHint, setShowHint] = useState(false);
     const [showAnswer, setShowAnswer] = useState(false);
     const [started, setStarted] = useState(false);
@@ -47,16 +50,19 @@ const WordProblemQuiz = () => {
         e.preventDefault();
         if (!userAnswer) return;
 
-        const normalize = (val) => val.toString().replace(/\s/g, '').split(',').sort().join(',');
-        const isCorrect = normalize(userAnswer) === normalize(problem.ans);
-
-        if (isCorrect) {
+        // Questions that show a sample answer ask for two values in a fixed order
+        const ordered = problem.q.includes('정답 예');
+        if (isSameAnswer(userAnswer, problem.ans, { ordered })) {
             const reward = difficulty === 'advanced' ? 25 : 10;
             setFeedback('correct');
             setScore(score + reward);
-            updateCoins(reward);
+            setEarned(updateCoins(reward));
             confetti();
         } else {
+            if (feedback !== 'incorrect') {
+                recordWrongAnswer();
+                addWrongNote({ ...problem, ans: String(problem.ans), ordered, label: '문장제', grade: Number(gradeId) });
+            }
             setFeedback('incorrect');
         }
     };
@@ -152,7 +158,7 @@ const WordProblemQuiz = () => {
             {problem && (
                 <div className={styles.quizCard}>
                     <div className={styles.problemWrapper}>
-                        <div className={styles.wordProblemText}>{problem.q}</div>
+                        <div className={styles.wordProblemText}><MathText>{problem.q}</MathText></div>
                     </div>
 
                     <form onSubmit={handleSubmit} className={styles.answerForm}>
@@ -223,7 +229,7 @@ const WordProblemQuiz = () => {
                                 animate={{ scale: 1, opacity: 1 }}
                                 className={styles.feedbackCorrect}
                             >
-                                🎉 대단해요! 정확한 계산리에요. (+{difficulty === 'advanced' ? 25 : 10} 코인)
+                                🎉 대단해요! 정답이에요. (+{earned} 코인)
                             </motion.div>
                         )}
                         
@@ -235,8 +241,8 @@ const WordProblemQuiz = () => {
                             >
                                 <div className={styles.explanationBox}>
                                     <div className={styles.ansHeader}><Info size={18} /> 정답 및 해설</div>
-                                    <p className={styles.finalAns}><strong>정답:</strong> {problem.ans}</p>
-                                    <div className={styles.expContent}>{problem.exp}</div>
+                                    <p className={styles.finalAns}><strong>정답:</strong> <MathText>{problem.ans}</MathText></p>
+                                    <div className={styles.expContent}><MathText>{problem.exp}</MathText></div>
                                 </div>
                                 {feedback !== 'correct' && (
                                     <Button onClick={() => generateProblem()} variant="primary">다음 문제 풀기</Button>

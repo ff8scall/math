@@ -261,3 +261,14 @@
     text-decoration: underline;
     cursor: pointer;
 }
+
+/* Phone paddings */
+@media (max-width: 600px) {
+    .container,
+    .header,
+    .itemCard,
+    .couponCard,
+    .bigCoupon {
+        padding: 16px 14px;
+    }
+}

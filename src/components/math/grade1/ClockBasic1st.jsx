@@ -5,6 +5,7 @@ import confetti from 'canvas-confetti';
 import { updateCoins } from '../../../utils/storage/storageManager';
 import { JsonLd, generateCourseSchema } from '../../seo/JsonLd';
 import PageHeader from '../../common/PageHeader';
+import { fixNumberParticles } from '../../../utils/math/particles';
 import styles from './ClockBasic1st.module.css';
 
 const ClockBasic1st = () => {
@@ -30,9 +31,9 @@ const ClockBasic1st = () => {
             hour: h, minute: m, question: `이 시계는 몇 시인가요?`,
             choices: [`${h}시`, `${h}시 30분`, `${h}시 15분`, `${h}시 45분`, `${(h + 1) % 12 || 12}시`].filter(v => v !== timeText).sort(() => 0.5 - Math.random()).slice(0, 2).concat(timeText).sort(),
             answer: timeText,
-            explanation: m === 0 ? `짧은 바늘은 ${h}, 긴 바늘은 12를 가리켜요.` :
+            explanation: fixNumberParticles(m === 0 ? `짧은 바늘은 ${h}, 긴 바늘은 12를 가리켜요.` :
                 m === 30 ? `짧은 바늘은 ${h}와 다음 숫자 사이, 긴 바늘은 6을 가리켜요.` :
-                    `긴 바늘이 ${m / 5}를 가리키면 ${m}분이에요.`
+                    `긴 바늘이 ${m / 5}를 가리키면 ${m}분이에요.`)
         });
         setUserAnswer(''); setFeedback(null); setShowAnswer(false);
     };
@@ -114,7 +115,7 @@ const ClockBasic1st = () => {
                                             {i === 0 ? 12 : i}
                                         </div>
                                     ))}
-                                    <div className={styles.hand} style={{ transform: `rotate(${((quizData.hour % 12) * 30)}deg)`, height: '60px', width: '6px', background: '#333' }} />
+                                    <div className={styles.hand} style={{ transform: `rotate(${(quizData.hour % 12) * 30 + quizData.minute * 0.5}deg)`, height: '60px', width: '6px', background: '#333' }} />
                                     <div className={styles.hand} style={{ transform: `rotate(${quizData.minute * 6}deg)`, height: '80px', width: '3px', background: '#2196F3' }} />
                                     <div className={styles.center} />
                                 </div>

@@ -1,0 +1,76 @@
+/* Plain reading pages: worksheet list, about, privacy */
+.container {
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+.lead {
+    margin-bottom: 20px;
+    font-size: 1.1rem;
+}
+
+.section {
+    margin-bottom: 20px;
+    padding: 22px;
+    scroll-margin-top: 100px;
+    background: white;
+    border: 1px solid #e8eaed;
+    border-radius: 16px;
+}
+
+.section h2 {
+    margin-bottom: 12px;
+    font-size: 1.3rem;
+}
+
+.section h3 {
+    margin: 16px 0 4px;
+    font-size: 1.05rem;
+}
+
+.section p + p {
+    margin-top: 10px;
+}
+
+.section ul,
+.section ol {
+    margin: 8px 0;
+    padding-left: 1.4rem;
+}
+
+.section a {
+    color: #1a56b0;
+}
+
+.jump,
+.links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.jump {
+    margin-bottom: 20px;
+}
+
+.jump a,
+.links a {
+    padding: 8px 14px;
+    background: white;
+    border: 1px solid #dadce0;
+    border-radius: 999px;
+    color: #1a56b0;
+}
+
+.jump a:hover,
+.links a:hover,
+.jump a:focus-visible,
+.links a:focus-visible {
+    background: #e8f0fe;
+}
+
+@media (max-width: 600px) {
+    .section {
+        padding: 16px 14px;
+    }
+}

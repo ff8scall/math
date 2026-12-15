@@ -1,122 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import Button from '../components/common/Button';
-import { getStorageData, updateAvatar, updateCoins, buyFood, feedPet, getActiveMultiplier, saveRoomLayout } from '../utils/storage/storageManager';
+import { getStorageData, setStorageData, updateAvatar, buyFood, feedPet, getActiveMultiplier, saveRoomLayout } from '../utils/storage/storageManager';
+import { avatarItems, petItems, furnitureItems } from '../data/shopItems';
 import styles from './MyRoom.module.css';
 import confetti from 'canvas-confetti';
-import { ShoppingCart, Heart, Sparkles, MessageCircle, UtensilsCrossed, Timer, Star } from 'lucide-react';
-
-// Avatars
-import boyImg from '../assets/images/avatar/boy.png';
-import girlImg from '../assets/images/avatar/girl.png';
-import avatar_boy_hoodie from '../assets/images/avatar/avatar_boy_hoodie.png';
-import avatar_boy_dino from '../assets/images/avatar/avatar_boy_dino.png';
-import avatar_girl_pink from '../assets/images/avatar/avatar_girl_pink.png';
-import avatar_girl_cat from '../assets/images/avatar/avatar_girl_cat.png';
-
-// Costumes
-import avatar_boy_police from '../assets/images/avatar/avatar_boy_police.png';
-import avatar_boy_firefighter from '../assets/images/avatar/avatar_boy_firefighter.png';
-import avatar_boy_doctor from '../assets/images/avatar/avatar_boy_doctor.png';
-import avatar_boy_astronaut from '../assets/images/avatar/avatar_boy_astronaut.png';
-import avatar_boy_chef from '../assets/images/avatar/avatar_boy_chef.png';
-import avatar_boy_scientist from '../assets/images/avatar/avatar_boy_scientist.png';
-import avatar_boy_explorer from '../assets/images/avatar/avatar_boy_explorer.png';
-import avatar_boy_superhero from '../assets/images/avatar/avatar_boy_superhero.png';
-import avatar_boy_wizard from '../assets/images/avatar/avatar_boy_wizard.png';
-
-import avatar_girl_mermaid from '../assets/images/avatar/avatar_girl_mermaid.png';
-import avatar_girl_princess from '../assets/images/avatar/avatar_girl_princess.png';
-import avatar_girl_fairy from '../assets/images/avatar/avatar_girl_fairy.png';
-import avatar_girl_ballerina from '../assets/images/avatar/avatar_girl_ballerina.png';
-import avatar_girl_witch from '../assets/images/avatar/avatar_girl_witch.png';
-import avatar_girl_detective from '../assets/images/avatar/avatar_girl_detective.png';
-import avatar_girl_nurse from '../assets/images/avatar/avatar_girl_nurse.png';
-import avatar_girl_artist from '../assets/images/avatar/avatar_girl_artist.png';
-import avatar_girl_athlete from '../assets/images/avatar/avatar_girl_athlete.png';
-
-// Pets
-import catSiamese from '../assets/images/pets/cat_siamese.png';
-import catCalico from '../assets/images/pets/cat_calico.png';
-import dogRetriever from '../assets/images/pets/dog_retriever.png';
-import hamsterImg from '../assets/images/pets/hamster.png';
-import rabbitImg from '../assets/images/pets/rabbit.png';
-
-// Forest
-import forest_bear from '../assets/images/pets/forest_bear.png';
-import forest_fox from '../assets/images/pets/forest_fox.png';
-import forest_deer from '../assets/images/pets/forest_deer.png';
-import forest_raccoon from '../assets/images/pets/forest_raccoon.png';
-import forest_squirrel from '../assets/images/pets/forest_squirrel.png';
-import forest_owl from '../assets/images/pets/forest_owl.png';
-import forest_hedgehog from '../assets/images/pets/forest_hedgehog.png';
-import forest_rabbit from '../assets/images/pets/forest_rabbit.png';
-import forest_wolf from '../assets/images/pets/forest_wolf.png';
-
-// Safari
-import safari_lion from '../assets/images/pets/safari_lion.png';
-import safari_elephant from '../assets/images/pets/safari_elephant.png';
-import safari_giraffe from '../assets/images/pets/safari_giraffe.png';
-import safari_zebra from '../assets/images/pets/safari_zebra.png';
-import safari_monkey from '../assets/images/pets/safari_monkey.png';
-import safari_tiger from '../assets/images/pets/safari_tiger.png';
-import safari_hippo from '../assets/images/pets/safari_hippo.png';
-import safari_rhino from '../assets/images/pets/safari_rhino.png';
-import safari_koala from '../assets/images/pets/safari_koala.png';
-
-// Farm
-import farm_cow from '../assets/images/pets/farm_cow.png';
-import farm_pig from '../assets/images/pets/farm_pig.png';
-import farm_sheep from '../assets/images/pets/farm_sheep.png';
-import farm_chicken from '../assets/images/pets/farm_chicken.png';
-import farm_duck from '../assets/images/pets/farm_duck.png';
-import farm_horse from '../assets/images/pets/farm_horse.png';
-import farm_goat from '../assets/images/pets/farm_goat.png';
-import farm_chick from '../assets/images/pets/farm_chick.png';
-import farm_goose from '../assets/images/pets/farm_goose.png';
-
-// Sea
-import sea_penguin from '../assets/images/pets/sea_penguin.png';
-import sea_seal from '../assets/images/pets/sea_seal.png';
-import sea_whale from '../assets/images/pets/sea_whale.png';
-import sea_dolphin from '../assets/images/pets/sea_dolphin.png';
-import sea_shark from '../assets/images/pets/sea_shark.png';
-import sea_turtle from '../assets/images/pets/sea_turtle.png';
-import sea_octopus from '../assets/images/pets/sea_octopus.png';
-import sea_crab from '../assets/images/pets/sea_crab.png';
-import sea_starfish from '../assets/images/pets/sea_starfish.png';
-
-// Small Pets
-import pet_parrot from '../assets/images/pets/pet_parrot.png';
-import pet_red_panda from '../assets/images/pets/pet_red_panda.png';
-import pet_frog from '../assets/images/pets/pet_frog.png';
-
-const avatarMap = {
-    boy: boyImg, girl: girlImg,
-    avatar_boy_hoodie, avatar_boy_dino, avatar_girl_pink, avatar_girl_cat,
-    avatar_boy_police, avatar_boy_firefighter, avatar_boy_doctor, avatar_boy_astronaut,
-    avatar_boy_chef, avatar_boy_scientist, avatar_boy_explorer, avatar_boy_superhero, avatar_boy_wizard,
-    avatar_girl_mermaid, avatar_girl_princess, avatar_girl_fairy, avatar_girl_ballerina,
-    avatar_girl_witch, avatar_girl_detective, avatar_girl_nurse, avatar_girl_artist, avatar_girl_athlete
-};
-
-const petImgMap = {
-    'hamster': hamsterImg, 'cat_siamese': catSiamese, 'cat_calico': catCalico,
-    'dog_retriever': dogRetriever, 'rabbit': rabbitImg,
-    'forest_bear': forest_bear, 'forest_fox': forest_fox, 'forest_deer': forest_deer,
-    'forest_raccoon': forest_raccoon, 'forest_squirrel': forest_squirrel, 'forest_owl': forest_owl,
-    'forest_hedgehog': forest_hedgehog, 'forest_rabbit': forest_rabbit, 'forest_wolf': forest_wolf,
-    'safari_lion': safari_lion, 'safari_elephant': safari_elephant, 'safari_giraffe': safari_giraffe,
-    'safari_zebra': safari_zebra, 'safari_monkey': safari_monkey, 'safari_tiger': safari_tiger,
-    'safari_hippo': safari_hippo, 'safari_rhino': safari_rhino, 'safari_koala': safari_koala,
-    'farm_cow': farm_cow, 'farm_pig': farm_pig, 'farm_sheep': farm_sheep,
-    'farm_chicken': farm_chicken, 'farm_duck': farm_duck, 'farm_horse': farm_horse,
-    'farm_goat': farm_goat, 'farm_chick': farm_chick, 'farm_goose': farm_goose,
-    'sea_penguin': sea_penguin, 'sea_seal': sea_seal, 'sea_whale': sea_whale,
-    'sea_dolphin': sea_dolphin, 'sea_shark': sea_shark, 'sea_turtle': sea_turtle,
-    'sea_octopus': sea_octopus, 'sea_crab': sea_crab, 'sea_starfish': sea_starfish,
-    'pet_parrot': pet_parrot, 'pet_red_panda': pet_red_panda, 'pet_frog': pet_frog
-};
+import { ShoppingCart, MessageCircle, UtensilsCrossed, Timer } from 'lucide-react';
 
 const defaultTalks = [
     '주인님! 수학 공부 화이팅! 📚',
@@ -128,44 +18,49 @@ const defaultTalks = [
     '나랑 같이 공부해요! 🐾'
 ];
 
-const petDefs = {
-    'hamster': { name: '쫀득 햄찌', talks: ['찍찍! 간식 줄거야?', '볼따구가 빵빵해서 기분 좋아!', '쳇바퀴 한 바퀴만 더 돌고 올게!', '해바라기씨 최고! 🌻'] },
-    'cat_siamese': { name: '샴 고양이', talks: ['야아옹~ 맛있는 냄새가 나는데?', '그루밍은 중요하다고.', '나랑 놀자!', '수학 천재 고양이가 여기 있지! 🐈'] },
-    'forest_bear': { name: '아기 곰', talks: ['크와앙! 꿀주세요 꿀! 🍯', '겨울잠 자기엔 아직 일러요!', '힘찬 하루 보내세요! 🐻'] },
-    'safari_lion': { name: '정글 왕 사자', talks: ['어흥! 내가 바로 정글의 왕이다! 🦁', '나의 멋진 갈기를 보라고!', '용기를 북돋아 줄게! ✨'] },
-    'sea_whale': { name: '푸른 고래', talks: ['푸우~ 시원한 물줄기를 받아라! 🐳', '바다는 정말 넓고 푸르러요.', '깊은 바다 속 원리도 알고 싶어!'] },
-    'farm_pig': { name: '핑크 돼지', talks: ['꿀꿀! 간식 더 없나요? 🍎', '진흙 목욕이 최고예요!', '뚠뚠해서 너무 귀엽죠? 🐷'] },
-    'pet_red_panda': { name: '레서판다', talks: ['우와! 나랑 눈 마주쳤다! 🥰', '나무 타기만큼 수학도 재밌어!', '귀염둥이 출동! 🐾'] }
+const petTalks = {
+    'hamster': ['찍찍! 간식 줄거야?', '볼따구가 빵빵해서 기분 좋아!', '쳇바퀴 한 바퀴만 더 돌고 올게!', '해바라기씨 최고! 🌻'],
+    'cat_siamese': ['야아옹~ 맛있는 냄새가 나는데?', '그루밍은 중요하다고.', '나랑 놀자!', '수학 천재 고양이가 여기 있지! 🐈'],
+    'forest_bear': ['크와앙! 꿀주세요 꿀! 🍯', '겨울잠 자기엔 아직 일러요!', '힘찬 하루 보내세요! 🐻'],
+    'safari_lion': ['어흥! 내가 바로 정글의 왕이다! 🦁', '나의 멋진 갈기를 보라고!', '용기를 북돋아 줄게! ✨'],
+    'sea_whale': ['푸우~ 시원한 물줄기를 받아라! 🐳', '바다는 정말 넓고 푸르러요.', '깊은 바다 속 원리도 알고 싶어!'],
+    'farm_pig': ['꿀꿀! 간식 더 없나요? 🍎', '진흙 목욕이 최고예요!', '뚠뚠해서 너무 귀엽죠? 🐷'],
+    'pet_red_panda': ['우와! 나랑 눈 마주쳤다! 🥰', '나무 타기만큼 수학도 재밌어!', '귀염둥이 출동! 🐾']
 };
 
-const getPetDef = (petId) => {
-    return petDefs[petId] || { name: '동물 친구', talks: defaultTalks };
+const petById = Object.fromEntries(petItems.map((pet) => [pet.id, pet]));
+const furnitureById = Object.fromEntries(furnitureItems.map((item) => [item.id, item]));
+const FURNITURE_SIZE = { f_bed: '4rem', f_desk: '3.5rem', f_bookshelf: '4rem', f_window: '5rem', f_carpet: '6rem' };
+
+// Offsets from the bottom centre of the room. x is a share of the half width.
+const FURNITURE_SPOTS = {
+    f_bed: [-0.75, -40], f_desk: [0.75, -40], f_bookshelf: [0.95, -190], f_window: [0, -330],
+    f_carpet: [0.35, 10], f_plant: [-0.98, -150], f_lamp: [0.5, -130], f_clock: [-0.55, -330],
 };
+const PET_SPOTS = [[-0.4, 0], [0.4, 0], [-0.7, 10], [0.7, 10], [-0.25, -110], [0.25, -110], [-0.95, -60], [0.95, -60], [-0.55, -130], [0.55, -130]];
+
+const getRoomHalf = () => Math.min(window.innerWidth - 80, 900) / 2 - 60;
+// Positions saved on a bigger screen, or by older versions, are pulled back into the room
+const getSpot = (saved, [x, y]) => {
+    const half = getRoomHalf();
+    return saved
+        ? { x: Math.max(-half, Math.min(half, saved.x)), y: Math.min(20, saved.y) }
+        : { x: x * half, y };
+};
+
+const DEFAULT_ROOM = { wall: '#ffffff', floor: '#f8edeb' };
 
 const MyRoom = () => {
+    const navigate = useNavigate();
     const [data, setData] = useState(getStorageData());
     const [activeTalk, setActiveTalk] = useState({ id: null, text: '' });
     const [jumpingPet, setJumpingPet] = useState(null);
-    const [wallColor, setWallColor] = useState('#ffffff');
-    const [floorColor, setFloorColor] = useState('#f8edeb');
     const [showFoodShop, setShowFoodShop] = useState(false);
     const [now, setNow] = useState(Date.now());
     const constraintRef = useRef(null);
     
     const [isEditMode, setIsEditMode] = useState(false);
     const [roomLayout, setRoomLayout] = useState(data.roomLayout || {});
-
-    // 가구 아이템 정의 (상점과 동일한 ID 사용)
-    const furnitureDefs = {
-        'f_bed': { name: '폭신폭신 침대', icon: '🛏️', style: { fontSize: '4rem' } },
-        'f_desk': { name: '공부용 책상', icon: '🪑', style: { fontSize: '3.5rem' } },
-        'f_plant': { name: '파릇파릇 화분', icon: '🪴', style: { fontSize: '2.5rem' } },
-        'f_bookshelf': { name: '비밀 책꽂이', icon: '📚', style: { fontSize: '4rem' } },
-        'f_window': { name: '꿈꾸는 창문', icon: '🪟', style: { fontSize: '5rem' } },
-        'f_carpet': { name: '무지개 카페트', icon: '🧶', style: { fontSize: '6rem' } },
-        'f_lamp': { name: '반짝 스탠드', icon: '💡', style: { fontSize: '2.5rem' } },
-        'f_clock': { name: '뻐꾸기 시계', icon: '🕰️', style: { fontSize: '2.5rem' } }
-    };
 
     useEffect(() => {
         const handleUpdate = () => {
@@ -181,13 +76,12 @@ const MyRoom = () => {
         };
     }, []);
 
-    const myPets = data.inventory.filter(id => typeof id === 'string' && petImgMap[id]);
-    const myFurniture = data.inventory.filter(id => typeof id === 'string' && furnitureDefs[id]);
+    const myPets = data.inventory.filter(id => typeof id === 'string' && petById[id]);
+    const myFurniture = data.inventory.filter(id => typeof id === 'string' && furnitureById[id]);
 
     const handlePetClick = (petId) => {
         if (isEditMode) return; // 편집 모드일 때는 클릭 무시
-        const def = getPetDef(petId);
-        const talks = def.talks;
+        const talks = petTalks[petId] ?? defaultTalks;
         const randomText = talks[Math.floor(Math.random() * talks.length)];
         setActiveTalk({ id: petId, text: randomText });
         setJumpingPet(petId);
@@ -196,11 +90,9 @@ const MyRoom = () => {
         setTimeout(() => setActiveTalk({ id: null, text: '' }), 4000);
     };
 
-    const handleDragEnd = (id, info) => {
-        const newLayout = { ...roomLayout };
-        newLayout[id] = { x: info.point.x, y: info.point.y }; // 실제 좌표 저장 로직은 상대 좌표나 오프셋으로 보강 필요
-        // 간단한 구현을 위해 현재 좌표 스냅샷 저장
-        saveRoomLayout(newLayout);
+    // The stored position is the offset from the spot where the item first stood
+    const handleDragEnd = (id, start, info) => {
+        saveRoomLayout({ ...roomLayout, [id]: { x: start.x + info.offset.x, y: start.y + info.offset.y } });
     };
 
     const handleFeed = (e, petId) => {
@@ -235,6 +127,7 @@ const MyRoom = () => {
     };
 
     const currentMultiplier = getActiveMultiplier();
+    const room = { ...DEFAULT_ROOM, ...data.roomColors };
 
     return (
         <div className={styles.container}>
@@ -253,31 +146,48 @@ const MyRoom = () => {
                         {isEditMode ? '✅ 배치 완료' : '🖼️ 가구 배치'}
                     </Button>
                     <Button onClick={() => setShowFoodShop(!showFoodShop)} variant="secondary" size="small"><UtensilsCrossed size={16} /> 간식 구매</Button>
-                    <Button onClick={() => window.location.href = '/shop'} variant="primary" size="small"><ShoppingCart size={16} /> 상점 가기</Button>
+                    <Button onClick={() => navigate('/shop')} variant="primary" size="small"><ShoppingCart size={16} /> 상점 가기</Button>
                 </div>
             </header>
 
             <AnimatePresence>
-                {/* ... (기존 간식 상점 로직 유지) */}
+                {showFoodShop && (
+                    <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className={styles.foodShop}>
+                        <div className={styles.foodShopContent}>
+                            <div className={styles.snackCard}>
+                                <div className={styles.snackIcon}>🍪</div>
+                                <div className={styles.snackInfo}>
+                                    <h4>만능 펫 간식 (1개)</h4>
+                                    <p>펫에게 주면 30분 동안 코인을 더 받아요. 펫을 누르면 간식을 줄 수 있어요.</p>
+                                    <div className={styles.priceRow}>
+                                        <span className={styles.price}>💰 50</span>
+                                        <Button onClick={handleBuyFood} size="small">구매하기</Button>
+                                    </div>
+                                </div>
+                                <div className={styles.myStock}>내 간식: <strong>{data.foodInventory.snack}개</strong></div>
+                            </div>
+                        </div>
+                    </motion.div>
+                )}
             </AnimatePresence>
 
-            <div className={styles.roomStage} ref={constraintRef} style={{ background: wallColor }}>
-                <div className={styles.floor} style={{ background: floorColor }}></div>
+            <div className={styles.roomStage} ref={constraintRef} style={{ background: room.wall }}>
+                <div className={styles.floor} style={{ background: room.floor }}></div>
 
                 {/* 가구 렌더링 */}
                 {myFurniture.map((fId) => {
-                    const def = furnitureDefs[fId];
-                    const layout = roomLayout[fId] || { x: 0, y: 0 };
+                    const def = furnitureById[fId];
+                    const layout = getSpot(roomLayout[fId], FURNITURE_SPOTS[fId]);
                     return (
                         <motion.div
                             key={fId}
                             className={`${styles.furnitureItem} ${isEditMode ? styles.editable : ''}`}
                             drag={isEditMode}
                             dragConstraints={constraintRef}
-                            onDragEnd={(e, info) => handleDragEnd(fId, info)}
+                            onDragEnd={(e, info) => handleDragEnd(fId, layout, info)}
                             initial={false}
                             animate={{ x: layout.x, y: layout.y }}
-                            style={def.style}
+                            style={{ fontSize: FURNITURE_SIZE[fId] ?? '2.5rem' }}
                         >
                             {def.icon}
                             {isEditMode && <div className={styles.dragHandle}>✥</div>}
@@ -286,7 +196,7 @@ const MyRoom = () => {
                 })}
 
                 <div className={styles.characterContainer}>
-                    <img src={avatarMap[data.selectedAvatar]} alt={`${data.userName}의 학습 캐릭터`} className={styles.avatarImg} loading="lazy" />
+                    <img src={avatarItems.find((item) => item.id === data.selectedAvatar)?.img ?? avatarItems[0].img} alt={`${data.userName}의 학습 캐릭터`} className={styles.avatarImg} loading="lazy" />
                     <div className={styles.nameTag}>{data.userName}</div>
                 </div>
 
@@ -294,11 +204,7 @@ const MyRoom = () => {
                     {myPets.map((petId, index) => {
                         const expiry = data.activeBuffs?.[petId];
                         const timeLeft = getRemainingTime(expiry);
-                        const layout = roomLayout[petId]; // 저장된 좌표가 있다면 사용
-                        const pos = layout || {
-                            x: [-300, 300, -150, 150, -400, 400, 0, -250, 250][index % 9],
-                            y: [-20, -20, 50, 50, 80, 80, 120, 150, 150][index % 9]
-                        };
+                        const pos = getSpot(roomLayout[petId], PET_SPOTS[index % PET_SPOTS.length]);
 
                         return (
                             <motion.div
@@ -317,7 +223,7 @@ const MyRoom = () => {
                                 exit={{ scale: 0, opacity: 0 }}
                                 drag={isEditMode}
                                 dragConstraints={constraintRef}
-                                onDragEnd={(e, info) => handleDragEnd(petId, info)}
+                                onDragEnd={(e, info) => handleDragEnd(petId, pos, info)}
                                 onClick={() => handlePetClick(petId)}
                             >
                                 <AnimatePresence>
@@ -338,8 +244,8 @@ const MyRoom = () => {
                                     </div>
                                 )}
 
-                                <img src={petImgMap[petId]} alt={getPetDef(petId).name} className={`${styles.petImg} ${timeLeft ? styles.buffed : ''}`} loading="lazy" />
-                                <div className={styles.petName}>{getPetDef(petId).name}</div>
+                                <img src={petById[petId].img} alt={petById[petId].name} className={`${styles.petImg} ${timeLeft ? styles.buffed : ''}`} loading="lazy" />
+                                <div className={styles.petName}>{petById[petId].name}</div>
                                 {isEditMode && <div className={styles.dragHandle}>✥</div>}
                             </motion.div>
                         );
@@ -353,8 +259,8 @@ const MyRoom = () => {
                     <div className={styles.petList}>
                         {myPets.map((petId, i) => (
                             <div key={i} className={styles.petMiniCard} onClick={() => handlePetClick(petId)}>
-                                <img src={petImgMap[petId]} alt={getPetDef(petId).name} />
-                                <span>{getPetDef(petId).name}</span>
+                                <img src={petById[petId].img} alt={petById[petId].name} />
+                                <span>{petById[petId].name}</span>
                             </div>
                         ))}
                     </div>
@@ -365,20 +271,20 @@ const MyRoom = () => {
                     <div className={styles.themeScroll}>
                         <div className={styles.colorPicker}>
                             {['#ffffff', '#fdf0d5', '#f8edeb', '#e3f2fd', '#f3e5f5'].map(c => (
-                                <button key={c} onClick={() => setWallColor(c)} style={{ background: c }} className={wallColor === c ? styles.active : ''}></button>
+                                <button key={c} aria-label="벽 색 바꾸기" onClick={() => setStorageData({ ...getStorageData(), roomColors: { ...room, wall: c } })} style={{ background: c }} className={room.wall === c ? styles.active : ''}></button>
                             ))}
                         </div>
                         <div className={styles.avatarGridShort}>
-                            {Object.keys(avatarMap).map(id => (
-                                <button key={id} onClick={() => {
-                                    if (data.inventory.includes(id) || id === 'boy' || id === 'girl') {
+                            {avatarItems.map(({ id, name, price, img }) => (
+                                <button key={id} aria-label={name} onClick={() => {
+                                    if (price === 0 || data.inventory.includes(id)) {
                                         updateAvatar(id);
                                     } else {
-                                        alert('상점에서 먼저 분양받아야 해요!');
-                                        window.location.href = '/shop';
+                                        alert('상점에서 먼저 데려와야 해요!');
+                                        navigate('/shop');
                                     }
                                 }} className={data.selectedAvatar === id ? styles.active : ''}>
-                                    <img src={avatarMap[id]} alt={`캐릭터 스타일: ${id.replace(/_/g, ' ')}`} style={{ width: '40px' }} />
+                                    <img src={img} alt="" style={{ width: '40px' }} />
                                 </button>
                             ))}
                         </div>

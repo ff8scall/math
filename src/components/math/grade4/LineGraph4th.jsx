@@ -85,7 +85,12 @@ const LineGraph4th = () => {
         const valuesArray = Array.from(uniqueValues);
         const quizItems = items.map((time, i) => ({ time, value: valuesArray[i] }));
 
-        const types = ['max', 'min', 'increase', 'decrease'];
+        // Ask for the steepest rise only when there is exactly one
+        const diffs = valuesArray.slice(1).map((value, i) => value - valuesArray[i]);
+        const maxDiff = Math.max(...diffs);
+        const hasOneSteepest = maxDiff > 0 && diffs.filter(diff => diff === maxDiff).length === 1;
+
+        const types = hasOneSteepest ? ['max', 'min', 'increase', 'decrease'] : ['max', 'min', 'decrease'];
         const type = types[Math.floor(Math.random() * types.length)];
 
         let question = "";
@@ -105,22 +110,16 @@ const LineGraph4th = () => {
             answer = target.time;
             explanation = `그래프 선이 가장 아래에 위치한 지점은 ${target.time} (${target.value}도) 예요.`;
         } else if (type === 'increase') {
-            let maxDiff = -100;
-            let targetTime = "";
-            for (let i = 1; i < quizItems.length; i++) {
-                const diff = quizItems[i].value - quizItems[i - 1].value;
-                if (diff > maxDiff) {
-                    maxDiff = diff;
-                    targetTime = `${quizItems[i - 1].time}에서 ${quizItems[i].time}`;
-                }
-            }
+            const start = diffs.indexOf(maxDiff);
             question = "기온이 가장 많이 올라간 구간은 어디인가요?";
-            answer = targetTime;
+            answer = `${quizItems[start].time}에서 ${quizItems[start + 1].time}`;
             explanation = "기울기가 가장 가파르게 올라가는 구간을 찾으면 돼요.";
         } else {
+            // Must sit on a labelled grid line to be readable
+            quizItems[2].value = [10, 20][Math.floor(Math.random() * 2)];
             question = `3시의 기온은 몇 도인가요?`;
             answer = quizItems[2].value.toString();
-            explanation = `그래프의 '3시' 눈금을 따라 위로 올라가면 ${answer}인 것을 알 수 있어요.`;
+            explanation = `그래프의 '3시' 눈금을 따라 위로 올라가면 ${answer}도인 것을 알 수 있어요.`;
         }
 
         setQuizData({ items: quizItems, question, answer, explanation, type });
@@ -134,6 +133,7 @@ const LineGraph4th = () => {
     }, [mode]);
 
     const checkAnswer = (choice) => {
+        if (feedback === 'correct') return;
         const finalAns = choice || userAnswer;
         if (finalAns.trim() === quizData.answer) {
             setFeedback('correct');

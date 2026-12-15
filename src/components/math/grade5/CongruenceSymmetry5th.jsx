@@ -27,6 +27,7 @@ const CongruenceSymmetry5th = () => {
     };
 
     const checkAnswer = (ans) => {
+        if (feedback === 'correct') return;
         if (ans === quiz.a) {
             setFeedback('correct');
             confetti();
@@ -61,9 +62,9 @@ const CongruenceSymmetry5th = () => {
                             {subMode === 'congruence' ? (
                                 <div className={styles.sec}>
                                     <h2>도형의 합동 원리</h2>
-                                    <p>모양과 크기가 똑같아서 포개었을 때 완전히 겹쳐지는 두 도형을 **합동**이라고 합니다.</p>
+                                    <p>모양과 크기가 똑같아서 포개었을 때 완전히 겹쳐지는 두 도형을 서로 <strong>합동</strong>이라고 합니다.</p>
                                     <div className={styles.visualBoard}>
-                                        <motion.div className={styles.rect} animate={{ x: [0, 60, 0] }} transition={{ repeat: Infinity, duration: 2 }} />
+                                        <motion.div className={styles.rect} animate={{ x: [0, 110, 0] }} transition={{ repeat: Infinity, duration: 2 }} />
                                         <div className={styles.rect} />
                                     </div>
                                     <p className={styles.hint}>포개어지는 대응변의 길이와 대응각의 크기가 같아요!</p>

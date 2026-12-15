@@ -1,24 +1,26 @@
 import React from 'react';
-import { useLocation, Link, useParams } from 'react-router-dom';
+import { useLocation, Link } from 'react-router-dom';
 import { ChevronLeft } from 'lucide-react';
 import { seoData } from '../../data/seoData';
 import { JsonLd, generateBreadcrumbSchema } from '../seo/JsonLd';
 import styles from './PageHeader.module.css';
 
-const PageHeader = ({ title: propTitle, grade: propGrade }) => {
+const PageHeader = ({ title: propTitle }) => {
     const location = useLocation();
-    const { gradeId } = useParams();
-    const currentPath = location.pathname;
+    const currentPath = location.pathname.replace(/\/+$/, '') || '/';
+    // Grade routes are nested without a param, so read the grade from the URL
+    const gradeId = currentPath.match(/^\/grade\/([1-6])(?:\/|$)/)?.[1];
+    const isGradePage = currentPath === `/grade/${gradeId}`;
 
     // Find centralized data
     const routeData = seoData.find(item => item.path === currentPath) || {};
 
     // Determine Grade Label
-    const gradeLabel = propGrade || (gradeId ? `${gradeId}학년` : null) || (routeData.title ? routeData.title.split(' ')[0] : null);
+    const gradeLabel = gradeId ? `${gradeId}학년` : null;
 
     // Determine Title
     // If routeData.title is "4학년 수학: 수조 단위 큰 수", let's clean it up to just topic
-    const rawTitle = propTitle || routeData.title || "매쓰 펫토리";
+    const rawTitle = propTitle || routeData.h1 || routeData.title || "매쓰 펫토리";
     const cleanedTitle = rawTitle.includes(': ') ? rawTitle.split(': ')[1] : rawTitle;
 
     // Build Breadcrumbs for SEO
@@ -28,7 +30,9 @@ const PageHeader = ({ title: propTitle, grade: propGrade }) => {
     if (gradeId) {
         breadcrumbs.push({ name: `${gradeId}학년`, item: `/grade/${gradeId}` });
     }
-    breadcrumbs.push({ name: cleanedTitle, item: currentPath });
+    if (!isGradePage) {
+        breadcrumbs.push({ name: cleanedTitle, item: currentPath });
+    }
 
     return (
         <div className={styles.header}>
@@ -46,7 +50,7 @@ const PageHeader = ({ title: propTitle, grade: propGrade }) => {
             </nav>
 
             <div className={styles.topRow}>
-                <Link to={gradeId ? `/grade/${gradeId}` : "/"} className={styles.backLink}>
+                <Link to={gradeId && !isGradePage ? `/grade/${gradeId}` : "/"} className={styles.backLink}>
                     <ChevronLeft size={20} />
                     <span>돌아가기</span>
                 </Link>

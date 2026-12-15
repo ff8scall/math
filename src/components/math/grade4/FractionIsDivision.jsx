@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import confetti from 'canvas-confetti';
 import PageHeader from '../../common/PageHeader';
 import Button from '../../common/Button';
+import { fixNumberParticles } from '../../../utils/math/particles';
 import { JsonLd, generateCourseSchema } from '../../seo/JsonLd';
 import styles from './FractionIsDivision.module.css';
 
@@ -94,7 +95,7 @@ const FractionIsDivision = () => {
 
     return (
         <div className={styles.container}>
-            <PageHeader title="분수는 나눗셈이에요!" grade="4" />
+            <PageHeader title="분수는 나눗셈이에요!" />
 
             <div className={styles.workspace}>
                 <header className={styles.intro}>
@@ -139,11 +140,11 @@ const FractionIsDivision = () => {
                                 animate={{ scale: 1 }}
                                 transition={{ type: 'spring' }}
                             >
-                                <span className={styles.plateTitle}>{personIdx + 1}번 째 사람</span>
+                                <span className={styles.plateTitle}>{personIdx + 1}번째 사람</span>
                                 {/* Each person gets 1 slice from EACH pizza */}
                                 {Array.from({ length: pizzas }).map((_, pizzaIdx) => (
-                                    <div key={`slice-${personIdx}-${pizzaIdx}`} style={{ position: 'absolute' }}>
-                                        {renderPizza(people, true, 1.2, personIdx)}
+                                    <div key={`slice-${personIdx}-${pizzaIdx}`} style={{ lineHeight: 0 }}>
+                                        {renderPizza(people, true, 0.45, personIdx)}
                                     </div>
                                 ))}
                             </motion.div>
@@ -177,7 +178,7 @@ const FractionIsDivision = () => {
                             style={{ color: '#4a5568', fontSize: '1.2rem', marginTop: '1rem', borderTop: '2px dashed #e2e8f0', paddingTop: '1rem' }}
                         >
                             피자 1판을 {people}명으로 나눈 조각(<strong>1/{people}</strong>)을 <br/>
-                            {pizzas}판에서 하나씩 다 가져왔으니 총 <strong>{pizzas}/{people}</strong>가 돼요!
+                            {pizzas}판에서 하나씩 다 가져왔으니 총 <strong>{pizzas}/{people}</strong>{fixNumberParticles(`${pizzas}가`).slice(-1)} 돼요!
                         </motion.p>
                     )}
                 </div>

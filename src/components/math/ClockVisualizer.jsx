@@ -7,6 +7,30 @@ import { JsonLd, generateCourseSchema } from '../seo/JsonLd';
 import PageHeader from '../common/PageHeader';
 import styles from './ClockVisualizer.module.css';
 
+const ClockDisplay = ({ h, m, s = 0, size = 'large' }) => {
+    // Not wrapped at 360, so going from 55 to 60 minutes turns the hands forward
+    const minDeg = (h * 60 + m) * 6;
+    const hrDeg = h * 30 + m * 0.5;
+    const sDeg = s * 6;
+    const isSmall = size === 'small';
+
+    return (
+        <div className={styles.clockBody} style={isSmall ? { transform: 'scale(0.7)' } : {}}>
+            <div className={styles.clockFace}>
+                {[...Array(12)].map((_, i) => (
+                    <div key={i} className={styles.marker} style={{ transform: `rotate(${(i + 1) * 30}deg)` }}>
+                        <span style={{ transform: `rotate(-${(i + 1) * 30}deg)`, display: 'inline-block' }}>{i + 1}</span>
+                    </div>
+                ))}
+                <motion.div className={styles.hourHand} initial={false} animate={{ rotate: hrDeg }} />
+                <motion.div className={styles.minuteHand} initial={false} animate={{ rotate: minDeg }} />
+                {s !== undefined && <motion.div initial={false} animate={{ rotate: sDeg }} style={{ width: '2px', height: '140px', backgroundColor: 'red', position: 'absolute', bottom: '50%', left: '50%', transformOrigin: 'bottom' }} />}
+                <div className={styles.centerDot} />
+            </div>
+        </div>
+    );
+};
+
 const ClockVisualizer = () => {
     // Mode: 'explore' or 'practice'
     const [mode, setMode] = useState('explore');
@@ -71,7 +95,7 @@ const ClockVisualizer = () => {
             const h1 = Math.floor(Math.random() * 3) + 1;
             const m1 = Math.floor(Math.random() * 40) + 10;
             const h2 = Math.floor(Math.random() * 2) + 1;
-            const m2 = Math.floor(Math.random() * 40) + 25;
+            const m2 = Math.floor(Math.random() * 35) + 25;
 
             let totalM = m1 + m2;
             let totalH = h1 + h2 + Math.floor(totalM / 60);
@@ -119,7 +143,7 @@ const ClockVisualizer = () => {
     }, [mode]);
 
     const checkAnswer = () => {
-        if (!quizData) return;
+        if (!quizData || feedback === 'correct') return;
 
         const userH = parseInt(userHour || '0');
         const userM = parseInt(userMinute || '0');
@@ -139,29 +163,6 @@ const ClockVisualizer = () => {
         } else {
             setFeedback('incorrect');
         }
-    };
-
-    const ClockDisplay = ({ h, m, s = 0, size = 'large' }) => {
-        const minDeg = m * 6;
-        const hrDeg = (h % 12) * 30 + m * 0.5;
-        const sDeg = s * 6;
-        const isSmall = size === 'small';
-
-        return (
-            <div className={styles.clockBody} style={isSmall ? { transform: 'scale(0.7)' } : {}}>
-                <div className={styles.clockFace}>
-                    {[...Array(12)].map((_, i) => (
-                        <div key={i} className={styles.marker} style={{ transform: `rotate(${(i + 1) * 30}deg) translateY(-130px)` }}>
-                            <span style={{ transform: `rotate(-${(i + 1) * 30}deg)`, display: 'inline-block' }}>{i + 1}</span>
-                        </div>
-                    ))}
-                    <motion.div className={styles.hourHand} animate={{ rotate: hrDeg }} />
-                    <motion.div className={styles.minuteHand} animate={{ rotate: minDeg }} />
-                    {s !== undefined && <motion.div className={styles.secondHand} animate={{ rotate: sDeg }} style={{ width: '2px', height: '140px', backgroundColor: 'red', position: 'absolute', bottom: '50%', transformOrigin: 'bottom' }} />}
-                    <div className={styles.centerDot} />
-                </div>
-            </div>
-        );
     };
 
     return (
@@ -196,7 +197,7 @@ const ClockVisualizer = () => {
                 <div style={{ maxWidth: '500px', margin: '0 auto' }}>
                     <h2 className={styles.title}>시계 문제 풀기 ⏰</h2>
                     {quizData && (
-                        <div style={{ backgroundColor: 'white', padding: '40px', borderRadius: '20px', boxShadow: '0 10px 25px rgba(0,0,0,0.1)' }}>
+                        <div style={{ backgroundColor: 'white', padding: 'clamp(14px, 4vw, 40px)', borderRadius: '20px', boxShadow: '0 10px 25px rgba(0,0,0,0.1)' }}>
                             <h3 style={{ fontSize: '1.4rem', marginBottom: '25px' }}>{quizData.question}</h3>
                             {quizData.type === 'readClock' && <ClockDisplay h={quizData.questionHour} m={quizData.questionMinute} s={quizData.questionSecond} size="small" />}
 

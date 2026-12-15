@@ -168,10 +168,10 @@ export const grade3AdditionSubtractionTemplates = [
       const total = perBox * boxes + extra;
       const item = rand.pick(ITEMS);
       return {
-        q: `${item}가 한 타에 ${perBox}자루씩 들어있는\n상자가 ${boxes}개 있고, 낱개로 ${extra}자루가 더 있습니다.\n${item}는 모두 몇 자루인가요?`,
+        q: `${item}가 한 상자에 ${perBox}개씩 들어 있는\n상자가 ${boxes}개 있고, 낱개로 ${extra}개가 더 있습니다.\n${item}는 모두 몇 개인가요?`,
         ans: String(total),
         hint: '상자에 든 것을 먼저 구한 뒤 낱개를 더해보세요.',
-        exp: `[풀이 과정]\n1. 상자에 든 것: ${perBox} × ${boxes} = ${perBox * boxes}자루\n2. 낱개: ${extra}자루\n3. 식: ${perBox * boxes} + ${extra} = ${total}\n따라서 총 ${total}자루입니다.`,
+        exp: `[풀이 과정]\n1. 상자에 든 것: ${perBox} × ${boxes} = ${perBox * boxes}개\n2. 낱개: ${extra}개\n3. 식: ${perBox * boxes} + ${extra} = ${total}\n따라서 모두 ${total}개입니다.`,
         equation: `${perBox}*${boxes}+${extra}`,
         answerType: 'number'
       };
@@ -275,7 +275,7 @@ export const grade3AdditionSubtractionTemplates = [
       const total = n1 + n2 + n3;
       const name = rand.pick(NAMES);
       return {
-        q: `${name}는 저금통에서 ${n1}원, ${n2}원, ${n3}원씩 세 번에 걸쳐 냈습니다. ${name}는 모두 얼마를 저금했나요?`,
+        q: `${name}는 저금통에서 ${n1}원, ${n2}원, ${n3}원씩 세 번에 걸쳐 저금했습니다. ${name}는 모두 얼마를 저금했나요?`,
         ans: String(total),
         hint: '세 금액을 모두 더해보세요.',
         exp: `[풀이 과정]\n1. 첫 번째: ${n1}원\n2. 두 번째: ${n2}원\n3. 세 번째: ${n3}원\n4. 식: ${n1} + ${n2} + ${n3} = ${total}\n따라서 모두 ${total}원입니다.`,
@@ -319,10 +319,10 @@ export const grade3AdditionSubtractionTemplates = [
     generate: ({ rand }) => {
       const won1000 = rand.int(1, 4);
       const won100 = rand.int(1, 9);
-      const won10 = rand.int(0, 9);
+      const won10 = rand.int(1, 9);
       const total = won1000 * 1000 + won100 * 100 + won10 * 10;
       return {
-        q: `1000원짜리 ${won1000}장, 100원짜리 ${won100}장, 10원짜리 ${won10}장이 있습니다. 모두 합하면 얼마인가요?`,
+        q: `1000원짜리 ${won1000}장, 100원짜리 ${won100}개, 10원짜리 ${won10}개가 있습니다. 모두 합하면 얼마인가요?`,
         ans: String(total),
         hint: '각 지폐/동전의 합계를 구해 더해보세요.',
         exp: `[풀이 과정]\n1. 1000원: ${won1000} × 1000 = ${won1000 * 1000}원\n2. 100원: ${won100} × 100 = ${won100 * 100}원\n3. 10원: ${won10} × 10 = ${won10 * 10}원\n4. 합계: ${total}원`,

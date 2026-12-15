@@ -35,12 +35,6 @@ const ShapeIcon = ({ type, color, size = "100%" }) => {
                     <rect x="10" y="10" width="80" height="80" rx="4" ry="4" />
                 </svg>
             );
-        case 'rectangle':
-            return (
-                <svg {...commonProps} viewBox="0 0 160 100">
-                    <rect x="5" y="25" width="150" height="50" rx="4" ry="4" />
-                </svg>
-            );
         default:
             return null;
     }
@@ -62,15 +56,13 @@ const ShapeExplorer1st = () => {
     const shapes = {
         circle: { name: '동그라미', color: '#FF6B6B' },
         triangle: { name: '세모', color: '#4ECDC4' },
-        square: { name: '네모', color: '#45B7D1' },
-        rectangle: { name: '직사각형', color: '#FFA07A' }
+        square: { name: '네모', color: '#45B7D1' }
     };
 
     const realWorldObjects = {
         circle: ['⏰ 시계', '⚽ 공', '🍕 피자', '💿 CD'],
         triangle: ['🔺 표지판', '⛺ 텐트', '🎪 서커스'],
-        square: ['🎲 주사위', '📦 상자', '🧊 얼음'],
-        rectangle: ['📱 핸드폰', '🚪 문', '📺 TV', '📖 책']
+        square: ['🎲 주사위', '📦 상자', '🧊 얼음', '📱 핸드폰', '🚪 문', '📺 TV', '📖 책']
     };
 
     const generateQuiz = () => {
@@ -91,13 +83,14 @@ const ShapeExplorer1st = () => {
         } else if (type === 'count') {
             const shapeKeys = Object.keys(shapes);
             const shapeKey = shapeKeys[Math.floor(Math.random() * shapeKeys.length)];
+            const others = shapeKeys.filter(k => k !== shapeKey);
             const count = Math.floor(Math.random() * 6) + 3; // 3-8개
             setQuizData({
                 type,
                 question: `${shapes[shapeKey].name}는 몇 개인가요?`,
-                shapes: Array(10).fill(null).map(() =>
-                    shapeKeys[Math.floor(Math.random() * shapeKeys.length)]
-                ).map((sk, i) => i < count ? shapeKey : sk),
+                shapes: Array(10).fill(null).map((_, i) =>
+                    i < count ? shapeKey : others[Math.floor(Math.random() * others.length)]
+                ).sort(() => 0.5 - Math.random()),
                 targetShape: shapeKey,
                 answer: count,
                 explanation: `${shapes[shapeKey].name}를 세어보면 ${count}개예요.`
@@ -121,7 +114,7 @@ const ShapeExplorer1st = () => {
                         .slice(0, 2)
                 ].sort(() => 0.5 - Math.random()),
                 answer: correctObj,
-                explanation: `${correctObj}는 ${shapes[shapeKey].name} 모양이에요.`
+                explanation: `${correctObj}: ${shapes[shapeKey].name} 모양이에요.`
             });
         }
 
@@ -175,7 +168,7 @@ const ShapeExplorer1st = () => {
 
     return (
         <div className={styles.container}>
-            <PageHeader title="여러 가지 모양 (동그라미, 세모, 네모)" grade="1" />
+            <PageHeader title="여러 가지 모양 (동그라미, 세모, 네모)" />
             {/* 모드 전환 */}
             <div className={styles.modeTabs}>
                 <Button
@@ -229,7 +222,7 @@ const ShapeExplorer1st = () => {
                                         left: `${shape.x}%`,
                                         top: `${shape.y}%`,
                                         color: shapes[shape.type].color,
-                                        width: shape.type === 'rectangle' ? '120px' : '80px',
+                                        width: '80px',
                                         height: '80px'
                                     }}
                                 >
@@ -279,7 +272,6 @@ const ShapeExplorer1st = () => {
                             <li><strong>동그라미</strong>는 둥그런 모양이에요.</li>
                             <li><strong>세모</strong>는 뾰족한 곳이 3개 있어요.</li>
                             <li><strong>네모</strong>는 네 개의 꼭짓점이 있어요.</li>
-                            <li><strong>직사각형</strong>은 네모와 비슷하지만 길쭉해요.</li>
                         </ul>
                     </div>
                 </div>

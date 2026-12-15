@@ -42,6 +42,7 @@ const DecimalArithmetic4th = () => {
     }, [mode]);
 
     const checkAnswer = () => {
+        if (feedback === 'correct') return;
         if (parseFloat(userAnswer) === parseFloat(quizData.ans)) {
             setFeedback('correct');
             confetti();
@@ -68,6 +69,19 @@ const DecimalArithmetic4th = () => {
                 <div className={styles.gridLabel} style={{ color }}>{value.toFixed(2)}</div>
             </div>
         );
+    };
+
+    // 덧셈은 모눈 한 판(1)까지, 뺄셈은 첫 번째 소수까지만
+    const maxVal2 = (first, operation) => Math.round((operation === 'add' ? 1 - first : first) * 100) / 100;
+
+    const changeVal1 = (value) => {
+        setVal1(value);
+        setVal2(prev => Math.min(prev, maxVal2(value, op)));
+    };
+
+    const changeOp = (value) => {
+        setOp(value);
+        setVal2(Math.min(0.1, maxVal2(val1, value)));
     };
 
     const currentResult = op === 'add' ? (val1 + val2) : (val1 - val2);
@@ -105,15 +119,15 @@ const DecimalArithmetic4th = () => {
                         <div className={styles.controls}>
                             <div className={styles.sliderRow}>
                                 <label className={styles.sliderLabel}>첫 번째 소수 (파랑): {val1.toFixed(2)}</label>
-                                <input type="range" min="0.01" max="0.99" step="0.01" value={val1} onChange={(e) => setVal1(parseFloat(e.target.value))} className={styles.slider} />
+                                <input type="range" min="0.01" max="0.99" step="0.01" value={val1} onChange={(e) => changeVal1(parseFloat(e.target.value))} className={styles.slider} />
                             </div>
                             <div className={styles.sliderRow}>
                                 <label className={styles.sliderLabel}>두 번째 소수 (노랑): {val2.toFixed(2)}</label>
-                                <input type="range" min="0.01" max={op === 'add' ? (1 - val1).toFixed(2) : val1.toFixed(2)} step="0.01" value={val2} onChange={(e) => setVal2(parseFloat(e.target.value))} className={styles.slider} />
+                                <input type="range" min="0.01" max={maxVal2(val1, op)} step="0.01" value={val2} onChange={(e) => setVal2(parseFloat(e.target.value))} className={styles.slider} />
                             </div>
                             <div style={{ display: 'flex', gap: '15px', justifyContent: 'center', marginTop: '10px' }}>
-                                <Button onClick={() => { setOp('add'); setVal2(0.1); }} variant={op === 'add' ? 'primary' : 'secondary'} size="small">덧셈 모드</Button>
-                                <Button onClick={() => { setOp('sub'); setVal2(0.1); }} variant={op === 'sub' ? 'primary' : 'secondary'} size="small">뺄셈 모드</Button>
+                                <Button onClick={() => changeOp('add')} variant={op === 'add' ? 'primary' : 'secondary'} size="small">덧셈 모드</Button>
+                                <Button onClick={() => changeOp('sub')} variant={op === 'sub' ? 'primary' : 'secondary'} size="small">뺄셈 모드</Button>
                             </div>
                         </div>
                     </div>

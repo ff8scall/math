@@ -30,7 +30,8 @@ const GeometryMaster4 = () => {
     };
 
     const handleRotate = (deg) => {
-        setRotation(prev => prev + deg);
+        // The flip is drawn after the rotation, so a mirrored shape has to turn the other way
+        setRotation(prev => prev + deg * flipX * flipY);
         setLastAction(`시계 방향으로 ${deg}도 돌리기`);
     };
 
@@ -49,7 +50,7 @@ const GeometryMaster4 = () => {
 
     return (
         <div className={styles.container}>
-            <PageHeader title="평면도형 이동 마스터" grade="4" />
+            <PageHeader title="평면도형 이동 마스터" />
 
             <div className={styles.workspace}>
                 {/* Canvas Area */}
@@ -93,7 +94,7 @@ const GeometryMaster4 = () => {
                                     background: i === 0 ? '#48bb78' : i === 1 ? '#4299e1' : '#ed64a6' // Colorful vertices
                                 }}
                             >
-                                <span className={styles.vertexLabel} style={{ transform: `scaleX(${1/flipX}) scaleY(${1/flipY}) rotate(${-rotation}deg)` }}>
+                                <span className={styles.vertexLabel} style={{ transform: `rotate(${-rotation}deg) scaleX(${flipX}) scaleY(${flipY})` }}>
                                     {b.label}
                                 </span>
                             </div>

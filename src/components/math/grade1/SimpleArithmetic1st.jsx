@@ -1,10 +1,11 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Button from '../../common/Button';
 import confetti from 'canvas-confetti';
 import { updateCoins } from '../../../utils/storage/storageManager';
 import { JsonLd, generateCourseSchema } from '../../seo/JsonLd';
 import PageHeader from '../../common/PageHeader';
+import { fixNumberParticles } from '../../../utils/math/particles';
 import styles from './SimpleArithmetic1st.module.css';
 
 const SimpleArithmetic1st = () => {
@@ -18,9 +19,12 @@ const SimpleArithmetic1st = () => {
     const [quizData, setQuizData] = useState(null);
     const [userAnswer, setUserAnswer] = useState('');
     const [feedback, setFeedback] = useState(null);
-    const [showAnswer, setShowAnswer] = useState(null);
+    const [showAnswer, setShowAnswer] = useState(false);
+    const nextTimer = useRef(null);
 
     const generateQuiz = () => {
+        // A pending timer would replace this question with one for the old operation
+        clearTimeout(nextTimer.current);
         if (operation === 'addition') {
             // Grade 1 covers up to sums of 18 (9+9)
             const num1 = Math.floor(Math.random() * 9) + 1;
@@ -29,7 +33,7 @@ const SimpleArithmetic1st = () => {
 
             let explanation = `${num1} + ${num2} = ${answer}`;
             if (answer > 10) {
-                explanation += ` (10을 먼저 만들고 남은 ${answer - 10}을 더해요!)`;
+                explanation += fixNumberParticles(` (10을 먼저 만들고 남은 ${answer - 10}을 더해요!)`);
             }
 
             setQuizData({
@@ -60,7 +64,7 @@ const SimpleArithmetic1st = () => {
     };
 
     useEffect(() => {
-        if (mode === 'practice' && !quizData) generateQuiz();
+        if (mode === 'practice' && quizData?.operator !== (operation === 'addition' ? '+' : '-')) generateQuiz();
     }, [mode, operation]);
 
     const checkAnswer = () => {
@@ -68,7 +72,7 @@ const SimpleArithmetic1st = () => {
             setFeedback('correct');
             confetti();
             updateCoins(10);
-            setTimeout(generateQuiz, 2000);
+            nextTimer.current = setTimeout(generateQuiz, 2000);
         } else {
             setFeedback('incorrect');
         }
@@ -213,7 +217,7 @@ const SimpleArithmetic1st = () => {
                                 value={userAnswer}
                                 onChange={(e) => setUserAnswer(e.target.value)}
                                 placeholder="답 입력"
-                                onKeyDown={(e) => e.key === 'Enter' && !showAnswer && !feedback && checkAnswer()}
+                                onKeyDown={(e) => e.key === 'Enter' && feedback !== 'correct' && userAnswer && checkAnswer()}
                                 disabled={feedback === 'correct' || showAnswer}
                                 className={styles.input}
                                 min="0"

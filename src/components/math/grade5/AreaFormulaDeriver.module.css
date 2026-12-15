@@ -107,3 +107,25 @@
     display: flex;
     gap: 0.5rem;
 }
+
+/* Phone paddings */
+@media (max-width: 600px) {
+    .container {
+        padding: 0;
+    }
+
+    .workspace,
+    .formulaSection {
+        padding: 16px 14px;
+    }
+}
+
+@media (max-width: 600px) {
+    .canvasArea {
+        min-height: 260px;
+    }
+
+    .canvasArea > div {
+        zoom: 0.55;
+    }
+}

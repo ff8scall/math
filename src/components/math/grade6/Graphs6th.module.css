@@ -51,16 +51,19 @@
     justify-content: center;
 }
 
-.piePlaceholder {
+.pieChart {
     width: 200px;
     height: 200px;
     border-radius: 50%;
-    background: #e9ecef;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    border: 5px solid #dee2e6;
-    color: #adb5bd;
+    background: conic-gradient(#ff6b6b 0 40%, #4dabf7 0 70%, #51cf66 0 90%, #fab005 0);
+    position: relative;
+    color: white;
+    font-weight: bold;
+}
+
+.pieChart span {
+    position: absolute;
+    transform: translate(-50%, -50%);
 }
 
 /* Quiz Styles */
@@ -112,4 +115,16 @@
     color: #e03131;
     font-weight: bold;
     margin-top: 20px;
+}
+
+/* Phone paddings */
+@media (max-width: 600px) {
+    .container {
+        padding: 0;
+    }
+
+    .content,
+    .quizCard {
+        padding: 16px 14px;
+    }
 }

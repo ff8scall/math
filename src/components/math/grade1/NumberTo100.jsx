@@ -5,6 +5,7 @@ import confetti from 'canvas-confetti';
 import { updateCoins } from '../../../utils/storage/storageManager';
 import { JsonLd, generateCourseSchema } from '../../seo/JsonLd';
 import PageHeader from '../../common/PageHeader';
+import { fixNumberParticles, hasFinalConsonant, matchParticle } from '../../../utils/math/particles';
 import styles from './NumberTo100.module.css';
 
 const NumberTo100 = () => {
@@ -17,6 +18,17 @@ const NumberTo100 = () => {
     const [showAnswer, setShowAnswer] = useState(false);
 
     const currentNumber = tens * 10 + ones;
+    const moveBy = (diff) => {
+        setTens(Math.floor((currentNumber + diff) / 10));
+        setOnes((currentNumber + diff) % 10);
+    };
+
+    // 37 -> 삼십칠
+    const readNumber = (n) => {
+        const digits = '영일이삼사오육칠팔구';
+        const t = Math.floor(n / 10);
+        return (t > 1 ? digits[t] : '') + '십' + (n % 10 ? digits[n % 10] : '');
+    };
 
     const generateQuiz = () => {
         const types = ['read', 'write', 'compare', 'count-tens'];
@@ -24,29 +36,31 @@ const NumberTo100 = () => {
 
         if (type === 'read') {
             const num = Math.floor(Math.random() * 90) + 10;
+            const word = readNumber(num);
             setQuizData({
-                type, question: `${num}을 쓰면?`, number: num,
-                answer: num, explanation: `${num}은 ${Math.floor(num / 10)}십 ${num % 10}이에요.`
+                type, question: `${word}${matchParticle('을', hasFinalConsonant(word))} 숫자로 쓰면?`,
+                answer: num, explanation: fixNumberParticles(`10개씩 묶음 ${Math.floor(num / 10)}개와 낱개 ${num % 10}개니까 ${num}이에요.`)
             });
         } else if (type === 'write') {
             const t = Math.floor(Math.random() * 9) + 1;
-            const o = Math.floor(Math.random() * 10);
+            const o = Math.floor(Math.random() * 9) + 1;
             setQuizData({
-                type, question: `${t}십 ${o}을 쓰면?`,
-                answer: t * 10 + o, explanation: `${t}십 ${o} = ${t * 10 + o}예요.`
+                type, question: `10개씩 묶음 ${t}개와 낱개 ${o}개는 몇인가요?`,
+                answer: t * 10 + o, explanation: fixNumberParticles(`10개씩 묶음 ${t}개는 ${t * 10}, 낱개 ${o}개는 ${o}이니까 ${t * 10 + o}이에요.`)
             });
         } else if (type === 'compare') {
             const n1 = Math.floor(Math.random() * 90) + 10;
-            const n2 = Math.floor(Math.random() * 90) + 10;
+            let n2;
+            do { n2 = Math.floor(Math.random() * 90) + 10; } while (n2 === n1);
             setQuizData({
-                type, question: `${n1}과 ${n2} 중 더 작은 수는?`,
+                type, question: fixNumberParticles(`${n1}과 ${n2} 중 더 작은 수는?`),
                 choices: [n1, n2], answer: Math.min(n1, n2),
-                explanation: `${Math.min(n1, n2)}가 더 작아요.`
+                explanation: fixNumberParticles(`${Math.min(n1, n2)}가 더 작아요.`)
             });
         } else {
             const num = Math.floor(Math.random() * 90) + 10;
             setQuizData({
-                type, question: `${num}은 10이 몇 개예요?`,
+                type, question: fixNumberParticles(`${num}은 10이 몇 개예요?`),
                 answer: Math.floor(num / 10),
                 explanation: `${num} = 10 × ${Math.floor(num / 10)} + ${num % 10}이므로 10이 ${Math.floor(num / 10)}개예요.`
             });
@@ -57,10 +71,7 @@ const NumberTo100 = () => {
     useEffect(() => { if (mode === 'practice' && !quizData) generateQuiz(); }, [mode]);
 
     const checkAnswer = () => {
-        const isCorrect = quizData.choices
-            ? parseInt(userAnswer) === quizData.answer
-            : parseInt(userAnswer) === quizData.answer;
-        if (isCorrect) {
+        if (parseInt(userAnswer) === quizData.answer) {
             setFeedback('correct'); confetti(); updateCoins(10);
             setTimeout(generateQuiz, 2000);
         } else {
@@ -98,10 +109,10 @@ const NumberTo100 = () => {
                     </div>
 
                     <div className={styles.controls}>
-                        <Button onClick={() => setTens(Math.max(0, tens - 1))} disabled={tens === 0}>십 -10</Button>
-                        <Button onClick={() => setOnes(Math.max(0, ones - 1))} disabled={ones === 0}>일 -1</Button>
-                        <Button onClick={() => setOnes(Math.min(9, ones + 1))} disabled={ones === 9}>일 +1</Button>
-                        <Button onClick={() => setTens(Math.min(10, tens + 1))} disabled={tens === 10}>십 +10</Button>
+                        <Button onClick={() => moveBy(-10)} disabled={currentNumber < 10}>십 -10</Button>
+                        <Button onClick={() => moveBy(-1)} disabled={currentNumber === 0}>일 -1</Button>
+                        <Button onClick={() => moveBy(1)} disabled={currentNumber === 100}>일 +1</Button>
+                        <Button onClick={() => moveBy(10)} disabled={currentNumber > 90}>십 +10</Button>
                     </div>
 
                     <div className={styles.helpBox}>
@@ -117,8 +128,6 @@ const NumberTo100 = () => {
                     {quizData && (
                         <div className={styles.problemCard}>
                             <h3 className={styles.question}>{quizData.question}</h3>
-
-                            {quizData.number && <div className={styles.largeNumber}>{quizData.number}</div>}
 
                             {quizData.choices ? (
                                 <div className={styles.choiceButtons}>

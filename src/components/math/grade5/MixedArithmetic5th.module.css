@@ -186,3 +186,19 @@
         width: 100%;
     }
 }
+
+/* Phone paddings */
+@media (max-width: 600px) {
+    .container {
+        padding: 0;
+    }
+
+    .ruleItem,
+    .exampleSection,
+    .exampleBox,
+    .problemCard,
+    .feedbackCorrect,
+    .feedbackIncorrect {
+        padding: 16px 14px;
+    }
+}

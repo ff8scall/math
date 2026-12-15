@@ -126,6 +126,12 @@
     transform: scale(1.1)
 }
 
+.controls button:disabled {
+    opacity: .4;
+    cursor: not-allowed;
+    transform: none
+}
+
 .controls span {
     font-size: 2.2rem;
     font-weight: bold;
@@ -280,5 +286,26 @@
 
     .bigNumber {
         font-size: 5rem
+    }
+}
+
+/* Phone paddings */
+@media (max-width: 600px) {
+    .container {
+        padding: 0;
+    }
+
+    .bigNumber,
+    .tensSection,
+    .onesSection,
+    .bundleGrid,
+    .onesGrid,
+    .helpBox,
+    .problemCard,
+    .countGrid,
+    .feedbackCorrect,
+    .feedbackIncorrect,
+    .answerBox {
+        padding: 16px 14px;
     }
 }

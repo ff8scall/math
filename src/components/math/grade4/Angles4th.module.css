@@ -46,6 +46,8 @@
     border: 2px dashed #eee;
     overflow: hidden;
     cursor: crosshair;
+    touch-action: none;
+    user-select: none;
 }
 
 .origin {
@@ -66,6 +68,7 @@
     left: 50%;
     width: 400px;
     height: 4px;
+    margin-top: -2px;
     background: #cbd5e0;
     transform-origin: left center;
     z-index: 10;
@@ -77,6 +80,7 @@
     left: 50%;
     width: 400px;
     height: 6px;
+    margin-top: -3px;
     background: #FF6B6B;
     transform-origin: left center;
     z-index: 20;
@@ -84,8 +88,8 @@
 
 .rayLabel {
     position: absolute;
-    right: 20px;
-    top: -40px;
+    left: 70px;
+    top: -45px;
     background: #FF6B6B;
     color: white;
     padding: 6px 12px;
@@ -95,18 +99,22 @@
 
 .protractor {
     position: absolute;
-    top: 50%;
-    left: 50%;
-    width: 600px;
-    height: 300px;
-    margin-left: -300px;
-    margin-top: -150px;
-    z-index: 30;
-    background: rgba(255, 255, 255, 0.4);
-    backdrop-filter: blur(2px);
+    /* The middle of the bottom edge sits on the vertex of the angle */
+    bottom: 50%;
+    left: 0;
+    right: 0;
+    width: min(480px, 92%);
+    aspect-ratio: 2 / 1;
+    margin: 0 auto;
+    z-index: 5;
+    background: #f7fafc;
     border-radius: 300px 300px 0 0;
-    border: 2px solid #ddd;
-    cursor: grab;
+    pointer-events: none;
+}
+
+.protractor svg {
+    display: block;
+    overflow: visible;
 }
 
 .gameGoal {
@@ -128,11 +136,14 @@
     background: #edf2f7;
     border-radius: 20px;
     display: flex;
-    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 15px;
+    justify-content: center;
     align-items: center;
 }
 
 .angleClass {
+    white-space: nowrap;
     background: white;
     padding: 10px 20px;
     border-radius: 15px;
@@ -142,4 +153,15 @@
 .footer {
     text-align: center;
     margin-top: 20px;
+}
+
+/* Phone paddings */
+@media (max-width: 600px) {
+    .container,
+    .toggleGroup,
+    .gameGoal,
+    .infoBox,
+    .angleClass {
+        padding: 16px 14px;
+    }
 }

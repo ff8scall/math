@@ -47,7 +47,7 @@
 
 .row {
     display: flex;
-    gap: 10px;
+    gap: clamp(2px, 1vw, 10px);
     padding: 5px;
     border-radius: 12px;
     transition: all 0.2s;
@@ -59,8 +59,9 @@
 }
 
 .item {
-    width: 40px;
-    height: 40px;
+    flex: 0 1 40px;
+    min-width: 0;
+    aspect-ratio: 1;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -149,6 +150,45 @@
 
 @media (max-width: 800px) {
     .splitView {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 600px) {
+    .container {
+        padding: 0;
+    }
+
+    .card {
+        padding: 1.25rem;
+    }
+
+    .visualArea {
+        padding: 1rem;
+        min-height: 0;
+    }
+
+    .grid {
+        width: 100%;
+    }
+
+    .row {
+        justify-content: center;
+    }
+
+    .item {
+        font-size: 1.1rem;
+    }
+
+    .conceptBoxActive {
+        transform: none;
+    }
+}
+
+/* Phone paddings */
+@media (max-width: 600px) {
+    .conceptBox,
+    .explanation {
+        padding: 16px 14px;
     }
 }

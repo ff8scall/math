@@ -1,9 +1,5 @@
 /**
  * 5학년 문장제 문제 템플릿 메인 파일
- * 
- * 총 5개 템플릿:
- * - 기본: 2개
- * - 심화: 3개
  */
 
 import { grade5BasicTemplates } from './grade5-basic.js';

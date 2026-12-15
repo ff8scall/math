@@ -114,14 +114,18 @@ export const grade1AdvancedTemplates = [
     skill: '도형 논리',
     generate: ({ rand }) => {
       const shapes = ['△', '○', '□', '☆'];
-      const patternLength = rand.int(3, 4);
-      const pattern = [];
-      for (let i = 0; i < patternLength; i++) {
-        pattern.push(rand.pick(shapes));
-      }
-      const nextIndex = rand.int(0, patternLength - 1);
+      // Show the unit twice and then its beginning, so only one next shape is possible
+      const [first, second, third] = rand.shuffle(shapes);
+      const pattern = rand.pick([
+        [first, second, third],
+        [first, second, second],
+        [first, first, second],
+        [first, second, third, third]
+      ]);
+      const nextIndex = rand.int(0, pattern.length - 1);
+      const shown = [...pattern, ...pattern, ...pattern.slice(0, nextIndex)];
       return {
-        q: `도형들이 규칙적으로 반복됩니다: ${pattern.join(' ')}. 이 규칙에 따라 다음에 올 도형은 무엇인가요?`,
+        q: `도형들이 규칙적으로 반복됩니다: ${shown.join(' ')}. 이 규칙에 따라 다음에 올 도형은 무엇인가요?`,
         ans: pattern[nextIndex],
         hint: '도형이 어떤 순서로 반복되는지 찾아보세요.',
         exp: `[풀이 과정]\n1. 규칙: ${pattern.join(' ')} 반복\n2. 다음 순서: ${pattern[nextIndex]}\n따라서 정답은 ${pattern[nextIndex]}입니다.`,

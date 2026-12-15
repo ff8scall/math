@@ -6,7 +6,7 @@ import confetti from 'canvas-confetti';
 
 const quests = [
     { id: 'attendance', label: '오늘도 출석했어요! 🎒', reward: 10 },
-    { id: 'study', label: '수학 탐험 1회 완수 🚀', reward: 20 },
+    { id: 'study', label: '문제 1개 맞히기 🚀', reward: 20 },
     { id: 'feedPet', label: '펫에게 맛있는 간식 주기 🦴', reward: 15 }
 ];
 

@@ -68,7 +68,7 @@
     min-width: 100px
 }
 
-.controls input {
+.controls select {
     flex: 1;
     padding: 15px;
     font-size: 1.5rem;
@@ -135,4 +135,28 @@
     font-weight: bold;
     color: #C62828;
     text-align: center
+}
+
+.answerBox {
+    background: #E3F2FD;
+    padding: 25px;
+    border-radius: 15px;
+    margin: 20px 0 15px;
+    border-left: 5px solid #2196F3;
+    font-size: 1.3rem
+}
+
+/* Phone paddings */
+@media (max-width: 600px) {
+    .container {
+        padding: 0;
+    }
+
+    .timeBox,
+    .quiz,
+    .correct,
+    .incorrect,
+    .answerBox {
+        padding: 16px 14px;
+    }
 }

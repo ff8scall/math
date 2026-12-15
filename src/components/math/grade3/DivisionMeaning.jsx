@@ -35,9 +35,15 @@ const DivisionMeaning = () => {
         setBundlesRemoved(0);
     }, [preset, mode, divisor]);
 
-    /* Equal-sharing: click a plate to add 1 candy */
+    const selectPreset = (i) => {
+        setPreset(i);
+        setDistributed(Array.from({ length: PRESETS[i].divisor }, () => 0));
+        setBundlesRemoved(0);
+    };
+
+    /* Equal-sharing: click a plate to add 1 candy, up to its equal share */
     const giveCandy = (plateIdx) => {
-        if (distributedTotal >= total) return;
+        if (distributed[plateIdx] >= quotient) return;
         const next = [...distributed];
         next[plateIdx] += 1;
         setDistributed(next);
@@ -56,7 +62,7 @@ const DivisionMeaning = () => {
 
     return (
         <div className={styles.container}>
-            <PageHeader title="나눗셈의 두 가지 얼굴" grade="3" />
+            <PageHeader title="나눗셈의 두 가지 얼굴" />
 
             <div className={styles.card}>
                 <p className={styles.intro}>
@@ -85,7 +91,7 @@ const DivisionMeaning = () => {
                         <button
                             key={i}
                             className={`${styles.numBtn} ${preset === i ? styles.numBtnActive : ''}`}
-                            onClick={() => setPreset(i)}
+                            onClick={() => selectPreset(i)}
                         >
                             {p.total}÷{p.divisor}
                         </button>
@@ -110,7 +116,7 @@ const DivisionMeaning = () => {
                                         key={`p-${pIdx}`}
                                         className={styles.group}
                                         onClick={() => giveCandy(pIdx)}
-                                        style={{ cursor: distributedTotal < total ? 'pointer' : 'default' }}
+                                        style={{ cursor: count < quotient ? 'pointer' : 'default' }}
                                     >
                                         <div style={{ width: '100%', textAlign: 'center', fontWeight: 700, fontSize: '0.85rem', color: '#a0aec0', marginBottom: 4 }}>
                                             {pIdx + 1}번 친구
@@ -193,8 +199,8 @@ const DivisionMeaning = () => {
                     </div>
                     <p className={styles.label}>
                         {mode === 'equal'
-                            ? `💡 "사탕 ${total}개를 ${divisor}명에게 똑같이 나눠주면 한 명당 ${quotient}개" → 等分制(등분제)`
-                            : `💡 "사탕 ${total}개에서 ${divisor}개씩 덜어내면 ${quotient}번 덜 수 있다" → 包含制(포함제)`
+                            ? `💡 "사탕 ${total}개를 ${divisor}명에게 똑같이 나눠주면 한 명당 ${quotient}개" → 등분제`
+                            : `💡 "사탕 ${total}개에서 ${divisor}개씩 덜어내면 ${quotient}번 덜 수 있다" → 포함제`
                         }
                     </p>
                 </div>

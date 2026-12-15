@@ -5,6 +5,7 @@ import confetti from 'canvas-confetti';
 import { updateCoins } from '../../../utils/storage/storageManager';
 import { JsonLd, generateCourseSchema } from '../../seo/JsonLd';
 import PageHeader from '../../common/PageHeader';
+import { fixNumberParticles, hasFinalConsonant, matchParticle } from '../../../utils/math/particles';
 import styles from './NumberTo50.module.css';
 
 const NumberTo50 = () => {
@@ -18,32 +19,41 @@ const NumberTo50 = () => {
 
     const currentNumber = tens * 10 + ones;
 
+    // 37 -> 삼십칠
+    const readNumber = (n) => {
+        const digits = '영일이삼사오육칠팔구';
+        const t = Math.floor(n / 10);
+        return (t > 1 ? digits[t] : '') + '십' + (n % 10 ? digits[n % 10] : '');
+    };
+
     const generateQuiz = () => {
         const types = ['read', 'tens-ones', 'compare', 'count'];
         const type = types[Math.floor(Math.random() * types.length)];
 
         if (type === 'read') {
             const num = Math.floor(Math.random() * 40) + 10;
+            const word = readNumber(num);
             setQuizData({
-                type, question: `${num}은 몇십 몇인가요?`,
+                type, question: `${word}${matchParticle('을', hasFinalConsonant(word))} 숫자로 쓰면?`,
                 answer: num,
-                explanation: `${num}은 ${Math.floor(num / 10)}십 ${num % 10}이에요.`
+                explanation: fixNumberParticles(`10개씩 묶음 ${Math.floor(num / 10)}개와 낱개 ${num % 10}개니까 ${num}이에요.`)
             });
         } else if (type === 'tens-ones') {
             const t = Math.floor(Math.random() * 4) + 1;
-            const o = Math.floor(Math.random() * 10);
+            const o = Math.floor(Math.random() * 9) + 1;
             setQuizData({
-                type, question: `${t}십 ${o}은 몇인가요?`,
+                type, question: `10개씩 묶음 ${t}개와 낱개 ${o}개는 몇인가요?`,
                 answer: t * 10 + o,
-                explanation: `${t}십은 ${t * 10}, ${t * 10} + ${o} = ${t * 10 + o}예요.`
+                explanation: fixNumberParticles(`10개씩 묶음 ${t}개는 ${t * 10}, 낱개 ${o}개는 ${o}이니까 ${t * 10 + o}이에요.`)
             });
         } else if (type === 'compare') {
             const n1 = Math.floor(Math.random() * 40) + 10;
-            const n2 = Math.floor(Math.random() * 40) + 10;
+            let n2;
+            do { n2 = Math.floor(Math.random() * 40) + 10; } while (n2 === n1);
             setQuizData({
-                type, question: `${n1}과 ${n2} 중 더 큰 수는?`,
+                type, question: fixNumberParticles(`${n1}과 ${n2} 중 더 큰 수는?`),
                 choices: [n1, n2], answer: Math.max(n1, n2),
-                explanation: `${Math.max(n1, n2)}가 더 커요.`
+                explanation: fixNumberParticles(`${Math.max(n1, n2)}가 더 커요.`)
             });
         } else {
             const count = Math.floor(Math.random() * 30) + 10;
@@ -59,10 +69,7 @@ const NumberTo50 = () => {
     useEffect(() => { if (mode === 'practice' && !quizData) generateQuiz(); }, [mode]);
 
     const checkAnswer = () => {
-        const isCorrect = quizData.choices
-            ? parseInt(userAnswer) === quizData.answer
-            : parseInt(userAnswer) === quizData.answer;
-        if (isCorrect) {
+        if (parseInt(userAnswer) === quizData.answer) {
             setFeedback('correct'); confetti(); updateCoins(10);
             setTimeout(generateQuiz, 2000);
         } else {
@@ -100,7 +107,7 @@ const NumberTo50 = () => {
                             <div className={styles.controls}>
                                 <button onClick={() => setTens(Math.max(0, tens - 1))}>-</button>
                                 <span>{tens}</span>
-                                <button onClick={() => setTens(Math.min(5, tens + 1))}>+</button>
+                                <button onClick={() => setTens(tens + 1)} disabled={currentNumber + 10 > 50}>+</button>
                             </div>
                         </div>
 
@@ -116,7 +123,7 @@ const NumberTo50 = () => {
                             <div className={styles.controls}>
                                 <button onClick={() => setOnes(Math.max(0, ones - 1))}>-</button>
                                 <span>{ones}</span>
-                                <button onClick={() => setOnes(Math.min(9, ones + 1))}>+</button>
+                                <button onClick={() => setOnes(ones + 1)} disabled={ones === 9 || currentNumber >= 50}>+</button>
                             </div>
                         </div>
                     </div>

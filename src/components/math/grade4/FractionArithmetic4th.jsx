@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import Button from '../../common/Button';
 import confetti from 'canvas-confetti';
 import { updateCoins } from '../../../utils/storage/storageManager';
+import { isSameAnswer } from '../../../utils/math/checkAnswer';
 import { JsonLd, generateCourseSchema } from '../../seo/JsonLd';
 import PageHeader from '../../common/PageHeader';
 import styles from './FractionArithmetic4th.module.css';
@@ -16,7 +17,6 @@ const FractionArithmetic4th = () => {
 
     // Quiz state
     const [quizData, setQuizData] = useState(null);
-    const [userAnsWhole, setUserAnsWhole] = useState('');
     const [userAnsNum, setUserAnsNum] = useState('');
     const [userAnsDenom, setUserAnsDenom] = useState('');
     const [feedback, setFeedback] = useState(null);
@@ -41,23 +41,30 @@ const FractionArithmetic4th = () => {
         }
 
         setQuizData({ type, d, n1, n2, q, ans });
-        setUserAnsWhole(''); setUserAnsNum(''); setUserAnsDenom('');
+        setUserAnsNum(''); setUserAnsDenom('');
         setFeedback(null); setShowAnswer(false);
     };
 
     useEffect(() => {
         if (mode === 'practice' && !quizData) generateQuiz();
-        // 뺄셈 모드에서 음수 방지: num2가 num1보다 크면 num1으로 맞춤
-        if (mode === 'explore' && op === 'sub' && num2 > num1) {
-            setNum2(num1);
-        }
-    }, [mode, op, num1]);
+    }, [mode]);
+
+    // 덧셈은 피자 한 판(1)까지, 뺄셈은 첫 번째 분수까지만
+    const maxNum2 = (first, operation) => operation === 'add' ? denom - first : first;
+
+    const changeNum1 = (value) => {
+        setNum1(value);
+        setNum2(prev => Math.min(prev, maxNum2(value, op)));
+    };
+
+    const changeOp = (value) => {
+        setOp(value);
+        setNum2(prev => Math.min(prev, maxNum2(num1, value)));
+    };
 
     const checkAnswer = () => {
-        const isCorrect =
-            (parseInt(userAnsWhole) || 0) === quizData.ans.w &&
-            (parseInt(userAnsNum) || 0) === quizData.ans.n &&
-            (parseInt(userAnsDenom) || quizData.d) === quizData.ans.d;
+        if (feedback === 'correct') return;
+        const isCorrect = isSameAnswer(`${userAnsNum}/${userAnsDenom}`, `${quizData.ans.n}/${quizData.ans.d}`);
 
         if (isCorrect) {
             setFeedback('correct'); confetti(); updateCoins(10);
@@ -145,13 +152,13 @@ const FractionArithmetic4th = () => {
                                 }} className={styles.slider} />
                             </div>
                             <div style={{ display: 'flex', gap: '20px', justifyContent: 'center' }}>
-                                <Button onClick={() => setOp('add')} variant={op === 'add' ? 'primary' : 'secondary'}>덧셈 모드</Button>
-                                <Button onClick={() => setOp('sub')} variant={op === 'sub' ? 'primary' : 'secondary'}>뺄셈 모드</Button>
+                                <Button onClick={() => changeOp('add')} variant={op === 'add' ? 'primary' : 'secondary'}>덧셈 모드</Button>
+                                <Button onClick={() => changeOp('sub')} variant={op === 'sub' ? 'primary' : 'secondary'}>뺄셈 모드</Button>
                             </div>
                             <div style={{ marginTop: '20px' }}>
-                                <input type="range" min="1" max={denom - 1} value={num1} onChange={(e) => setNum1(parseInt(e.target.value))} className={styles.slider} />
+                                <input type="range" min="1" max={denom - 1} value={num1} onChange={(e) => changeNum1(parseInt(e.target.value))} className={styles.slider} />
                                 <p>첫 번째 분수 조각: {num1}</p>
-                                <input type="range" min="1" max={op === 'add' ? denom - num1 : num1} value={num2} onChange={(e) => setNum2(parseInt(e.target.value))} className={styles.slider} />
+                                <input type="range" min="1" max={maxNum2(num1, op)} value={num2} onChange={(e) => setNum2(parseInt(e.target.value))} className={styles.slider} />
                                 <p>두 번째 분수 조각: {num2}</p>
                             </div>
                         </div>
@@ -194,7 +201,7 @@ const FractionArithmetic4th = () => {
 
                             <AnimatePresence>
                                 {feedback === 'correct' && <motion.div className={styles.feedback} style={{ color: '#2e7d32', backgroundColor: '#e8f5e9' }}>🎉 정답입니다! 분수 계산 천재!</motion.div>}
-                                {feedback === 'incorrect' && <motion.div className={styles.feedback} style={{ color: '#c62828', backgroundColor: '#ffebee' }}>😅 분자끼리 계산했는지 다시 확인해 볼까요?</motion.div>}
+                                {feedback === 'incorrect' && <motion.div className={styles.feedback} style={{ color: '#c62828', backgroundColor: '#ffebee' }}>😅 분모는 그대로 쓰고, 분자끼리 계산했는지 확인해 볼까요?</motion.div>}
                             </AnimatePresence>
                         </div>
                     )}

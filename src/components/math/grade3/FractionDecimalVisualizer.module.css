@@ -214,3 +214,13 @@
         gap: 1rem;
     }
 }
+
+/* Phone paddings */
+@media (max-width: 600px) {
+    .container,
+    .visualizerBox,
+    .controlCard,
+    .resultArea {
+        padding: 16px 14px;
+    }
+}

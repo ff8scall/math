@@ -20,6 +20,7 @@
 
 .toggleRow {
     display: flex;
+    flex-wrap: wrap;
     justify-content: center;
     gap: 1rem;
     margin-bottom: 3rem;
@@ -126,4 +127,17 @@
     background: var(--primary);
     color: white;
     border-color: var(--primary);
+}
+
+/* Phone paddings */
+@media (max-width: 600px) {
+    .container {
+        padding: 0;
+    }
+
+    .card,
+    .visualArea,
+    .mathSection {
+        padding: 16px 14px;
+    }
 }

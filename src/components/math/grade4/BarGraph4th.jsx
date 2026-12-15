@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Button from '../../common/Button';
 import confetti from 'canvas-confetti';
@@ -49,9 +49,11 @@ const BarGraph4th = () => {
     const [quizData, setQuizData] = useState(null);
     const [userAnswer, setUserAnswer] = useState('');
     const [feedback, setFeedback] = useState(null);
+    const timerRef = useRef(null);
     const [showAnswer, setShowAnswer] = useState(false);
 
     const generateQuiz = () => {
+        clearTimeout(timerRef.current);
         const items = ['축구', '농구', '야구', '배구'];
         // 중복 없는 랜덤 값 생성 (1~9 사이)
         const uniqueValues = new Set();
@@ -78,7 +80,7 @@ const BarGraph4th = () => {
             const targetItem = quizItems.find(i => i.value === maxVal);
             question = `가장 많은 학생이 좋아하는 운동은 무엇인가요?`;
             answer = targetItem.label;
-            explanation = `가장 높게 솟아 있는 막대를 찾으면 [${targetItem.label}]이에요.`;
+            explanation = `가장 높게 솟아 있는 막대를 찾으면 [${targetItem.label}]예요.`;
         } else {
             const sum = values.reduce((a, b) => a + b, 0);
             question = `운동을 선택한 전체 학생 수는 모두 몇 명인가요?`;
@@ -103,11 +105,12 @@ const BarGraph4th = () => {
     }, [mode]);
 
     const checkAnswer = () => {
+        if (feedback === 'correct') return;
         if (userAnswer.trim() === quizData.answer) {
             setFeedback('correct');
             confetti();
             updateCoins(10);
-            setTimeout(generateQuiz, 2000);
+            timerRef.current = setTimeout(generateQuiz, 2000);
         } else {
             setFeedback('incorrect');
         }

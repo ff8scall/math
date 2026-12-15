@@ -260,3 +260,18 @@
     font-size: 1.3rem;
     font-weight: bold;
 }
+
+/* Phone paddings */
+@media (max-width: 600px) {
+    .container {
+        padding: 0;
+    }
+
+    .exploreCard,
+    .resultBox,
+    .noteCard,
+    .problemCard,
+    .feedback {
+        padding: 16px 14px;
+    }
+}

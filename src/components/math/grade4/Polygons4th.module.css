@@ -159,3 +159,16 @@
         grid-template-columns: 1fr;
     }
 }
+
+/* Phone paddings */
+@media (max-width: 600px) {
+    .container {
+        padding: 0;
+    }
+
+    .exploreCard,
+    .infoCard,
+    .problemCard {
+        padding: 16px 14px;
+    }
+}

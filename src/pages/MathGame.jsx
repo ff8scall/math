@@ -1,7 +1,8 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import Button from '../components/common/Button';
-import { updateCoins, getActiveMultiplier } from '../utils/storage/storageManager';
+import { rand } from '../utils/math/problemUtils';
+import { updateCoins } from '../utils/storage/storageManager';
 import styles from './MathGame.module.css';
 import confetti from 'canvas-confetti';
 import { Timer, Trophy, Star, Zap, ArrowLeft } from 'lucide-react';
@@ -11,6 +12,8 @@ const MathGame = () => {
     const navigate = useNavigate();
     const [gameState, setGameState] = useState('start'); // 'start', 'playing', 'result'
     const [score, setScore] = useState(0);
+    const [earned, setEarned] = useState(0);
+    const solved = useRef(0);
     const [timeLeft, setTimeLeft] = useState(60);
     const [combo, setCombo] = useState(0);
     const [problem, setProblem] = useState(null);
@@ -40,7 +43,8 @@ const MathGame = () => {
                 op = Math.random() > 0.5 ? '+' : '-';
                 num1 = Math.floor(Math.random() * 50) + 10;
                 num2 = Math.floor(Math.random() * 40) + 10;
-                answer = op === '+' ? num1 + num2 : num1 - (num1 > num2 ? num2 : Math.floor(num1 / 2));
+                if (num1 < num2) [num1, num2] = [num2, num1];
+                answer = op === '+' ? num1 + num2 : num1 - num2;
             } else {
                 op = '×';
                 num1 = Math.floor(Math.random() * 4) + 2;
@@ -55,7 +59,7 @@ const MathGame = () => {
                 num2 = Math.floor(Math.random() * 9) + 1;
                 answer = num1 * num2;
             } else {
-                op = '/';
+                op = '÷';
                 num2 = Math.floor(Math.random() * 8) + 2;
                 answer = Math.floor(Math.random() * 9) + 1;
                 num1 = num2 * answer;
@@ -97,13 +101,15 @@ const MathGame = () => {
             const wrong = answer + offset;
             if (wrong > 0 && !opts.includes(wrong)) opts.push(wrong);
         }
-        setOptions(opts.sort(() => Math.random() - 0.5));
+        setOptions(rand.shuffle(opts));
         setFeedback(null);
     }, [gradeId]);
 
     // 게임 시작
     const startGame = () => {
         setScore(0);
+        setEarned(0);
+        solved.current = 0;
         setTimeLeft(60);
         setCombo(0);
         setGameState('playing');
@@ -119,6 +125,7 @@ const MathGame = () => {
             const bonus = combo >= 5 ? 20 : 10;
             setScore(prev => prev + bonus);
             setCombo(prev => prev + 1);
+            solved.current += 1;
             setTimeout(generateProblem, 200);
         } else {
             setFeedback('wrong');
@@ -148,9 +155,8 @@ const MathGame = () => {
     // 결과 화면에서 코인 지급
     useEffect(() => {
         if (gameState === 'result') {
-            const multiplier = getActiveMultiplier();
-            const coins = Math.floor(score * multiplier);
-            updateCoins(coins);
+            // updateCoins applies the pet bonus
+            if (score > 0) setEarned(updateCoins(score, { count: solved.current }));
             confetti({
                 particleCount: 150,
                 spread: 70,
@@ -205,8 +211,8 @@ const MathGame = () => {
                     <Star size={60} color="#ffd700" />
                     <h2 className={styles.resultTitle}>게임 종료!</h2>
                     <p className={styles.finalScore}>최종 점수: {score}점</p>
-                    <p className={styles.coinEarned}>💰 획득 코인: {Math.floor(score * getActiveMultiplier())}코인</p>
-                    {getActiveMultiplier() > 1 && <p className={styles.buffText}>(펫 버프 {getActiveMultiplier().toFixed(1)}배 적용됨!)</p>}
+                    <p className={styles.coinEarned}>💰 받은 코인: {earned}코인</p>
+                    {earned > score && <p className={styles.buffText}>(펫 보너스 {earned - score}코인 포함)</p>}
                     <div style={{ display: 'flex', gap: '10px', width: '100%' }}>
                         <Button onClick={startGame} variant="primary" fullWidth>다시 하기</Button>
                         <Button onClick={() => navigate(-1)} variant="secondary" fullWidth>목차로</Button>

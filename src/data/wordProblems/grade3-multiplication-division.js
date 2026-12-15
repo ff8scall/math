@@ -59,10 +59,10 @@ export const grade3MultiplicationDivisionTemplates = [
       const people = rand.int(2, 7);
       const total = perPerson * people;
       return {
-        q: `${ctx.item} ${total}${ctx.unit}를 ${people}${ctx.people}에게\n똑같이 나누어 주려고 합니다.\n한 ${ctx.people}에게 몇 ${ctx.unit}씩 줄 수 있을까요?`,
+        q: `${ctx.item} ${total}${ctx.unit}를 ${ctx.people} ${people}명에게\n똑같이 나누어 주려고 합니다.\n한 명에게 몇 ${ctx.unit}씩 줄 수 있을까요?`,
         ans: String(perPerson),
         hint: '전체 개수를 사람 수로 나누어 보세요.',
-        exp: `[풀이 과정]\n1. 전체: ${total}${ctx.unit}\n2. ${ctx.people} 수: ${people}${ctx.people}\n3. 식: ${total} ÷ ${people} = ${perPerson}\n따라서 한 ${ctx.people}당 ${perPerson}${ctx.unit}씩입니다.`,
+        exp: `[풀이 과정]\n1. 전체: ${total}${ctx.unit}\n2. ${ctx.people} 수: ${people}명\n3. 식: ${total} ÷ ${people} = ${perPerson}\n따라서 한 명당 ${perPerson}${ctx.unit}씩입니다.`,
         equation: `${total}/${people}`,
         answerType: 'number'
       };
@@ -104,10 +104,10 @@ export const grade3MultiplicationDivisionTemplates = [
       const dividend = divisor * quotient + remainder;
       const ctx = rand.pick(DIVISION_CONTEXTS);
       return {
-        q: `${ctx.item} ${dividend}${ctx.unit}를 ${divisor}${ctx.people}에게 똑같이 나누어 주려고 합니다. 한 ${ctx.people}는 몇 ${ctx.unit}씩 가지고, 몇 ${ctx.unit}가 남나요? (정답 예: 5, 2)`,
+        q: `${ctx.item} ${dividend}${ctx.unit}를 ${ctx.people} ${divisor}명에게 똑같이 나누어 주려고 합니다. 한 명이 몇 ${ctx.unit}씩 가지고, 몇 ${ctx.unit}가 남나요? (정답 예: 5, 2)`,
         ans: `${quotient},${remainder}`,
         hint: '나눗셈을 해서 몫과 나머지를 구해보세요.',
-        exp: `[풀이 과정]\n1. 식: ${dividend} ÷ ${divisor} = ${quotient} ... ${remainder}\n2. 몫: ${quotient}${ctx.unit}\n3. 나머지: ${remainder}${ctx.unit}\n따라서 한 ${ctx.people}당 ${quotient}${ctx.unit}씩, ${remainder}${ctx.unit}가 남습니다.`,
+        exp: `[풀이 과정]\n1. 식: ${dividend} ÷ ${divisor} = ${quotient} ... ${remainder}\n2. 몫: ${quotient}${ctx.unit}\n3. 나머지: ${remainder}${ctx.unit}\n따라서 한 명당 ${quotient}${ctx.unit}씩, ${remainder}${ctx.unit}가 남습니다.`,
         equation: `${dividend}/${divisor}`,
         answerType: 'multi'
       };
@@ -278,9 +278,9 @@ export const grade3MultiplicationDivisionTemplates = [
       const name = rand.pick(NAMES);
       const item = rand.pick(ITEMS);
       return {
-        q: `${name}는 매일 ${item}를 ${daily}개씩 먹습니다. ${days}일 동안 ${name}는 ${item}를 모두 몇 개 먹나요?`,
+        q: `${name}는 ${item}를 매일 ${daily}개씩 모읍니다. ${days}일 동안 모은 ${item}는 모두 몇 개인가요?`,
         ans: String(total),
-        hint: '하루에 먹는 개수와 날짜 수를 곱해보세요.',
+        hint: '하루에 모으는 개수와 날짜 수를 곱해보세요.',
         exp: `[풀이 과정]\n1. 하루: ${daily}개\n2. 날짜: ${days}일\n3. 식: ${daily} × ${days} = ${total}\n따라서 모두 ${total}개입니다.`,
         equation: `${daily}*${days}`,
         answerType: 'number'
@@ -301,10 +301,10 @@ export const grade3MultiplicationDivisionTemplates = [
       const total = perPerson * people;
       const name = rand.pick(NAMES);
       return {
-        q: `${name}는 ${ctx.item} ${total}${ctx.unit}를 가지고 있습니다. ${name}가 이를 ${people}${ctx.people}에게 똑같이 나누어 주면 한 ${ctx.people}는 몇 ${ctx.unit}씩 받나요?`,
+        q: `${name}는 ${ctx.item} ${total}${ctx.unit}를 가지고 있습니다. ${name}가 이를 ${ctx.people} ${people}명에게 똑같이 나누어 주면 한 명이 몇 ${ctx.unit}씩 받나요?`,
         ans: String(perPerson),
         hint: '전체 개수를 사람 수로 나누어 보세요.',
-        exp: `[풀이 과정]\n1. 전체: ${total}${ctx.unit}\n2. ${ctx.people} 수: ${people}${ctx.people}\n3. 식: ${total} ÷ ${people} = ${perPerson}\n따라서 한 ${ctx.people}당 ${perPerson}${ctx.unit}입니다.`,
+        exp: `[풀이 과정]\n1. 전체: ${total}${ctx.unit}\n2. ${ctx.people} 수: ${people}명\n3. 식: ${total} ÷ ${people} = ${perPerson}\n따라서 한 명당 ${perPerson}${ctx.unit}입니다.`,
         equation: `${total}/${people}`,
         answerType: 'number'
       };

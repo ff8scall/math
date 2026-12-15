@@ -173,3 +173,36 @@
     font-size: 1.2rem;
     box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
 }
+
+@media (max-width: 600px) {
+    .controls {
+        flex-wrap: wrap;
+        gap: 16px;
+        justify-content: center;
+    }
+
+    .visualizerArea {
+        flex-direction: column;
+        align-items: center;
+        gap: 20px;
+    }
+
+    .pileSection {
+        width: 100%;
+        min-height: 0;
+    }
+}
+
+/* Phone paddings */
+@media (max-width: 600px) {
+    .container {
+        padding: 0;
+    }
+
+    .equationArea,
+    .pileSection,
+    .note,
+    .successMessage {
+        padding: 16px 14px;
+    }
+}

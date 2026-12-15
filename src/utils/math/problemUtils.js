@@ -26,14 +26,21 @@ export const rand = {
    * 배열에서 n개의 요소를 중복 없이 랜덤 추출
    */
   pickN: (arr, n) => {
-    const shuffled = [...arr].sort(() => Math.random() - 0.5);
-    return shuffled.slice(0, Math.min(n, arr.length));
+    return rand.shuffle(arr).slice(0, n);
   },
 
   /**
    * 배열을 무작위 섞기 (새 배열 반환)
    */
-  shuffle: (arr) => [...arr].sort(() => Math.random() - 0.5),
+  // Fisher-Yates; sorting with a random comparator favours the original order
+  shuffle: (arr) => {
+    const shuffled = [...arr];
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = rand.int(0, i);
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    return shuffled;
+  },
 
   /**
    * 주어진 범위에서 중복 없는 n개의 정수 반환

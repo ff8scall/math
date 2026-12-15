@@ -129,3 +129,15 @@
     border-radius: 10px;
     line-height: 1.6;
 }
+
+/* Phone paddings */
+@media (max-width: 600px) {
+    .container {
+        padding: 0;
+    }
+
+    .visualizerArea,
+    .seoContent {
+        padding: 16px 14px;
+    }
+}
