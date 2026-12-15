@@ -26,6 +26,7 @@ React 19 + Vite. 서버 없이 정적 파일만 배포하고, 학습 기록은 �
 | `src/data/topicGuides.js`, `toolGuides.js` | 화면 아래 설명글 |
 | `src/utils/math/calcProblems.js` | 연산 문제 (학습지와 퀴즈가 함께 사용) |
 | `src/data/worksheetTopics.js` | 단원별 학습지 목록 (`/grade/N/worksheet/<단원>`) |
+| `src/data/mathTools.js`, `src/components/tools/` | 온라인 교구관 (`/tools`): 칠교판, 점판, 전개도 접기 |
 | `src/data/site.js` | 안내 페이지에 보일 문의 주소 (비어 있으면 숨김) |
 | `src/data/conceptTopics.js` | 도형, 그래프, 비교하기 같은 개념 문제 |
 | `src/data/quizTopics.js`, `wordProblems/`, `defenseProblems.js` | 퀴즈, 문장제, 방어 게임 문제 |

@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { curriculumData } from '../../data/curriculum';
+import { curriculumData, getLessonTitle } from '../../data/curriculum';
+import { getMathTool, mathTools } from '../../data/mathTools';
 import { topicGuides } from '../../data/topicGuides';
 import { getToolGuide } from '../../data/toolGuides';
 import { getLessonTopics } from '../../data/quizTopics';
@@ -45,6 +46,47 @@ const NextSteps = ({ path, grade }) => {
     );
 };
 
+const GradeLinks = ({ path, grade, tool }) => {
+    const { topics, tools } = getRelatedLinks(path, grade);
+    return (
+        <>
+            <h2>{`${grade}학년 수학 이어서 공부하기`}</h2>
+            <div className={styles.links}>
+                {topics.map((t) => <Link key={t.link} to={t.link}>{t.title}</Link>)}
+            </div>
+            <h3>문제 풀기와 학습지</h3>
+            <div className={styles.links}>
+                {tools.map((t) => <Link key={t.link} to={t.link}>{`${grade}학년 ${t.title}`}</Link>)}
+            </div>
+
+            {tool && (
+                <>
+                    <h3>다른 학년</h3>
+                    <div className={styles.links}>
+                        {[1, 2, 3, 4, 5, 6].filter((g) => String(g) !== grade).map((g) => (
+                            <Link key={g} to={`/grade/${g}/${tool}`}>{g}학년</Link>
+                        ))}
+                    </div>
+                </>
+            )}
+        </>
+    );
+};
+
+const MathToolLinks = ({ mathTool }) => (
+    <>
+        <h2>함께 공부하면 좋은 단원</h2>
+        <div className={styles.links}>
+            {mathTool.lessons.map((lesson) => <Link key={lesson} to={lesson}>{`${lesson.split('/')[2]}학년 ${getLessonTitle(lesson)}`}</Link>)}
+        </div>
+        <h3>다른 교구</h3>
+        <div className={styles.links}>
+            {mathTools.filter((other) => other !== mathTool).map((other) => <Link key={other.path} to={other.path}>{other.title}</Link>)}
+            <Link to="/tools">교구 모두 보기</Link>
+        </div>
+    </>
+);
+
 const PageGuide = () => {
     const path = useLocation().pathname.replace(/\/+$/, '');
     const guide = topicGuides[path] || getToolGuide(path);
@@ -52,12 +94,13 @@ const PageGuide = () => {
 
     const grade = path.split('/')[2];
     const tool = topicGuides[path] ? null : path.split('/')[3];
-    const { topics, tools } = getRelatedLinks(path, grade);
+    const mathTool = getMathTool(path);
+    const handsOn = mathTools.filter(({ lessons }) => lessons.includes(path));
 
     return (
         <section className={styles.guide} aria-label="학습 안내">
-            {(!tool || path.split('/')[4]) && <NextSteps path={path} grade={grade} />}
-            <h2>{tool ? '이렇게 활용하세요' : '꼭 알아야 할 개념'}</h2>
+            {!mathTool && (!tool || path.split('/')[4]) && <NextSteps path={path} grade={grade} />}
+            <h2>{tool || mathTool ? '이렇게 활용하세요' : '꼭 알아야 할 개념'}</h2>
             <p>{guide.lead}</p>
             <ul>
                 {guide.points.map((point) => <li key={point}>{point}</li>)}
@@ -83,25 +126,16 @@ const PageGuide = () => {
                 </>
             )}
 
-            <h2>{`${grade}학년 수학 이어서 공부하기`}</h2>
-            <div className={styles.links}>
-                {topics.map((t) => <Link key={t.link} to={t.link}>{t.title}</Link>)}
-            </div>
-            <h3>문제 풀기와 학습지</h3>
-            <div className={styles.links}>
-                {tools.map((t) => <Link key={t.link} to={t.link}>{`${grade}학년 ${t.title}`}</Link>)}
-            </div>
-
-            {tool && (
+            {handsOn.length > 0 && (
                 <>
-                    <h3>다른 학년</h3>
+                    <h2>교구로 직접 해 보기</h2>
                     <div className={styles.links}>
-                        {[1, 2, 3, 4, 5, 6].filter((g) => String(g) !== grade).map((g) => (
-                            <Link key={g} to={`/grade/${g}/${tool}`}>{g}학년</Link>
-                        ))}
+                        {handsOn.map((other) => <Link key={other.path} to={other.path}>{`${other.icon} 온라인 ${other.title}`}</Link>)}
                     </div>
                 </>
             )}
+
+            {mathTool ? <MathToolLinks mathTool={mathTool} /> : <GradeLinks path={path} grade={grade} tool={tool} />}
         </section>
     );
 };

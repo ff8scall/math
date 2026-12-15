@@ -1,0 +1,380 @@
+/* Shared by the pages under /tools */
+.page {
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+.lead {
+    margin-bottom: 18px;
+    font-size: 1.1rem;
+    word-break: keep-all;
+}
+
+.frame,
+.frameBig {
+    --board-height: 72vh;
+    padding: 16px;
+    background: white;
+    border: 1px solid #e8eaed;
+    border-radius: 20px;
+}
+
+.frameBig {
+    --board-height: calc(100vh - 110px);
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    overflow: auto;
+    border: none;
+    border-radius: 0;
+}
+
+.topBar,
+.buttons,
+.tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.topBar {
+    justify-content: flex-end;
+    margin-bottom: 12px;
+}
+
+.frame button,
+.frameBig button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 8px 14px;
+    background: white;
+    border: 1px solid #c9ced6;
+    border-radius: 12px;
+    color: #202124;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.frame button:hover:not(:disabled),
+.frameBig button:hover:not(:disabled) {
+    background: #eef5ff;
+}
+
+.frame button:disabled,
+.frameBig button:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+.frame button[aria-pressed='true'],
+.frameBig button[aria-pressed='true'] {
+    background: #1a56b0;
+    border-color: #1a56b0;
+    color: white;
+}
+
+.shared {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+    padding: 8px 14px;
+    background: #e6f4ea;
+    border-radius: 12px;
+}
+
+.shared input {
+    flex: 1;
+    min-width: 0;
+    padding: 10px;
+    border: 1px solid #c9ced6;
+    border-radius: 8px;
+    font: inherit;
+}
+
+/* Board on the left, controls on the right; below each other on phones */
+.layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: 20px;
+    align-items: start;
+}
+
+.side {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+}
+
+.side h2 {
+    margin-bottom: 8px;
+    font-size: 1.05rem;
+}
+
+.board {
+    display: block;
+    width: 100%;
+    max-height: var(--board-height);
+    background: #f6f9fc;
+    border-radius: 16px;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.message {
+    padding: 12px 14px;
+    background: #fff9e0;
+    border-radius: 12px;
+    font-weight: 700;
+    word-break: keep-all;
+}
+
+.good {
+    background: #d7f2dd;
+}
+
+.hint {
+    color: #5f6368;
+    font-size: 0.95rem;
+    word-break: keep-all;
+}
+
+/* Tangram */
+.piece {
+    stroke: white;
+    stroke-width: 0.05;
+    stroke-linejoin: round;
+    cursor: grab;
+    outline: none;
+}
+
+.piece:focus-visible,
+.selected {
+    stroke: #202124;
+    stroke-width: 0.09;
+}
+
+.outline {
+    fill: #b9c4d0;
+    stroke: #b9c4d0;
+    stroke-width: 0.03;
+}
+
+.seam {
+    fill: none;
+    stroke: white;
+    stroke-width: 0.05;
+    stroke-dasharray: 0.16 0.12;
+    pointer-events: none;
+}
+
+.trayLine {
+    stroke: #c9d3de;
+    stroke-width: 0.04;
+    stroke-dasharray: 0.2 0.2;
+}
+
+.puzzles {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+    gap: 8px;
+}
+
+.puzzles button {
+    flex-direction: column;
+    gap: 2px;
+    padding: 8px 4px;
+    font-size: 0.85rem;
+}
+
+.puzzles svg {
+    width: 48px;
+    height: 40px;
+}
+
+.puzzles button[aria-pressed='true'] .outline {
+    fill: white;
+    stroke: white;
+}
+
+/* Geoboard */
+.gridLine {
+    stroke: #d6dfe8;
+    stroke-width: 0.02;
+}
+
+.dot {
+    fill: #7d8a99;
+}
+
+.band {
+    stroke-linejoin: round;
+    fill-opacity: 0.25;
+}
+
+.edge {
+    stroke: transparent;
+    stroke-width: 0.42;
+    cursor: copy;
+}
+
+.corner {
+    stroke: white;
+    stroke-width: 0.04;
+    cursor: grab;
+    outline: none;
+}
+
+.corner:focus-visible,
+.cornerSelected {
+    stroke: #202124;
+    stroke-width: 0.07;
+}
+
+.facts {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 6px 14px;
+    margin: 0;
+}
+
+.facts dt {
+    color: #5f6368;
+}
+
+.facts dd {
+    margin: 0;
+    font-weight: 700;
+    word-break: keep-all;
+}
+
+.swatch {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+}
+
+.check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 36px;
+}
+
+.check input {
+    width: 20px;
+    height: 20px;
+}
+
+/* Nets */
+.scene {
+    display: grid;
+    place-items: center;
+    height: min(var(--board-height), 520px);
+    overflow: hidden;
+    container-type: size;
+    background: #f6f9fc;
+    border-radius: 16px;
+    perspective: 1400px;
+    cursor: grab;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.frameBig .scene {
+    height: var(--board-height);
+}
+
+.turntable,
+.face {
+    transform-style: preserve-3d;
+}
+
+.turntable {
+    position: relative;
+}
+
+.face {
+    position: absolute;
+    display: grid;
+    place-items: center;
+}
+
+.faceFill {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    border: 2px solid #37474f;
+    color: #202124;
+    font-size: calc(var(--u) * 0.36);
+    font-weight: 800;
+    opacity: 0.9;
+}
+
+.smooth,
+.smooth .face {
+    transition: transform 0.9s ease-in-out;
+}
+
+.tabs {
+    margin-bottom: 16px;
+}
+
+.slider {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px;
+    min-height: 40px;
+}
+
+.slider input {
+    width: 100%;
+    min-height: 32px;
+}
+
+.cells {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 4px;
+    max-width: 320px;
+}
+
+.cells button {
+    aspect-ratio: 1;
+    min-height: 0;
+    padding: 0;
+    border-radius: 6px;
+}
+
+@media (max-width: 860px) {
+    .layout {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 14px;
+    }
+
+    .frame,
+    .frameBig {
+        --board-height: 74vh;
+        padding: 12px;
+    }
+
+    .scene,
+    .frameBig .scene {
+        height: 320px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .smooth,
+    .smooth .face {
+        transition: none;
+    }
+}

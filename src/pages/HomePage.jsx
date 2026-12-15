@@ -6,6 +6,7 @@ import BadgeInventory from '../components/common/BadgeInventory';
 import PetWidget from '../components/common/PetWidget';
 import DailyQuestWidget from '../components/common/DailyQuestWidget';
 import { JsonLd } from '../components/seo/JsonLd';
+import { mathTools } from '../data/mathTools';
 import styles from './HomePage.module.css';
 
 const GRADES = [
@@ -87,6 +88,21 @@ const HomePage = () => {
                         </Link>
                     ))}
                 </div>
+            </section>
+
+            <section className={styles.section}>
+                <h2>온라인 수학 교구</h2>
+                <p>손으로 옮기고 돌리고 접어 보세요. 큰 화면으로 함께 볼 수도 있어요.</p>
+                <div className={styles.toolGrid}>
+                    {mathTools.map(({ path, icon, title, description }) => (
+                        <Link key={path} to={path} className={styles.toolCard}>
+                            <span className={styles.toolIcon} aria-hidden="true">{icon}</span>
+                            <strong>{title}</strong>
+                            <span>{description}</span>
+                        </Link>
+                    ))}
+                </div>
+                <p><Link to="/tools" className={styles.allSheets}>교구 모두 보기 ➔</Link></p>
             </section>
 
             <section className={styles.section}>

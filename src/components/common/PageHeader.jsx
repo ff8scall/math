@@ -11,6 +11,8 @@ const PageHeader = ({ title: propTitle }) => {
     // Grade routes are nested without a param, so read the grade from the URL
     const gradeId = currentPath.match(/^\/grade\/([1-6])(?:\/|$)/)?.[1];
     const isGradePage = currentPath === `/grade/${gradeId}`;
+    const isTool = currentPath.startsWith('/tools/');
+    const parentPath = isTool ? '/tools' : gradeId && !isGradePage ? `/grade/${gradeId}` : '/';
 
     // Find centralized data
     const routeData = seoData.find(item => item.path === currentPath) || {};
@@ -29,6 +31,9 @@ const PageHeader = ({ title: propTitle }) => {
     ];
     if (gradeId) {
         breadcrumbs.push({ name: `${gradeId}학년`, item: `/grade/${gradeId}` });
+    }
+    if (isTool) {
+        breadcrumbs.push({ name: '교구관', item: '/tools' });
     }
     if (!isGradePage) {
         breadcrumbs.push({ name: cleanedTitle, item: currentPath });
@@ -50,7 +55,7 @@ const PageHeader = ({ title: propTitle }) => {
             </nav>
 
             <div className={styles.topRow}>
-                <Link to={gradeId && !isGradePage ? `/grade/${gradeId}` : "/"} className={styles.backLink}>
+                <Link to={parentPath} className={styles.backLink}>
                     <ChevronLeft size={20} />
                     <span>돌아가기</span>
                 </Link>

@@ -1,4 +1,5 @@
 import { getLessonTitle } from '../../data/curriculum.js';
+import { getMathTool } from '../../data/mathTools.js';
 import { getQuizTopics } from '../../data/quizTopics.js';
 import { toDateKey } from './storageManager.js';
 
@@ -13,7 +14,7 @@ const describeUnit = (unit) => {
     const [path, topicId] = unit.split('#');
     const grade = Number(path.match(/^\/grade\/(\d)/)?.[1]);
     const topic = topicId && getQuizTopics(grade).find((t) => t.id === topicId);
-    const title = getLessonTitle(path) ?? '수학 문제';
+    const title = getLessonTitle(path) ?? getMathTool(path)?.title ?? '수학 문제';
     return {
         path: topic?.path ?? path,
         title: `${grade ? `${grade}학년 ` : ''}${topic ? `${topic.label} 퀴즈` : title}`,

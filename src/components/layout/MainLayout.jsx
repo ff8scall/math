@@ -38,6 +38,7 @@ const MainLayout = ({ children }) => {
                     ))}
                 </div>
                 <div className={styles.footerLinks}>
+                    <Link to="/tools">온라인 교구관</Link>
                     <Link to="/worksheets">무료 학습지</Link>
                     <Link to="/about">사용 안내</Link>
                     <Link to="/parent">학부모 학습 기록</Link>
