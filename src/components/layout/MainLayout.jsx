@@ -44,6 +44,11 @@ const MainLayout = ({ children }) => {
                     <Link to="/parent">학부모 학습 기록</Link>
                     <Link to="/privacy">개인정보 안내</Link>
                 </div>
+                <div className={styles.footerLinks}>
+                    <a href="https://tool.lego-sia.com/">무료 온라인 도구 (Tool Hive)</a>
+                    <a href="https://tool.lego-sia.com/association-quiz">연상 퀴즈</a>
+                    <a href="https://lego-sia.com/">lego-sia.com</a>
+                </div>
                 <p>© 2026 매쓰 펫토리. 부모님과 함께 재미있게 배워요!</p>
             </footer>
         </div>
