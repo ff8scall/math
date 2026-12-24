@@ -3,6 +3,7 @@
 import { curriculumData } from './curriculum.js';
 import { topicGuides } from './topicGuides.js';
 import { getToolGuide } from './toolGuides.js';
+import { getSearchTitle } from './searchTitles.js';
 import { getWorksheetTopics } from './worksheetTopics.js';
 
 const pages = [
@@ -198,7 +199,13 @@ const describe = ({ lead, points }) => [lead, ...points].reduce((text, sentence)
     `${text} ${sentence}`.length <= 160 ? `${text} ${sentence}` : text
 ));
 
-export const seoData = [...pages, ...gradePages, ...worksheetPages].map((page) => {
+// The short title stays as the on-screen heading; search results get the longer one.
+const withSearchTitle = (page) => {
+    const title = getSearchTitle(page.path);
+    return title ? { ...page, title, h1: page.h1 ?? page.title, lastmod: '2026-12-24' } : page;
+};
+
+export const seoData = [...pages, ...gradePages, ...worksheetPages].map(withSearchTitle).map((page) => {
     const guide = topicGuides[page.path] ?? getToolGuide(page.path);
     return guide && !page.keepDescription ? { ...page, description: describe(guide) } : page;
 });

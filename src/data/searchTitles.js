@@ -1,0 +1,100 @@
+// Titles shown in search results, for pages whose on-screen heading is too short
+// to say what the page offers. The heading (h1) and breadcrumb keep the short text.
+// Every phrase must match something the page really has (see topicGuides.js).
+const topics = {
+    '/grade/1/number-counting': '1학년 9까지의 수 - 0부터 9까지 수 세기와 크기 비교',
+    '/grade/1/subitizing': '1학년 수 감각 게임 - 세지 않고 개수 맞히기(직산)',
+    '/grade/1/decomposer': '1학년 가르기와 모으기 - 덧셈과 뺄셈 기초 연습',
+    '/grade/1/shapes': '1학년 여러 가지 모양 - 동그라미, 세모, 네모 찾기',
+    '/grade/1/solid-shapes': '1학년 여러 가지 모양 - 상자, 둥근기둥, 공 모양 비교',
+    '/grade/1/compare': '1학년 비교하기 - 길이, 무게, 넓이, 담을 수 있는 양',
+    '/grade/1/arithmetic': '1학년 덧셈과 뺄셈 - 구슬로 배우는 한 자리 수 계산',
+    '/grade/1/number-50': '1학년 50까지의 수 - 10개씩 묶음과 낱개로 세기',
+    '/grade/1/number-100': '1학년 100까지의 수 - 수 배열표로 순서와 크기 비교',
+    '/grade/1/clock': '1학년 시계 보기 - 몇 시와 몇 시 30분 읽는 방법',
+    '/grade/1/patterns': '1학년 규칙 찾기 - 되풀이되는 모양과 수 알아맞히기',
+    '/grade/1/graph': '1학년 표와 그래프 - 종류별로 세어 나타내기',
+
+    '/grade/2/three-digit': '2학년 세 자리 수 - 백, 십, 일의 자릿값 알아보기',
+    '/grade/2/four-digit': '2학년 네 자리 수 - 읽고 쓰기와 크기 비교',
+    '/grade/2/shapes': '2학년 여러 가지 도형 - 삼각형부터 육각형까지 변과 꼭짓점',
+    '/grade/2/arithmetic': '2학년 두 자리 수의 덧셈과 뺄셈 - 받아올림과 받아내림',
+    '/grade/2/length': '2학년 길이 재기 - cm와 m, 몇 m 몇 cm로 나타내기',
+    '/grade/2/sorting': '2학년 분류하기 - 분류 기준 정하고 결과 세기',
+    '/grade/2/multiplication': '2학년 곱셈구구 - 2단부터 9단까지 구구단 규칙 찾기',
+    '/grade/2/multiplication-link': '2학년 곱셈의 원리 - 같은 수를 여러 번 더하기와 배',
+    '/grade/2/time': '2학년 시각과 시간 - 걸린 시간과 끝나는 시각 구하기',
+    '/grade/2/patterns': '2학년 규칙 찾기 - 수와 모양의 규칙으로 빈칸 채우기',
+    '/grade/2/graph': '2학년 표와 그래프 - 좋아하는 간식 조사해 나타내기',
+
+    '/grade/3/arithmetic': '3학년 세 자리 수의 덧셈과 뺄셈 - 받아올림과 받아내림',
+    '/grade/3/subtraction': '3학년 받아내림이 있는 세 자리 수의 뺄셈 - 단계별 풀이',
+    '/grade/3/multiplication': '3학년 곱셈 - (두 자리 수) × (한 자리 수) 계산 원리',
+    '/grade/3/division': '3학년 나눗셈 - 똑같이 나누기로 배우는 나눗셈의 뜻과 식',
+    '/grade/3/division-multi': '3학년 곱셈과 나눗셈의 관계 - 곱셈식을 나눗셈식으로',
+    '/grade/3/division-meaning': '3학년 나눗셈의 두 가지 의미 - 등분제와 포함제 비교',
+    '/grade/3/fraction': '3학년 분수 - 분모와 분자, 단위분수의 크기 비교',
+    '/grade/3/fraction-decimal': '3학년 분수와 소수의 관계 - 수직선으로 비교하기',
+    '/grade/3/geometry': '3학년 평면도형 - 선분, 직각, 직각삼각형, 직사각형',
+    '/grade/3/length': '3학년 길이 단위 변환 - mm, cm, m 관계와 길이 계산',
+    '/grade/3/clock': '3학년 시각과 시간 - 시각 읽기와 시간의 덧셈, 뺄셈',
+    '/grade/3/circle': '3학년 원 - 원의 중심, 반지름, 지름의 관계',
+    '/grade/3/compass': '3학년 컴퍼스로 원 그리기 - 온라인 컴퍼스 시뮬레이터',
+    '/grade/3/weight-volume': '3학년 들이와 무게 - L와 mL, kg과 g 단위 관계',
+    '/grade/3/pictograph': '3학년 그림그래프 - 큰 그림과 작은 그림으로 그리고 읽기',
+    '/grade/3/architect': '3학년 문장제 식 세우기 - 문제를 식으로 바꾸는 연습',
+
+    '/grade/4/large-numbers': '4학년 큰 수 - 만, 억, 조 읽고 쓰는 방법',
+    '/grade/4/angles': '4학년 각도 - 각도기로 각도 재기, 예각과 둔각 구분',
+    '/grade/4/arithmetic': '4학년 곱셈과 나눗셈 - 세 자리 수와 두 자리 수의 계산',
+    '/grade/4/fraction': '4학년 분수의 덧셈과 뺄셈 - 분모가 같은 분수 계산',
+    '/grade/4/fraction-division-link': '4학년 분수와 나눗셈의 관계 - 몫을 분수로 나타내기',
+    '/grade/4/line-graph': '4학년 꺾은선그래프 - 기온 변화로 배우는 그리기와 읽기',
+    '/grade/4/bar-graph': '4학년 막대그래프 - 숫자를 바꾸며 배우는 눈금과 크기',
+    '/grade/4/geometry-move': '4학년 평면도형의 이동 - 밀기, 뒤집기, 돌리기',
+    '/grade/4/rules': '4학년 규칙 찾기 - 수와 모양의 배열에서 다음 수 구하기',
+    '/grade/4/triangle': '4학년 삼각형의 종류 - 이등변, 정, 예각, 둔각삼각형',
+    '/grade/4/quadrilateral': '4학년 사각형 - 사다리꼴, 평행사변형, 마름모의 성질',
+    '/grade/4/polygons': '4학년 다각형 - 정다각형의 조건과 대각선 알아보기',
+    '/grade/4/decimal': '4학년 소수의 덧셈과 뺄셈 - 소수 두 자리 수 모눈 계산',
+
+    '/grade/5/mixed-arithmetic': '5학년 자연수의 혼합 계산 - 괄호가 있는 식의 계산 순서',
+    '/grade/5/factors-multiples': '5학년 약수와 배수 - 최대공약수와 최소공배수 구하기',
+    '/grade/5/fraction-arithmetic': '5학년 분모가 다른 분수의 덧셈과 뺄셈 - 통분해서 계산',
+    '/grade/5/area': '5학년 다각형의 둘레와 넓이 - 삼각형, 사다리꼴, 마름모',
+    '/grade/5/area-formula': '5학년 다각형 넓이 공식 - 평행사변형과 삼각형 원리',
+    '/grade/5/rules': '5학년 규칙과 대응 - 두 양의 관계를 표와 식으로 나타내기',
+    '/grade/5/reduction': '5학년 약분과 통분 - 크기가 같은 분수 만드는 방법',
+    '/grade/5/common-denominator': '5학년 통분하는 이유 - 분수 조각으로 보는 통분 원리',
+    '/grade/5/range': '5학년 수의 범위와 어림하기 - 이상, 이하, 올림, 반올림',
+    '/grade/5/fraction-multiplication': '5학년 분수의 곱셈 - 진분수와 대분수 곱하는 방법',
+    '/grade/5/decimal-multiplication': '5학년 소수의 곱셈 - 소수점 위치 정하는 방법',
+    '/grade/5/congruence': '5학년 합동과 대칭 - 선대칭도형과 점대칭도형의 성질',
+    '/grade/5/cuboid': '5학년 직육면체와 정육면체 - 면, 모서리, 꼭짓점의 수',
+    '/grade/5/average': '5학년 평균과 가능성 - 평균 구하는 방법과 가능성 표현',
+
+    '/grade/6/fraction-division': '6학년 분수의 나눗셈 - 뒤집어 곱하는 방법과 원리',
+    '/grade/6/decimal-division': '6학년 소수의 나눗셈 - 자연수로 바꾸어 계산하는 방법',
+    '/grade/6/ratio': '6학년 비와 비율 - 백분율 뜻과 서로 바꾸는 방법',
+    '/grade/6/ratio-bar': '6학년 비율 문제 - 할인율과 소금물 진하기 막대 그림 풀이',
+    '/grade/6/circle-area': '6학년 원의 넓이 - 원주와 원의 넓이 공식이 나오는 원리',
+    '/grade/6/geometry': '6학년 각기둥과 각뿔 - 면, 모서리, 꼭짓점의 수 규칙',
+    '/grade/6/graphs': '6학년 띠그래프와 원그래프 - 백분율로 나타내는 방법',
+    '/grade/6/volume': '6학년 직육면체의 부피와 겉넓이 - 구하는 방법과 원리',
+    '/grade/6/proportion': '6학년 비례식과 비례배분 - 모르는 수 구하고 비로 나누기',
+    '/grade/6/round-geometry': '6학년 원기둥, 원뿔, 구 - 특징 비교와 원기둥의 전개도',
+};
+
+const practice = {
+    quiz: (grade) => `초등 ${grade}학년 수학 퀴즈 - 단원별 무료 문제 풀기`,
+    game: (grade) => `${grade}학년 수학 레이스 - 60초 연산 계산 게임`,
+    'word-problem': (grade) => `초등 ${grade}학년 수학 문장제 퀴즈 - 한 문제씩 바로 채점`,
+    'defense-game': (grade) => `${grade}학년 문장제 방어 게임 - 3단계로 푸는 수학 문장제`,
+    'number-card': (grade) => `${grade}학년 숫자 카드 게임 - 가장 큰 수, 작은 수 만들기`,
+};
+
+export const getSearchTitle = (path) => {
+    const [, grade, page] = path.match(/^\/grade\/([1-6])\/([^/]+)$/) ?? [];
+    const title = topics[path] ?? practice[page]?.(grade);
+    return title && `${title} | 매쓰 펫토리`;
+};
