@@ -74,7 +74,7 @@ const pages = [
     { path: '/grade/4/fraction', title: '4학년 수학: 분수의 덧셈과 뺄셈', keywords: '4학년분수, 분수연산, 대분수', priority: 0.9, changefreq: 'weekly' },
     { path: '/grade/4/fraction-division-link', title: '4학년 수학: 분수와 나눗셈의 관계', keywords: '분수나눗셈, 4학년분수원리, 수식증명', priority: 0.9, changefreq: 'weekly' },
     { path: '/grade/4/line-graph', title: '4학년 수학: 꺾은선그래프', keywords: '4학년그래프, 꺾은선그래프, 통계', priority: 0.9, changefreq: 'weekly' },
-    { path: '/grade/4/geometry-move', title: '4학년 수학: 평면도형의 이동', keywords: '도형이동, 뒤집기, 돌리기', priority: 0.9, changefreq: 'weekly' },
+    { path: '/grade/4/geometry-move', title: '4학년 수학: 평면도형의 이동', keywords: '도형이동, 뒤집기, 돌리기', priority: 0.9, changefreq: 'weekly', lastmod: '2026-12-25' },
     { path: '/grade/4/bar-graph', title: '4학년 수학: 막대그래프', keywords: '막대그래프, 그래프공부, 통계기초', priority: 0.9, changefreq: 'weekly' },
     { path: '/grade/4/rules', title: '4학년 수학: 규칙 찾기와 배열', keywords: '규칙찾기, 수의배열, 연산규칙', priority: 0.9, changefreq: 'weekly' },
     { path: '/grade/4/triangle', title: '4학년 수학: 삼각형의 종류', keywords: '삼각형, 이등변삼각형, 정삼각형', priority: 0.9, changefreq: 'weekly' },
@@ -202,7 +202,7 @@ const describe = ({ lead, points }) => [lead, ...points].reduce((text, sentence)
 // The short title stays as the on-screen heading; search results get the longer one.
 const withSearchTitle = (page) => {
     const title = getSearchTitle(page.path);
-    return title ? { ...page, title, h1: page.h1 ?? page.title, lastmod: '2026-12-24' } : page;
+    return title ? { ...page, title, h1: page.h1 ?? page.title, lastmod: page.lastmod ?? '2026-12-24' } : page;
 };
 
 export const seoData = [...pages, ...gradePages, ...worksheetPages].map(withSearchTitle).map((page) => {
