@@ -7,6 +7,7 @@ import styles from './MultiplicationVisualizer.module.css';
 
 import { updateCoins } from '../../utils/storage/storageManager';
 import { fixNumberParticles } from '../../utils/math/particles';
+import { isSameAnswer } from '../../utils/math/checkAnswer';
 import confetti from 'canvas-confetti';
 
 const MultiplicationVisualizer = () => {
@@ -33,7 +34,7 @@ const MultiplicationVisualizer = () => {
         else if (dan > 2) { setDan(dan - 1); setStep(9); }
     };
 
-    const [difficulty, setDifficulty] = useState('times-table'); // 'times-table', 'tens-ones', 'two-by-one'
+    const [difficulty, setDifficulty] = useState('tens-ones'); // 'times-table', 'tens-ones', 'two-by-one'
 
     // --- Practice Logic ---
     // State set in the same click is not readable yet, so the buttons pass the level in
@@ -44,7 +45,7 @@ const MultiplicationVisualizer = () => {
             d = (Math.floor(Math.random() * 8) + 2) * 10; // 20, 30... 90
             s = Math.floor(Math.random() * 8) + 2;
         } else if (level === 'two-by-one') {
-            d = Math.floor(Math.random() * 80) + 11; // 11~90
+            d = Math.floor(Math.random() * 89) + 11; // 11~99
             s = Math.floor(Math.random() * 8) + 2;
         } else {
             d = Math.floor(Math.random() * 8) + 2; // 2~9
@@ -63,7 +64,7 @@ const MultiplicationVisualizer = () => {
     const checkAnswer = () => {
         if (!qData || feedback === 'correct') return;
         const correct = qData.d * qData.s;
-        if (parseInt(userAns) === correct) {
+        if (isSameAnswer(userAns, correct)) {
             setFeedback('correct');
             confetti();
             updateCoins(10);
@@ -78,7 +79,7 @@ const MultiplicationVisualizer = () => {
             <PageHeader />
             <div style={{ display: 'flex', justifyContent: 'center', gap: '20px', marginBottom: '30px' }}>
                 <Button onClick={() => setMode('explore')} variant={mode === 'explore' ? 'primary' : 'secondary'}>🔍 원리 탐험</Button>
-                <Button onClick={() => setMode('practice')} variant={mode === 'practice' ? 'primary' : 'secondary'}>⚡ 구구단 퀴즈</Button>
+                <Button onClick={() => setMode('practice')} variant={mode === 'practice' ? 'primary' : 'secondary'}>⚡ 곱셈 연습</Button>
             </div>
 
             {mode === 'explore' ? (

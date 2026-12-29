@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import Button from '../common/Button';
 import confetti from 'canvas-confetti';
 import { updateCoins } from '../../utils/storage/storageManager';
+import { isSameAnswer } from '../../utils/math/checkAnswer';
 import { JsonLd, generateCourseSchema } from '../seo/JsonLd';
 import PageHeader from '../common/PageHeader';
 import styles from './ClockVisualizer.module.css';
@@ -38,6 +39,8 @@ const ClockVisualizer = () => {
     // Explore mode states
     const [hour, setHour] = useState(3);
     const [minute, setMinute] = useState(0);
+    // Keeps counting past 60, so the second hand always turns forward
+    const [secondCount, setSecondCount] = useState(0);
 
     // Practice mode states
     const [quizData, setQuizData] = useState(null);
@@ -63,6 +66,13 @@ const ClockVisualizer = () => {
 
         setHour(newHour);
         setMinute(newMin);
+    };
+
+    const handleAddSecond = (s) => {
+        const next = secondCount + s;
+        const passedMinutes = Math.floor(next / 60) - Math.floor(secondCount / 60);
+        setSecondCount(next);
+        if (passedMinutes > 0) handleAddMinute(passedMinutes);
     };
 
     const setTime = (h, m) => {
@@ -145,17 +155,18 @@ const ClockVisualizer = () => {
     const checkAnswer = () => {
         if (!quizData || feedback === 'correct') return;
 
-        const userH = parseInt(userHour || '0');
-        const userM = parseInt(userMinute || '0');
-        const userS = parseInt(userSecond || '0');
+        // An empty box counts as 0
+        const hourOk = isSameAnswer(userHour || '0', quizData.answerHour);
+        const minuteOk = isSameAnswer(userMinute || '0', quizData.answerMinute);
+        const secondOk = isSameAnswer(userSecond || '0', quizData.answerSecond);
 
         let isCorrect = false;
         if (quizData.type === 'readClock') {
-            isCorrect = userH === quizData.answerHour && userM === quizData.answerMinute && userS === quizData.answerSecond;
+            isCorrect = hourOk && minuteOk && secondOk;
         } else if (quizData.type === 'timeCalc') {
-            isCorrect = userH === quizData.answerHour && userM === quizData.answerMinute;
+            isCorrect = hourOk && minuteOk;
         } else if (quizData.type === 'convert') {
-            isCorrect = userS === quizData.answerSecond;
+            isCorrect = secondOk;
         }
 
         if (isCorrect) {
@@ -176,9 +187,17 @@ const ClockVisualizer = () => {
             {mode === 'explore' ? (
                 <>
                     <h2 className={styles.title}>시계 탐험대 ⏰</h2>
-                    <ClockDisplay h={hour} m={minute} />
-                    <div className={styles.digitalDisplay}>{hour % 12 || 12}시 {minute}분</div>
+                    <ClockDisplay h={hour} m={minute} s={secondCount} />
+                    <div className={styles.digitalDisplay}>{hour % 12 || 12}시 {minute}분 {secondCount % 60}초</div>
                     <div className={styles.controls}>
+                        <div className={styles.controlGroup}>
+                            <p>초침 조절 (작은 눈금 한 칸은 1초, 한 바퀴는 60초 = 1분)</p>
+                            <div className={styles.btnRow}>
+                                {[1, 5, 10, 30].map((s) => (
+                                    <Button key={s} onClick={() => handleAddSecond(s)} size="small" variant="secondary" style={{ minHeight: '44px' }}>+{s}초</Button>
+                                ))}
+                            </div>
+                        </div>
                         <div className={styles.controlGroup}>
                             <p>분침 조절</p>
                             <div className={styles.btnRow}>

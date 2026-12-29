@@ -3,6 +3,7 @@ import React, { useState, useEffect } from 'react';
 import Button from '../../common/Button';
 import confetti from 'canvas-confetti';
 import { updateCoins } from '../../../utils/storage/storageManager';
+import { isSameAnswer } from '../../../utils/math/checkAnswer';
 import PageHeader from '../../common/PageHeader';
 import { JsonLd, generateCourseSchema } from '../../seo/JsonLd';
 import styles from './TimeCalculation.module.css';
@@ -33,7 +34,7 @@ const TimeCalculation = () => {
     useEffect(() => { generateQuiz(); }, []);
 
     const checkAnswer = () => {
-        if (parseInt(userAnswer) === quizData.answer) {
+        if (isSameAnswer(userAnswer, quizData.answer)) {
             setFeedback('correct'); confetti(); updateCoins(10);
             setTimeout(generateQuiz, 2000);
         } else {

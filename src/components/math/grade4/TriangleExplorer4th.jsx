@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import Button from '../../common/Button';
 import confetti from 'canvas-confetti';
 import { updateCoins } from '../../../utils/storage/storageManager';
+import { recordLessonMiss } from '../../../utils/storage/lessonMiss';
 import { JsonLd, generateCourseSchema } from '../../seo/JsonLd';
 import PageHeader from '../../common/PageHeader';
 import styles from './TriangleExplorer4th.module.css';
@@ -48,15 +49,15 @@ const TriangleExplorer4th = () => {
         const type = types[Math.floor(Math.random() * types.length)];
 
         if (type === 'identify') {
-            const choices = ['이등변삼각형', '정삼각형', '직각삼각형', '둔각삼각형'];
-            const ans = choices[Math.floor(Math.random() * choices.length)];
+            // No equilateral triangle here: it has two equal sides as well
+            const choices = ['이등변삼각형', '예각삼각형', '직각삼각형', '둔각삼각형'];
             setQuizData({
                 type, question: '두 변의 길이가 같은 삼각형의 이름은 무엇인가요?',
                 choices, answer: '이등변삼각형', explanation: '두 변의 길이가 같으면 이등변삼각형이에요.'
             });
         } else if (type === 'angle-sum') {
-            const a1 = 60;
-            const a2 = 70;
+            const a1 = Math.floor(Math.random() * 51) + 30;
+            const a2 = Math.floor(Math.random() * 51) + 30;
             setQuizData({
                 type, question: `삼각형의 세 각 중 두 각이 ${a1}°, ${a2}° 일 때, 나머지 한 각은 몇 도일까요?`,
                 answer: (180 - a1 - a2).toString(), explanation: '삼각형의 세 각의 합은 항상 180°예요!'
@@ -82,6 +83,7 @@ const TriangleExplorer4th = () => {
             setTimeout(generateQuiz, 2000);
         } else {
             setFeedback('incorrect');
+            recordLessonMiss(quizData);
         }
     };
 

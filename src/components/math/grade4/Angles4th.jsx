@@ -36,7 +36,7 @@ const Angles4th = () => {
         if (angle < 90) return '예각 🔹';
         if (angle === 90) return '직각 📐';
         if (angle < 180) return '둔각 🔸';
-        return angle === 180 ? '평각 ➖' : '180°보다 큰 각';
+        return angle === 180 ? '직각의 2배 (180°)' : '180°보다 큰 각';
     };
 
     const handlePointerDown = (e) => {

@@ -84,13 +84,14 @@ export const grade4AdvancedTemplates = [
     tags: ['clock', 'angle'],
     skill: '시계 각도 계산',
     generate: ({ rand }) => {
-      const h = rand.pick([3, 4, 9]);
+      const h = rand.pick([1, 2, 3, 4, 5, 7, 8, 9, 10, 11]);
+      const steps = Math.min(h, 12 - h);
       return {
         q: `${h}시 정각에 시침과 분침이 이루는 각도 중 작은 쪽은 몇 도인가요?`,
-        ans: String(h * 30),
+        ans: String(steps * 30),
         hint: '시계의 숫자 한 칸(5분)마다 30도입니다.',
-        exp: `[풀이 과정]\n1. 시계의 숫자 한 칸 = 30°\n2. ${h}시 = ${h}칸\n3. 식: 30° × ${h} = ${h * 30}°\n따라서 ${h * 30}도입니다.`,
-        equation: `30×${h}`,
+        exp: `[풀이 과정]\n1. 시계의 숫자 한 칸 = 30°\n2. ${h}시에 두 바늘 사이는 가까운 쪽으로 ${steps}칸\n3. 식: 30° × ${steps} = ${steps * 30}°\n따라서 ${steps * 30}도입니다.`,
+        equation: `30×${steps}`,
         answerType: 'number'
       };
     }

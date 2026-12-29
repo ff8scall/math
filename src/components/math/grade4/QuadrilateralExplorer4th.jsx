@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import Button from '../../common/Button';
 import confetti from 'canvas-confetti';
 import { updateCoins } from '../../../utils/storage/storageManager';
+import { recordLessonMiss } from '../../../utils/storage/lessonMiss';
 import { JsonLd, generateCourseSchema } from '../../seo/JsonLd';
 import PageHeader from '../../common/PageHeader';
 import styles from './QuadrilateralExplorer4th.module.css';
@@ -95,6 +96,7 @@ const QuadrilateralExplorer4th = () => {
             setTimeout(generateQuiz, 2000);
         } else {
             setFeedback('incorrect');
+            recordLessonMiss(quizData, quizData.answers.length === 1 ? { ...quizData, answer: quizData.answers[0] } : null);
         }
     };
 
@@ -161,7 +163,7 @@ const QuadrilateralExplorer4th = () => {
                             <li>• <strong>평행</strong>: 두 직선을 아무리 늘려도 만나지 않는 것을 평행하다고 해요.</li>
                             <li>• <strong>사다리꼴</strong>: 한 쌍이라도 평행하면 합격!</li>
                             <li>• <strong>정사각형</strong>: 완벽주의자 사각형이에요. 네 변의 길이도 같고 네 각도 모두 직각이어야 하죠.</li>
-                            <li>• 포함 관계를 기억하세요! 모든 정사각형은 직사각형이기도 하고 마름모이기도 하답니다.</li>
+                            <li>• 기울어져 있어도 괜찮아요. 겉모양보다 <strong>평행한 변, 변의 길이, 각의 크기</strong>를 확인하면 이름을 알 수 있어요.</li>
                         </ul>
                     </div>
                 </div>

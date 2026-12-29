@@ -10,8 +10,8 @@ import { curriculumData } from './curriculum.js';
 
 const FRACTION_FORMAT = '분수는 3/4, 대분수는 1 3/4처럼 써요. (1과 4분의 3)';
 
-const calc = (grade, topicId) => () => {
-    const { text, ans, hasBlank } = generateCalc(grade, topicId);
+const calc = (grade, topicId, advanced = false) => () => {
+    const { text, ans, hasBlank } = generateCalc(grade, topicId, advanced);
     return {
         q: hasBlank ? `${text}\n□ 안에 알맞은 수는 얼마인가요?` : `${text} = ?`,
         ans,
@@ -19,8 +19,40 @@ const calc = (grade, topicId) => () => {
     };
 };
 
+const until = (make, accept) => {
+    let value = make();
+    while (!accept(value)) value = make();
+    return value;
+};
+
 const factorsOf = (n) => Array.from({ length: n }, (_, i) => i + 1).filter((i) => n % i === 0);
 const ask = (...makers) => () => rand.pick(makers)();
+
+// Questions about numbers of 3 or 4 digits
+const placeValue = (size) => () => {
+    const digits = rand.uniqueInts(1, 9, size);
+    // Now and then a zero, but never on the asked place or in front
+    const place = rand.int(0, size - 1);
+    const zero = rand.int(1, size - 1);
+    if (zero !== place && rand.bool()) digits[zero] = 0;
+    const value = digits[place] * 10 ** (size - 1 - place);
+    return { q: `${digits.join('')}에서 숫자 ${digits[place]}이 나타내는 값은 얼마인가요?`, ans: value, exp: `${digits[place]}은 ${['천', '백', '십', '일'].slice(-size)[place]}의 자리 숫자이므로 ${value}을 나타내요.` };
+};
+const compareNumbers = (size) => () => {
+    const a = rand.int(10 ** (size - 1), 10 ** size - 1);
+    // Usually the same first digit, so that the next place decides
+    const start = Math.floor(a / 10 ** (size - 1)) * 10 ** (size - 1);
+    const b = until(() => start + rand.int(0, 10 ** (size - 1) - 1), (v) => v !== a);
+    return { q: `${a}과 ${b} 중에서 더 큰 수는 무엇인가요?`, ans: Math.max(a, b), choices: [a, b], exp: `가장 높은 자리의 수가 같으므로 다음 자리의 수를 차례로 비교해요. 더 큰 수는 ${Math.max(a, b)}이에요.` };
+};
+const skipCount = (steps, low, high) => () => {
+    const [step, start] = [rand.pick(steps), rand.int(low, high)];
+    const seq = Array.from({ length: 4 }, (_, i) => start + step * i);
+    return { q: `${step}씩 뛰어 세어 보세요. □ 안에 알맞은 수는 얼마인가요?\n${seq.slice(0, 3).join(', ')}, □`, ans: seq[3], exp: `${step}씩 뛰어 세면 ${seq[2]} 다음은 ${seq[3]}이에요.` };
+};
+
+// Big unit, small unit and the particles they are read with
+const MEASURES = [['L', 'mL', '는', '예요'], ['kg', 'g', '은', '이에요']];
 
 const topics = {
     1: [
@@ -40,6 +72,11 @@ const topics = {
                     return rand.bool()
                         ? { q: `${n}보다 1만큼 더 큰 수는 무엇인가요?`, ans: n + 1, exp: `${n} 바로 뒤의 수는 ${n + 1}이에요.` }
                         : { q: `${n}보다 1만큼 더 작은 수는 무엇인가요?`, ans: n - 1, exp: `${n} 바로 앞의 수는 ${n - 1}이에요.` };
+                },
+                () => {
+                    const n = rand.int(2, 20);
+                    const ans = n % 2 ? '홀수' : '짝수';
+                    return { q: `${n}은 짝수인가요, 홀수인가요?`, ans, choices: ['짝수', '홀수'], exp: `${n}개를 둘씩 짝 지으면 ${n % 2 ? '하나가 남으므로' : '남는 것이 없으므로'} ${ans}예요.` };
                 },
             ),
         },
@@ -81,19 +118,29 @@ const topics = {
     ],
     2: [
         {
-            id: 'number', label: '세 자리 수와 네 자리 수', icon: '🔢', path: '/grade/2/three-digit',
+            id: 'number', label: '세 자리 수', icon: '🔢', path: '/grade/2/three-digit',
             generate: ask(
                 () => {
-                    const [h, t, o] = [rand.int(1, 9), rand.int(1, 9), rand.int(1, 9)];
+                    const [h, t, o] = [rand.int(1, 9), rand.int(0, 9), rand.int(0, 9)];
                     const n = h * 100 + t * 10 + o;
                     return { q: `100이 ${h}개, 10이 ${t}개, 1이 ${o}개인 수는 얼마인가요?`, ans: n, exp: `${h * 100} + ${t * 10} + ${o} = ${n}` };
                 },
+                placeValue(3),
+                compareNumbers(3),
+                skipCount([1, 10, 100], 100, 599),
+            ),
+        },
+        {
+            id: 'number-four', label: '네 자리 수', icon: '🔢', path: '/grade/2/four-digit',
+            generate: ask(
                 () => {
-                    const digits = rand.uniqueInts(1, 9, 4);
-                    const place = rand.int(0, 3);
-                    const value = digits[place] * 10 ** (3 - place);
-                    return { q: `${digits.join('')}에서 숫자 ${digits[place]}이 나타내는 값은 얼마인가요?`, ans: value, exp: `${digits[place]}은 ${['천', '백', '십', '일'][place]}의 자리 숫자이므로 ${value}을 나타내요.` };
+                    const [k, h, t, o] = [rand.int(1, 9), rand.int(0, 9), rand.int(0, 9), rand.int(0, 9)];
+                    const n = k * 1000 + h * 100 + t * 10 + o;
+                    return { q: `1000이 ${k}개, 100이 ${h}개, 10이 ${t}개, 1이 ${o}개인 수는 얼마인가요?`, ans: n, exp: `${k * 1000} + ${h * 100} + ${t * 10} + ${o} = ${n}` };
                 },
+                placeValue(4),
+                compareNumbers(4),
+                skipCount([1, 10, 100, 1000], 1000, 5999),
             ),
         },
         { id: 'addition', label: '덧셈', icon: '➕', path: '/grade/2/arithmetic', generate: calc(2, 'addition') },
@@ -124,7 +171,7 @@ const topics = {
                     return { q: `시계의 긴바늘이 ${n}을 가리키면 몇 분인가요?`, ans: n * 5, exp: `숫자 한 칸은 5분이에요. 5 × ${n} = ${n * 5}` };
                 },
                 () => {
-                    const [h, m] = [rand.int(1, 3), rand.int(1, 5) * 10];
+                    const [h, m] = [1, rand.int(1, 11) * 5];
                     return { q: `${h}시간 ${m}분은 몇 분인가요?`, ans: h * 60 + m, exp: `1시간은 60분이에요. ${h * 60}분 + ${m}분 = ${h * 60 + m}분` };
                 },
                 () => {
@@ -135,11 +182,21 @@ const topics = {
         },
         {
             id: 'shape', label: '여러 가지 도형', icon: '🔺', path: '/grade/2/shapes',
-            generate: () => {
-                const [name, sides] = rand.pick([['삼각형', 3], ['사각형', 4], ['오각형', 5], ['육각형', 6]]);
-                const part = rand.pick(['변', '꼭짓점']);
-                return { q: `${name}의 ${part}은 모두 몇 개인가요?`, ans: sides, exp: `${name}은 변이 ${sides}개, 꼭짓점이 ${sides}개예요.` };
-            },
+            generate: ask(
+                () => {
+                    const [name, sides] = rand.pick([['삼각형', 3], ['사각형', 4]]);
+                    const part = rand.pick(['변', '꼭짓점']);
+                    return { q: `${name}의 ${part}은 모두 몇 개인가요?`, ans: sides, exp: `${name}은 변이 ${sides}개, 꼭짓점이 ${sides}개예요.` };
+                },
+                () => {
+                    const [clue, name] = rand.pick([['곧은 선 3개로 둘러싸인', '삼각형'], ['곧은 선 4개로 둘러싸인', '사각형'], ['꼭짓점이 3개인', '삼각형'], ['꼭짓점이 4개인', '사각형'], ['곧은 선이 없고 어느 쪽에서 보아도 똑같이 둥근', '원']]);
+                    return { q: `${clue} 도형의 이름은 무엇인가요?`, ans: name, choices: ['삼각형', '사각형', '원'], exp: `${clue} 도형은 ${name}이에요.` };
+                },
+                () => {
+                    const [a, b] = [rand.int(1, 4), rand.int(1, 4)];
+                    return { q: `삼각형 ${a}개와 사각형 ${b}개의 변은 모두 몇 개인가요?`, ans: 3 * a + 4 * b, exp: `삼각형의 변은 3개, 사각형의 변은 4개예요. 3 × ${a} = ${3 * a}, 4 × ${b} = ${4 * b}이므로 모두 ${3 * a + 4 * b}개예요.` };
+                },
+            ),
         },
         {
             id: 'pattern', label: '규칙 찾기', icon: '🔁', path: '/grade/2/patterns',
@@ -155,7 +212,7 @@ const topics = {
     3: [
         { id: 'addition', label: '덧셈', icon: '➕', path: '/grade/3/arithmetic', generate: calc(3, 'addition') },
         { id: 'subtraction', label: '뺄셈', icon: '➖', path: '/grade/3/subtraction', generate: calc(3, 'subtraction') },
-        { id: 'multiplication', label: '곱셈', icon: '✖️', path: '/grade/3/multiplication', generate: calc(3, 'multiplication') },
+        { id: 'multiplication', label: '곱셈', icon: '✖️', path: '/grade/3/multiplication', generate: ask(calc(3, 'multiplication'), calc(3, 'multiplication', true)) },
         {
             id: 'division', label: '나눗셈', icon: '➗', path: '/grade/3/division',
             generate: () => {
@@ -164,6 +221,22 @@ const topics = {
                 return rand.bool()
                     ? { q: `${total} ÷ ${divisor} = ?`, ans: quotient, exp: `${divisor} × ${quotient} = ${total}이므로 ${total} ÷ ${divisor} = ${quotient}` }
                     : { q: `□ ÷ ${divisor} = ${quotient}\n□ 안에 알맞은 수는 얼마인가요?`, ans: total, exp: `${divisor} × ${quotient} = ${total}이므로 □ = ${total}` };
+            },
+        },
+        {
+            id: 'division-2', label: '나머지가 있는 나눗셈', icon: '➗', path: '/grade/3/division',
+            generate: () => {
+                const divisor = rand.int(3, 9);
+                const quotient = rand.int(4, Math.floor(98 / divisor));
+                const rest = rand.int(1, Math.min(divisor - 1, 99 - divisor * quotient));
+                const total = divisor * quotient + rest;
+                const check = `${divisor} × ${quotient} = ${divisor * quotient}, ${divisor * quotient} + ${rest} = ${total}`;
+                return ask(
+                    () => ({ q: `${total} ÷ ${divisor}의 몫은 얼마인가요?`, ans: quotient, exp: `${check}이므로 몫은 ${quotient}, 나머지는 ${rest}이에요.` }),
+                    () => ({ q: `${total} ÷ ${divisor}의 나머지는 얼마인가요?`, ans: rest, exp: `${check}이므로 몫은 ${quotient}, 나머지는 ${rest}이에요.` }),
+                    () => ({ q: `어떤 수를 ${divisor}로 나누었더니 몫이 ${quotient}, 나머지가 ${rest}이었어요. 어떤 수는 얼마인가요?`, ans: total, exp: `나누는 수와 몫을 곱하고 나머지를 더해요. ${check}이에요.` }),
+                    () => ({ q: `${divisor * quotient} ÷ ${divisor} = ?`, ans: quotient, exp: `${divisor} × ${quotient} = ${divisor * quotient}이므로 몫은 ${quotient}이에요.` }),
+                )();
             },
         },
         {
@@ -176,14 +249,44 @@ const topics = {
                     return { q: `${a}/${d}과 ${b}/${d} 중에서 더 큰 분수는 무엇인가요?`, ans: bigger, choices: [`${a}/${d}`, `${b}/${d}`], exp: `분모가 같으면 분자가 클수록 큰 분수예요. 더 큰 분수는 ${bigger}이에요.` };
                 },
                 () => {
+                    const [a, b] = rand.uniqueInts(2, 10, 2);
+                    const bigger = `1/${Math.min(a, b)}`;
+                    return { q: `1/${a}과 1/${b} 중에서 더 큰 분수는 무엇인가요?`, ans: bigger, choices: [`1/${a}`, `1/${b}`], exp: `똑같이 나눈 수가 적을수록 한 조각이 커요. 더 큰 분수는 ${bigger}이에요.` };
+                },
+                () => {
+                    const tenths = rand.int(1, 9);
+                    return { q: `${tenths}/10을 소수로 나타내면 얼마인가요?`, ans: toDecimal(tenths, 1), choices: [toDecimal(tenths, 1), String(tenths), `10.${tenths}`], exp: `1/10은 0.1이에요. ${tenths}/10은 0.1이 ${tenths}개인 ${toDecimal(tenths, 1)}이에요.` };
+                },
+            ),
+        },
+        {
+            id: 'fraction-2', label: '대분수와 가분수', icon: '🍕', path: '/grade/3/fraction', format: FRACTION_FORMAT,
+            generate: ask(
+                () => {
                     const d = rand.int(2, 8);
                     const n = rand.int(1, d - 1);
                     const unit = rand.int(2, 6);
                     return { q: `${d * unit}의 ${n}/${d}은 얼마인가요?`, ans: n * unit, exp: `${d * unit}을 똑같이 ${d}묶음으로 나누면 한 묶음은 ${unit}이에요. ${n}묶음은 ${n * unit}이에요.` };
                 },
                 () => {
-                    const tenths = rand.int(1, 9);
-                    return { q: `${tenths}/10을 소수로 나타내면 얼마인가요?`, ans: toDecimal(tenths, 1), choices: [toDecimal(tenths, 1), String(tenths), toDecimal(tenths, 2)], exp: `1/10은 0.1이에요. ${tenths}/10은 0.1이 ${tenths}개인 ${toDecimal(tenths, 1)}이에요.` };
+                    const [d, whole] = [rand.int(3, 9), rand.int(1, 5)];
+                    const n = rand.int(1, d - 1);
+                    const [mixed, improper] = [`${whole} ${n}/${d}`, `${whole * d + n}/${d}`];
+                    return rand.bool()
+                        ? { q: `${mixed}를 가분수로 나타내 보세요.`, ans: improper, exact: true, exp: `${whole}은 ${whole * d}/${d}이에요. ${n}/${d}을 더하면 ${improper}이에요.` }
+                        : { q: `${improper}을 대분수로 나타내 보세요.`, ans: mixed, exact: true, exp: `${improper}에는 ${whole * d}/${d}, 곧 ${whole}이 들어 있고 ${n}/${d}이 남아요. 답은 ${mixed}이에요.` };
+                },
+                () => {
+                    const d = rand.int(3, 9);
+                    const [a, b] = rand.uniqueInts(d + 1, 4 * d - 1, 2).map((n) => [n, n % d === 0 ? `${n}/${d}` : `${Math.floor(n / d)} ${n % d}/${d}`]);
+                    const [first, second] = [`${a[0]}/${d}`, b[1]];
+                    const ans = a[0] > b[0] ? first : second;
+                    return { q: `${first}과 ${second} 중에서 더 큰 분수는 무엇인가요?`, ans, choices: [first, second], exp: `모두 가분수로 바꾸면 ${a[0]}/${d}와 ${b[0]}/${d}이에요. 분자가 클수록 커요.` };
+                },
+                () => {
+                    const d = rand.int(3, 9);
+                    const [kind, value] = rand.pick([['진분수', `${rand.int(1, d - 1)}/${d}`], ['가분수', `${d + rand.int(0, d)}/${d}`], ['대분수', `${rand.int(1, 4)} ${rand.int(1, d - 1)}/${d}`]]);
+                    return { q: `${value}은 어떤 분수인가요?`, ans: kind, choices: ['진분수', '가분수', '대분수'], exp: `분자가 분모보다 작으면 진분수, 분모와 같거나 크면 가분수, 자연수와 진분수로 이루어지면 대분수예요.` };
                 },
             ),
         },
@@ -208,7 +311,7 @@ const topics = {
                     return { q: `${min}분 ${sec}초는 몇 초인가요?`, ans: min * 60 + sec, exp: `1분은 60초예요. ${min * 60}초 + ${sec}초 = ${min * 60 + sec}초` };
                 },
                 () => {
-                    const [h, m, add] = [rand.int(1, 10), rand.int(6, 11) * 5, rand.int(6, 9) * 5];
+                    const [h, m, add] = until(() => [rand.int(1, 10), rand.int(6, 11) * 5, rand.int(6, 9) * 5], ([, minute, more]) => minute + more > 60);
                     return { q: `${h}시 ${m}분에서 ${add}분이 지나면 ${h + 1}시 몇 분인가요?`, ans: m + add - 60, exp: `${m}분 + ${add}분 = ${m + add}분이에요. 60분을 1시간으로 바꾸면 ${h + 1}시 ${m + add - 60}분이에요.` };
                 },
             ),
@@ -224,10 +327,21 @@ const topics = {
         },
         {
             id: 'weight-volume', label: '들이와 무게', icon: '⚖️', path: '/grade/3/weight-volume',
-            generate: () => {
-                const [big, small, whole, part] = rand.pick([['L', 'mL', rand.int(1, 8), rand.int(1, 9) * 100], ['kg', 'g', rand.int(1, 8), rand.int(1, 9) * 100]]);
-                return { q: `${whole}${big} ${part}${small}는 몇 ${small}인가요?`, ans: whole * 1000 + part, exp: `1${big}는 1000${small}예요. ${whole * 1000}${small} + ${part}${small} = ${whole * 1000 + part}${small}` };
-            },
+            generate: ask(
+                () => {
+                    const [[big, small, of, is], whole, part] = [rand.pick(MEASURES), rand.int(1, 8), rand.pick([rand.int(1, 9) * 100, rand.int(1, 9) * 10])];
+                    return { q: `${whole}${big} ${part}${small}${of} 몇 ${small}인가요?`, ans: whole * 1000 + part, exp: `1${big}${of} 1000${small}${is}. ${whole * 1000}${small} + ${part}${small} = ${whole * 1000 + part}${small}` };
+                },
+                () => {
+                    const [[big, small, of, is], whole, part] = [rand.pick(MEASURES), rand.int(1, 8), rand.int(1, 9) * 100];
+                    const [right, ...wrong] = [[whole, part], [whole, part / 10], [part / 100, whole * 100]].map(([a, b]) => `${a}${big} ${b}${small}`);
+                    return { q: `${whole * 1000 + part}${small}${of} 몇 ${big} 몇 ${small}인가요?`, ans: right, choices: [...new Set([right, ...wrong])], exp: `1000${small}${of} 1${big}${is}. ${whole * 1000}${small}${of} ${whole}${big}${is}. 남은 것은 ${part}${small}${is}.` };
+                },
+                () => {
+                    const [thing, unit, others] = rand.pick([['욕조에 담긴 물', 'L', ['mL']], ['숟가락 하나에 담긴 물', 'mL', ['L']], ['연필 한 자루', 'g', ['kg', 't']], ['초등학생의 몸무게', 'kg', ['g', 't']], ['트럭 한 대', 't', ['g', 'kg']]]);
+                    return { q: `${thing}${unit.endsWith('L') ? '의 들이를 잴' : thing.endsWith('무게') ? '를 나타낼' : '의 무게를 나타낼'} 때 알맞은 단위는 무엇인가요?`, ans: unit, choices: [unit, ...others], exp: `이만큼을 나타낼 때는 ${unit} 단위가 알맞아요.` };
+                },
+            ),
         },
     ],
     4: [
@@ -268,8 +382,9 @@ const topics = {
             generate: ask(
                 () => {
                     const [n, name] = rand.pick([[4, '사각형'], [5, '오각형'], [6, '육각형'], [7, '칠각형']]);
-                    const diagonals = n * (n - 3) / 2;
-                    return { q: `${name}에 그을 수 있는 대각선은 모두 몇 개인가요?`, ans: diagonals, exp: `한 꼭짓점에서 ${n - 3}개씩 그을 수 있고, 두 번씩 세어지므로 ${n} × ${n - 3} ÷ 2 = ${diagonals}이에요.` };
+                    const added = [n - 3, ...Array.from({ length: n - 3 }, (_, i) => n - 3 - i)];
+                    const diagonals = math.sum(added);
+                    return { q: `${name}에 그을 수 있는 대각선은 모두 몇 개인가요?`, ans: diagonals, exp: `꼭짓점을 하나씩 옮겨 가며 새로 그을 수 있는 대각선만 세면 ${added.join(' + ')} = ${diagonals}이에요.` };
                 },
                 () => {
                     const [n, name] = rand.pick([[3, '정삼각형'], [5, '정오각형'], [6, '정육각형'], [8, '정팔각형']]);
@@ -429,7 +544,6 @@ const topics = {
 const SHARED = {
     '/grade/1/subitizing': 'count',
     '/grade/1/number-50': 'number',
-    '/grade/2/four-digit': 'number',
     '/grade/2/multiplication-link': 'multiplication',
     '/grade/2/times-table': 'multiplication',
     '/grade/3/division-multi': 'division',

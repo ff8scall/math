@@ -5,6 +5,7 @@ import confetti from 'canvas-confetti';
 import { updateCoins } from '../../../utils/storage/storageManager';
 import { fixNumberParticles } from '../../../utils/math/particles';
 import { isSameAnswer } from '../../../utils/math/checkAnswer';
+import { recordLessonMiss } from '../../../utils/storage/lessonMiss';
 import { JsonLd, generateCourseSchema } from '../../seo/JsonLd';
 import PageHeader from '../../common/PageHeader';
 import styles from './NumbersRange5th.module.css';
@@ -22,23 +23,26 @@ const NumbersRange5th = () => {
         clearTimeout(timerRef.current);
         const types = ['range', 'round'];
         const type = types[Math.floor(Math.random() * types.length)];
-        let q, ans;
+        let q, ans, exp;
 
         if (type === 'range') {
             const n = Math.floor(Math.random() * 20) + 10;
             const rType = ['이상', '이하', '초과', '미만'][Math.floor(Math.random() * 4)];
-            q = fixNumberParticles(`${n} ${rType}인 수에 ${n}이 포함될까요?`);
-            ans = (rType === '이상' || rType === '이하') ? 'O' : 'X';
+            // The end itself decides most mistakes, so it comes up half of the time
+            const v = Math.random() < 0.5 ? n : n + Math.floor(Math.random() * 7) - 3;
+            q = fixNumberParticles(`${v}은 ${n} ${rType}인 수일까요?`);
+            ans = { 이상: v >= n, 이하: v <= n, 초과: v > n, 미만: v < n }[rType] ? 'O' : 'X';
+            exp = '이상과 이하는 그 수를 포함하고, 초과와 미만은 포함하지 않아요.';
         } else {
-            const n = Math.floor(Math.random() * 900) + 100;
-            const place = Math.random() > 0.5 ? '십' : '백';
-            q = fixNumberParticles(`${n}을 반올림하여 ${place}의 자리까지 나타내면 얼마일까요?`);
-            if (place === '십') ans = Math.round(n / 10) * 10;
-            else ans = Math.round(n / 100) * 100;
-            ans = ans.toString();
+            const n = Math.floor(Math.random() * 9000) + 1000;
+            const [place, unit] = [['십', 10], ['백', 100], ['천', 1000]][Math.floor(Math.random() * 3)];
+            const way = ['올림', '버림', '반올림'][Math.floor(Math.random() * 3)];
+            q = fixNumberParticles(`${n}을 ${way}하여 ${place}의 자리까지 나타내면 얼마일까요?`);
+            ans = ({ 올림: Math.ceil, 버림: Math.floor, 반올림: Math.round }[way](n / unit) * unit).toString();
+            exp = `${place}의 자리 아래 수를 보고 ${way}해요.`;
         }
 
-        setQuizData({ type, q, ans });
+        setQuizData({ type, q, ans, exp });
         setUserAnswer('');
         setFeedback(null);
     };
@@ -52,6 +56,7 @@ const NumbersRange5th = () => {
             timerRef.current = setTimeout(generateQuiz, 2000);
         } else {
             setFeedback('incorrect');
+            recordLessonMiss(quizData, { question: quizData.q, answer: quizData.ans, explanation: quizData.exp, choices: quizData.type === 'range' ? ['O', 'X'] : undefined });
         }
     };
 
@@ -103,7 +108,7 @@ const NumbersRange5th = () => {
                             </>
                         )}
                     </div>
-                    {feedback && <p className={feedback === 'correct' ? styles.correct : styles.incorrect}>{feedback === 'correct' ? '정답!' : '다시 생각해보세요!'}</p>}
+                    {feedback && <p className={feedback === 'correct' ? styles.correct : styles.incorrect}>{feedback === 'correct' ? '정답!' : `다시 생각해보세요! ${quizData.exp}`}</p>}
                 </div>
             )}
 

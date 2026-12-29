@@ -22,14 +22,14 @@ export const ADDITION_CONTEXTS = [
 ];
 
 export const SUBTRACTION_CONTEXTS = [
-  '책 쪽수', '스티커', '연필', '지우개', '공책',
+  '스티커', '연필', '지우개', '공책',
   '캔디', '과자', '젤리', '쿠키', '초콜릿',
   '장난감', '구슬', '딱지', '카드'
 ];
 
 // 곱셈 상황어휘
 export const MULTIPLICATION_CONTEXTS = [
-  { item: '연필', container: '타', unit: '자루' },
+  { item: '연필', container: '묶음', unit: '자루' },
   { item: '사탕', container: '봉지', unit: '개' },
   { item: '과자', container: '상자', unit: '봉지' },
   { item: '젤리', container: '봉지', unit: '개' },
@@ -71,15 +71,15 @@ export const LENGTH_CONTEXTS = [
   { item: '종이 띠', unit: 'cm' }
 ];
 
-// 무게 관련 상황
+// 무게 관련 상황 (min~max: a believable weight in grams)
 export const WEIGHT_CONTEXTS = [
-  { item: '사과', unit: 'g' },
-  { item: '감자', unit: 'g' },
-  { item: '당근', unit: 'g' },
-  { item: '오렌지', unit: 'g' },
-  { item: '포도', unit: 'g' },
-  { item: '상자', unit: 'g' },
-  { item: '가방', unit: 'g' }
+  { item: '사과', unit: 'g', min: 200, max: 350 },
+  { item: '감자', unit: 'g', min: 100, max: 300 },
+  { item: '당근', unit: 'g', min: 100, max: 250 },
+  { item: '오렌지', unit: 'g', min: 150, max: 350 },
+  { item: '포도', unit: 'g', min: 300, max: 600 },
+  { item: '상자', unit: 'g', min: 300, max: 900 },
+  { item: '가방', unit: 'g', min: 400, max: 900 }
 ];
 
 // 분수 관련 상황
@@ -89,14 +89,6 @@ export const FRACTION_CONTEXTS = [
   { item: '케이크', total: 16 },
   { item: '초콜릿', total: 20 },
   { item: '스티커', total: 15 }
-];
-
-// 도형 관련 상황
-export const SHAPE_CONTEXTS = [
-  { shape: '정삼각형', sides: 3 },
-  { shape: '정사각형', sides: 4 },
-  { shape: '정오각형', sides: 5 },
-  { shape: '정육각형', sides: 6 }
 ];
 
 // 사고력/논리 상황
@@ -125,7 +117,6 @@ export default {
   LENGTH_CONTEXTS,
   WEIGHT_CONTEXTS,
   FRACTION_CONTEXTS,
-  SHAPE_CONTEXTS,
   LOGIC_CONTEXTS,
   PLACES
 };

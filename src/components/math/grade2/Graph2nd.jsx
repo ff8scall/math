@@ -1,19 +1,21 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ClipboardList, BarChart3, HelpCircle, CheckCircle, Trophy, RefreshCw } from 'lucide-react';
+import { ClipboardList, Circle, HelpCircle, CheckCircle, Trophy, RefreshCw } from 'lucide-react';
 import { updateCoins } from '../../../utils/storage/storageManager';
 import styles from './Graph2nd.module.css';
 
 const SNACKS = [
-  { id: 'cookie', name: '쿠키', emoji: '🍪', color: '#ff7675' },
-  { id: 'candy', name: '사탕', emoji: '🍬', color: '#fdcb6e' },
-  { id: 'icecream', name: '아이스크림', emoji: '🍦', color: '#74b9ff' },
-  { id: 'fruit', name: '과일', emoji: '🍎', color: '#55efc4' }
+  { id: 'cookie', name: '쿠키', emoji: '🍪' },
+  { id: 'candy', name: '사탕', emoji: '🍬' },
+  { id: 'icecream', name: '아이스크림', emoji: '🍦' },
+  { id: 'fruit', name: '과일', emoji: '🍎' }
 ];
+const EMPTY = { cookie: 0, candy: 0, icecream: 0, fruit: 0 };
+const ROWS = Array.from({ length: 10 }, (_, i) => i + 1);
 
 const Graph2nd = () => {
   const [data, setData] = useState([]);
-  const [userBars, setUserBars] = useState({ cookie: 0, candy: 0, icecream: 0, fruit: 0 });
+  const [marks, setMarks] = useState(EMPTY);
   const [currentStep, setCurrentStep] = useState(1); // 1: Draw Graph, 2: Interpret
   const [interpretQuiz, setInterpretQuiz] = useState({ question: '', options: [], answer: null });
   const [selectedOption, setSelectedOption] = useState(null);
@@ -28,7 +30,7 @@ const Graph2nd = () => {
       count: counts[i]
     }));
     setData(newData);
-    setUserBars({ cookie: 0, candy: 0, icecream: 0, fruit: 0 });
+    setMarks(EMPTY);
     setCurrentStep(1);
     setSelectedOption(null);
     setIsFinished(false);
@@ -39,23 +41,22 @@ const Graph2nd = () => {
     initGame();
   }, []);
 
-  const handleBarClick = (id) => {
-    if (currentStep !== 1) return;
-    setUserBars(prev => ({
+  const changeMarks = (id, step) => {
+    setMarks(prev => ({
       ...prev,
-      [id]: (prev[id] + 1) % 11 // Max 10
+      [id]: Math.max(0, Math.min(ROWS.length, prev[id] + step))
     }));
   };
 
   const checkGraph = () => {
-    const isCorrect = data.every(snack => userBars[snack.id] === snack.count);
+    const isCorrect = data.every(snack => marks[snack.id] === snack.count);
     if (isCorrect) {
       setScore(s => s + 50);
       updateCoins(20);
       generateInterpretQuiz();
       setCurrentStep(2);
     } else {
-      alert('그래프의 높이가 표와 달라요. 다시 확인해보세요!');
+      alert('○의 수가 표와 달라요. 다시 확인해보세요!');
     }
   };
 
@@ -111,29 +112,36 @@ const Graph2nd = () => {
                   </tr>
                 ))}
               </tbody>
+              <tfoot>
+                <tr className={styles.tableRow}>
+                  <td>합계</td>
+                  <td>{data.reduce((sum, snack) => sum + snack.count, 0)}명</td>
+                </tr>
+              </tfoot>
             </table>
           </section>
 
           <section className={styles.graphArea}>
-            <h2 className={styles.sectionTitle}><BarChart3 color="#6c5ce7" /> 2. 그래프 그리기</h2>
-            <p style={{ fontSize: '0.9rem', color: '#718096', marginBottom: '1rem' }}>간식 위쪽을 누르면 막대가 한 칸씩 높아져요. 표와 똑같이 맞춰보세요!</p>
+            <h2 className={styles.sectionTitle}><Circle color="#6c5ce7" /> 2. 그래프 그리기</h2>
+            <p style={{ fontSize: '0.9rem', color: '#718096', marginBottom: '1rem' }}>+를 누르면 ○가 아래부터 한 개씩 쌓이고, −를 누르면 한 개 없어져요. 표의 학생 수만큼 ○를 그려보세요!</p>
             
-            <div className={styles.chartContainer}>
-              <div className={styles.yAxisLabel}>
-                <span>10</span>
-                <span>5</span>
-                <span>0</span>
+            <p className={styles.axisTitle}>학생 수(명)</p>
+            <div className={styles.chart}>
+              <div className={styles.rowNumbers} aria-hidden="true">
+                {ROWS.map(row => <span key={row}>{row}</span>)}
               </div>
               {SNACKS.map(snack => (
-                <div key={snack.id} className={styles.barWrapper} onClick={() => handleBarClick(snack.id)} style={{ cursor: currentStep === 1 ? 'pointer' : 'default', position: 'relative', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' }}>
-                  <motion.div 
-                    className={styles.interactiveBar}
-                    style={{ backgroundColor: snack.color }}
-                    animate={{ height: `${userBars[snack.id] * 23}px` }}
-                  >
-                    <span className={styles.barValue}>{userBars[snack.id]}</span>
-                  </motion.div>
-                  <span className={styles.barLabel}>{snack.emoji}</span>
+                <div key={snack.id} className={styles.column}>
+                  <div className={styles.cells} role="img" aria-label={`${snack.name} ○ ${marks[snack.id]}개`}>
+                    {ROWS.map(row => <span key={row}>{row <= marks[snack.id] ? '○' : ''}</span>)}
+                  </div>
+                  <span className={styles.columnLabel} aria-hidden="true">{snack.emoji}</span>
+                  {currentStep === 1 && (
+                    <>
+                      <button className={styles.markBtn} onClick={() => changeMarks(snack.id, 1)} disabled={marks[snack.id] === ROWS.length} aria-label={`${snack.name} ○ 하나 그리기`}>+</button>
+                      <button className={styles.markBtn} onClick={() => changeMarks(snack.id, -1)} disabled={marks[snack.id] === 0} aria-label={`${snack.name} ○ 하나 지우기`}>−</button>
+                    </>
+                  )}
                 </div>
               ))}
             </div>
@@ -148,7 +156,7 @@ const Graph2nd = () => {
               className={styles.quizSection}
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              style={{ gridColumn: '1 / span 2' }}
+              style={{ gridColumn: '1 / -1' }}
             >
               <h2 className={styles.sectionTitle}><HelpCircle color="#6c5ce7" /> 3. 그래프 해석하기</h2>
               <div className={styles.questionItem}>

@@ -70,7 +70,7 @@ const WordProblemQuiz = () => {
     const strategiesByGrade = {
         '1': [
             { id: 'count', icon: '🔢', title: '순서 가로채기', principle: '앞에서 몇 번째인지, 그 앞에 몇 명이 있는지 구별해요.', example: '5번째라면 내 앞에는 4명이 있어요!' },
-            { id: 'compare', icon: '⚖️', title: '비교 논리', principle: 'A>B, B>C 라면 A가 가장 크다는 것을 논리로 풀어요.', example: '사과 > 포도, 포도 > 귤 이면 사과가 최고!' }
+            { id: 'compare', icon: '⚖️', title: '비교 논리', principle: '민지가 준호보다 크고, 준호가 서윤보다 크면 민지가 가장 커요.', example: '사과가 포도보다 크고 포도가 귤보다 크면 사과가 가장 커요!' }
         ],
         '2': [
             { id: 'cards', icon: '🃏', title: '카드 수 만들기', principle: '가장 큰 자리부터 큰 숫자를 채워 넣으세요.', example: '0, 1, 9 카드로 만든 가장 큰 수는 910!' },

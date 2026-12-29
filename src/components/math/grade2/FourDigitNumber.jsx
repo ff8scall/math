@@ -124,7 +124,7 @@ const FourDigitNumber = () => {
                         </div>
                         <div className={styles.helpBox}>
                             <p>1000 = 천 1개 = 백 10개</p>
-                            <p>{num} = {thousands}천 {hundreds}백 {tens}십 {ones}</p>
+                            <p>{num} = {thousands * 1000} + {hundreds * 100} + {tens * 10} + {ones}</p>
                         </div>
                     </motion.div>
                 ) : (

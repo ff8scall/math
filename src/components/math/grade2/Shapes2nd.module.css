@@ -83,6 +83,22 @@
     line-height: 2
 }
 
+.more {
+    margin-bottom: 30px;
+    padding: 10px 20px;
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, .1)
+}
+
+.more summary {
+    min-height: 44px;
+    line-height: 44px;
+    font-size: 1.2rem;
+    font-weight: bold;
+    cursor: pointer
+}
+
 .helpBox {
     background: #E3F2FD;
     padding: 25px;

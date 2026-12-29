@@ -1,0 +1,370 @@
+.play {
+    max-width: 760px;
+    margin: 0 auto 28px;
+    text-align: left;
+}
+
+.play > h2 {
+    margin-bottom: 6px;
+    font-size: 1.6rem;
+}
+
+.levels {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+    margin: 18px 0;
+}
+
+.levels button {
+    display: grid;
+    gap: 4px;
+    align-content: start;
+    min-height: 88px;
+    padding: 16px;
+    background: white;
+    border: 2px solid #c9d7ee;
+    border-radius: 16px;
+    text-align: left;
+    color: #202124;
+}
+
+.levels button:hover,
+.levels button:focus-visible {
+    border-color: #1a56b0;
+    background: #f2f7ff;
+}
+
+.levels strong {
+    font-size: 1.3rem;
+    color: #1a56b0;
+}
+
+.levels span {
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    color: #4a4f57;
+}
+
+.links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 20px;
+}
+
+.links a {
+    padding: 10px 0;
+    color: #1a56b0;
+    text-decoration: underline;
+}
+
+.top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+}
+
+.card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    padding: 22px;
+    background: white;
+    border: 1px solid #dfe3e8;
+    border-radius: 18px;
+}
+
+.kind {
+    color: #4a4f57;
+    font-weight: 700;
+}
+
+.kind span {
+    margin-right: 4px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: #e8f0fe;
+    color: #174ea6;
+}
+
+.question {
+    font-family: var(--font-body);
+    font-size: 1.2rem;
+    line-height: 1.6;
+}
+
+.howTo {
+    color: #5f6368;
+    font-size: 0.95rem;
+    text-align: center;
+}
+
+.readout {
+    text-align: center;
+    font-size: 1.15rem;
+}
+
+.choices,
+.stepTest {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.choices button,
+.stepTest button,
+.actions > div button,
+.filmControls button,
+.keep,
+.album button,
+.keys button {
+    min-width: 48px;
+    min-height: 48px;
+    padding: 8px 16px;
+    background: white;
+    border: 1px solid #b6bcc6;
+    border-radius: 12px;
+    color: #202124;
+    font-size: 1.05rem;
+}
+
+.choices button[aria-pressed='true'] {
+    background: #1a56b0;
+    border-color: #1a56b0;
+    color: white;
+}
+
+.stepTest button {
+    font-size: 1.4rem;
+}
+
+.stepTest button:disabled,
+.keys button:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+.numberPad {
+    display: grid;
+    gap: 10px;
+    justify-items: center;
+}
+
+.numberField {
+    font-size: 1.3rem;
+}
+
+.numberField input {
+    width: 120px;
+    margin-right: 8px;
+    padding: 8px;
+    border: 2px solid #1a56b0;
+    border-radius: 12px;
+    background: white;
+    color: #202124;
+    font: inherit;
+    text-align: center;
+}
+
+.keys {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(44px, 60px));
+    gap: 6px;
+}
+
+.keys button {
+    min-width: 0;
+    padding: 6px;
+    font-size: 1.3rem;
+}
+
+.wideKey {
+    grid-column: span 2;
+    display: grid;
+    place-items: center;
+}
+
+.wrong,
+.hint,
+.revealed,
+.correct {
+    padding: 10px 14px;
+    border-radius: 12px;
+}
+
+.wrong {
+    background: #fdecea;
+    color: #a50e0e;
+    font-weight: 700;
+}
+
+.hint {
+    margin-top: 8px;
+    background: #fff6db;
+    color: #5b4300;
+}
+
+.correct {
+    background: #e6f4ea;
+    color: #0d652d;
+    font-weight: 700;
+}
+
+.revealed {
+    background: #e8f0fe;
+    color: #174ea6;
+    font-weight: 700;
+}
+
+.done,
+.actions {
+    display: grid;
+    gap: 12px;
+}
+
+.actions > div {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+}
+
+.film {
+    display: grid;
+    gap: 10px;
+    justify-items: center;
+    padding: 14px;
+    border: 1px dashed #c79a3a;
+    border-radius: 14px;
+    text-align: center;
+}
+
+.filmBoard {
+    width: 170px;
+}
+
+.filmControls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.filmControls input {
+    width: 130px;
+    height: 44px;
+}
+
+.keep {
+    justify-self: center;
+    border: 2px solid #1a56b0;
+    color: #1a56b0;
+}
+
+.albumMessage {
+    min-height: 1.6em;
+    text-align: center;
+}
+
+.albumTitle {
+    font-weight: 700;
+}
+
+.album {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    list-style: none;
+}
+
+.album li {
+    display: grid;
+    gap: 6px;
+    width: 86px;
+    justify-items: center;
+    text-align: center;
+}
+
+.album strong {
+    display: block;
+    width: 100%;
+    padding: 12px 4px;
+    border: 1px solid #b6bcc6;
+    border-radius: 10px;
+}
+
+.album button {
+    min-height: 44px;
+}
+
+@media (max-width: 560px) {
+    /* The lesson pages already have wide margins on a phone */
+    .play {
+        margin: 0 -6px 24px;
+    }
+
+    .card {
+        padding: 16px 12px;
+    }
+
+    .question {
+        font-size: 1.1rem;
+    }
+}
+
+.deleteKey {
+    display: grid;
+    place-items: center;
+}
+
+.fractionField {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.3rem;
+}
+
+.fractionField > div {
+    display: grid;
+    gap: 5px;
+}
+
+.fractionField hr {
+    width: 100%;
+    margin: 0;
+    border: 0;
+    border-top: 3px solid #202124;
+}
+
+.fractionField input {
+    width: 84px;
+    padding: 6px;
+    border: 2px solid #b6bcc6;
+    border-radius: 12px;
+    background: white;
+    color: #202124;
+    font: inherit;
+    text-align: center;
+}
+
+.fractionField input::placeholder {
+    font-size: 0.95rem;
+    color: #6b7078;
+}
+
+.fractionField .activeField {
+    border-color: #1a56b0;
+    background: #f2f7ff;
+}
+
+.fractionResult {
+    text-align: center;
+    font-size: 1.4rem;
+}
+
+.playArea {
+    max-width: 760px;
+    margin: 32px auto 0;
+    scroll-margin-top: 80px;
+}

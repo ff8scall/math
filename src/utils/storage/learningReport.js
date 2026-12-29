@@ -6,7 +6,7 @@ import { toDateKey } from './storageManager.js';
 const DAY = 86400000;
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
 // Other lessons only report correct answers, so they have no accuracy
-const HAS_ACCURACY = /\/(quiz|word-problem|defense-game)$/;
+const HAS_ACCURACY = /\/(quiz|word-problem|defense-game)$|^\/grade\/4\/(large-numbers|arithmetic|geometry-move|bar-graph|rules|fraction|triangle|decimal|quadrilateral|line-graph|polygons)$/;
 const WEAK_MIN_ANSWERS = 5;
 const WEAK_ACCURACY = 70;
 

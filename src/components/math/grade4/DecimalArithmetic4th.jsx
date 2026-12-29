@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import Button from '../../common/Button';
 import confetti from 'canvas-confetti';
 import { updateCoins } from '../../../utils/storage/storageManager';
+import { recordLessonMiss } from '../../../utils/storage/lessonMiss';
 import { JsonLd, generateCourseSchema } from '../../seo/JsonLd';
 import PageHeader from '../../common/PageHeader';
 import styles from './DecimalArithmetic4th.module.css';
@@ -50,6 +51,8 @@ const DecimalArithmetic4th = () => {
             setTimeout(generateQuiz, 2000);
         } else {
             setFeedback('incorrect');
+            const text = `${quizData.v1} ${quizData.type === 'add' ? '+' : '-'} ${quizData.v2}`;
+            recordLessonMiss(quizData, { question: `${text} = ?`, answer: quizData.ans, explanation: `소수점의 자리를 맞추어 계산해요. ${text} = ${quizData.ans}` });
         }
     };
 
@@ -165,7 +168,7 @@ const DecimalArithmetic4th = () => {
                             </div>
 
                             <AnimatePresence>
-                                {feedback === 'correct' && <motion.div className={styles.feedback} style={{ color: '#2e7d32', backgroundColor: '#e8f5e9' }}>🎉 정답입니다! (+15 코인)</motion.div>}
+                                {feedback === 'correct' && <motion.div className={styles.feedback} style={{ color: '#2e7d32', backgroundColor: '#e8f5e9' }}>🎉 정답입니다! (+10 코인)</motion.div>}
                                 {feedback === 'incorrect' && <motion.div className={styles.feedback} style={{ color: '#c62828', backgroundColor: '#ffebee' }}>😅 소수점 자릿값을 확인해 보세요!</motion.div>}
                             </AnimatePresence>
                         </div>

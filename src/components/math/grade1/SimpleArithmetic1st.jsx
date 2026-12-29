@@ -6,6 +6,7 @@ import { updateCoins } from '../../../utils/storage/storageManager';
 import { JsonLd, generateCourseSchema } from '../../seo/JsonLd';
 import PageHeader from '../../common/PageHeader';
 import { fixNumberParticles } from '../../../utils/math/particles';
+import { isSameAnswer } from '../../../utils/math/checkAnswer';
 import styles from './SimpleArithmetic1st.module.css';
 
 const SimpleArithmetic1st = () => {
@@ -68,7 +69,7 @@ const SimpleArithmetic1st = () => {
     }, [mode, operation]);
 
     const checkAnswer = () => {
-        if (parseInt(userAnswer) === quizData.answer) {
+        if (isSameAnswer(userAnswer, quizData.answer)) {
             setFeedback('correct');
             confetti();
             updateCoins(10);
@@ -172,13 +173,11 @@ const SimpleArithmetic1st = () => {
                                 <>
                                     <li><strong>덧셈</strong>은 수를 합치는 거예요.</li>
                                     <li>2 + 3 = 5 (2개에 3개를 더하면 5개)</li>
-                                    <li>더하면 수가 <strong>커져요</strong>.</li>
                                 </>
                             ) : (
                                 <>
                                     <li><strong>뺄셈</strong>은 수를 빼는 거예요.</li>
                                     <li>5 - 2 = 3 (5개에서 2개를 빼면 3개)</li>
-                                    <li>빼면 수가 <strong>작아져요</strong>.</li>
                                 </>
                             )}
                         </ul>
@@ -193,17 +192,27 @@ const SimpleArithmetic1st = () => {
                     {quizData && (
                         <div className={styles.problemCard}>
                             <div className={styles.visualProblem}>
-                                <div className={styles.beadRow}>
-                                    {Array(quizData.num1).fill(null).map((_, i) => (
-                                        <span key={i} className={styles.smallBead}>🔵</span>
-                                    ))}
-                                </div>
-                                <div className={styles.operator}>{quizData.operator}</div>
-                                <div className={styles.beadRow}>
-                                    {Array(quizData.num2).fill(null).map((_, i) => (
-                                        <span key={i} className={styles.smallBead}>🔴</span>
-                                    ))}
-                                </div>
+                                {quizData.operator === '+' ? (
+                                    <>
+                                        <div className={styles.beadRow}>
+                                            {Array(quizData.num1).fill(null).map((_, i) => (
+                                                <span key={i} className={styles.smallBead}>🔵</span>
+                                            ))}
+                                        </div>
+                                        <div className={styles.operator}>+</div>
+                                        <div className={styles.beadRow}>
+                                            {Array(quizData.num2).fill(null).map((_, i) => (
+                                                <span key={i} className={styles.smallBead}>🔴</span>
+                                            ))}
+                                        </div>
+                                    </>
+                                ) : (
+                                    <div className={styles.beadRow} role="img" aria-label={`구슬 ${quizData.num1}개 중에서 ${quizData.num2}개를 지운 그림`}>
+                                        {Array(quizData.num1).fill(null).map((_, i) => (
+                                            <span key={i} className={`${styles.smallBead} ${i >= quizData.answer ? styles.crossedBead : ''}`}>🔵</span>
+                                        ))}
+                                    </div>
+                                )}
                                 <div className={styles.equals}>=</div>
                                 <div className={styles.questionMark}>?</div>
                             </div>
@@ -221,7 +230,7 @@ const SimpleArithmetic1st = () => {
                                 disabled={feedback === 'correct' || showAnswer}
                                 className={styles.input}
                                 min="0"
-                                max="9"
+                                max="18"
                             />
 
                             <div className={styles.buttons}>

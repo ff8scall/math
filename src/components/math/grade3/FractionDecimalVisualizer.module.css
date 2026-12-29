@@ -88,6 +88,17 @@
     font-size: 1rem;
 }
 
+/* Stacked like a written fraction, so ten of them fit side by side on a phone */
+.fractionLabel span {
+    display: block;
+    line-height: 1.15;
+    text-align: center;
+}
+
+.tickNumerator {
+    border-bottom: 2px solid currentColor;
+}
+
 .decimalLabel {
     top: 40px;
     color: #48bb78;
@@ -222,5 +233,12 @@
     .controlCard,
     .resultArea {
         padding: 16px 14px;
+    }
+}
+
+@media (max-width: 480px) {
+    .fractionLabel,
+    .decimalLabel {
+        font-size: 0.8rem;
     }
 }

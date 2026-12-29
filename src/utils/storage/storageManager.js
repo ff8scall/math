@@ -116,17 +116,19 @@ export const updateCoins = (amount, { topic, count = 1, unit = currentUnit(topic
 export const recordWrongAnswer = (topic, unit = currentUnit(topic)) => logAnswers(0, 1, unit);
 
 // --- Wrong answer notes: the same question is kept once
+// Picture problems share their sentences, so they are told apart by their key
+export const noteId = ({ picture, q }) => picture ?? q;
 
-export const addWrongNote = ({ q, ans, exp, choices, exact, ordered, label, format, path, grade, topicId }) => {
+export const addWrongNote = ({ q, ans, exp, choices, exact, ordered, label, format, path, grade, topicId, picture }) => {
     const current = getStorageData();
-    const note = { q, ans, exp, choices, exact, ordered, label, format, path, grade, topicId, unit: currentUnit(topicId), date: toDateKey() };
-    const others = current.wrongNotes.filter((old) => old.q !== q);
+    const note = { q, ans, exp, choices, exact, ordered, label, format, path, grade, topicId, picture, unit: currentUnit(topicId), date: toDateKey() };
+    const others = current.wrongNotes.filter((old) => noteId(old) !== noteId(note));
     setStorageData({ ...current, wrongNotes: [note, ...others].slice(0, MAX_WRONG_NOTES) });
 };
 
-export const removeWrongNote = (q) => {
+export const removeWrongNote = (id) => {
     const current = getStorageData();
-    setStorageData({ ...current, wrongNotes: current.wrongNotes.filter((note) => note.q !== q) });
+    setStorageData({ ...current, wrongNotes: current.wrongNotes.filter((note) => noteId(note) !== id) });
 };
 
 // --- Moving the record to another device

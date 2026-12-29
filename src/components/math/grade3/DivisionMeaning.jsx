@@ -9,13 +9,13 @@ import styles from './DivisionMeaning.module.css';
 const PRESETS = [
     { total: 12, divisor: 3 },
     { total: 15, divisor: 5 },
-    { total: 16, divisor: 4 },
+    { total: 14, divisor: 2 },
     { total: 20, divisor: 4 },
     { total: 18, divisor: 6 },
 ];
 
 const DivisionMeaning = () => {
-    const [mode, setMode] = useState('equal'); // 'equal' (등분제) | 'subtract' (포함제)
+    const [mode, setMode] = useState('equal'); // 'equal' | 'subtract'
     const [preset, setPreset] = useState(0);
     const { total, divisor } = PRESETS[preset];
     const quotient = total / divisor;
@@ -75,13 +75,13 @@ const DivisionMeaning = () => {
                         variant={mode === 'equal' ? 'primary' : 'outline'}
                         onClick={() => setMode('equal')}
                     >
-                        🍭 {divisor}명에게 똑같이 나누기 (등분제)
+                        🍭 {divisor}명에게 똑같이 나누기
                     </Button>
                     <Button
                         variant={mode === 'subtract' ? 'accent' : 'outline'}
                         onClick={() => setMode('subtract')}
                     >
-                        📦 {divisor}개씩 묶어 덜어내기 (포함제)
+                        📦 {divisor}개씩 묶어 덜어 내기
                     </Button>
                 </div>
 
@@ -199,8 +199,8 @@ const DivisionMeaning = () => {
                     </div>
                     <p className={styles.label}>
                         {mode === 'equal'
-                            ? `💡 "사탕 ${total}개를 ${divisor}명에게 똑같이 나눠주면 한 명당 ${quotient}개" → 등분제`
-                            : `💡 "사탕 ${total}개에서 ${divisor}개씩 덜어내면 ${quotient}번 덜 수 있다" → 포함제`
+                            ? `💡 "사탕 ${total}개를 ${divisor}명에게 똑같이 나눠주면 한 명당 ${quotient}개" → 똑같이 나누기`
+                            : `💡 "사탕 ${total}개에서 ${divisor}개씩 덜어내면 ${quotient}번 덜 수 있다" → 묶어 덜어 내기`
                         }
                     </p>
                 </div>
@@ -208,7 +208,7 @@ const DivisionMeaning = () => {
 
             <JsonLd data={generateCourseSchema(
                 "초등 3학년 나눗셈의 두 가지 의미",
-                "같은 나눗셈 식이 '등분제'와 '포함제'라는 두 가지 상황을 나타낼 수 있음을 시각적으로 이해합니다."
+                "같은 나눗셈 식이 '똑같이 나누기'와 '묶어 덜어 내기'라는 두 가지 상황을 나타낼 수 있음을 시각적으로 이해합니다."
             )} />
         </div>
     );

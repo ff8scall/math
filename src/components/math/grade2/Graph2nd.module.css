@@ -84,57 +84,87 @@
   justify-content: space-between;
 }
 
-.chartContainer {
-  height: 310px;
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-around;
-  padding: 20px 10px 10px 36px;
-  border-left: 3px solid #e2e8f0;
-  border-bottom: 3px solid #e2e8f0;
-  position: relative;
-  background: linear-gradient(to top, #f8fafc 0%, transparent 100%);
-}
-
-.yAxisLabel {
-  position: absolute;
-  left: 8px;
-  bottom: 32px; /* chart padding + bar label - half a label line */
-  height: 250px; /* ten 23px steps + one label line */
-  line-height: 20px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  font-size: 0.8rem;
-  color: #a0aec0;
-}
-
-.interactiveBar {
-  width: 50px;
-  border-radius: 10px 10px 0 0;
-  cursor: pointer;
-  position: relative;
-  transition: filter 0.3s;
-}
-
-.interactiveBar:hover {
-  filter: brightness(1.1);
-}
-
-.barValue {
-  position: absolute;
-  top: -30px;
-  left: 50%;
-  transform: translateX(-50%);
-  font-weight: 700;
+.axisTitle {
+  margin-bottom: 4px;
+  font-size: 0.85rem;
   color: #4a5568;
 }
 
-.barLabel {
-  height: 32px;
-  font-size: 1.2rem;
-  line-height: 32px;
+.chart {
+  display: grid;
+  grid-template-columns: 24px repeat(4, minmax(0, 1fr));
+}
+
+/* Row 1 is at the bottom, so marks stack upwards */
+.rowNumbers,
+.cells {
+  display: flex;
+  flex-direction: column-reverse;
+}
+
+.rowNumbers span,
+.cells span {
+  height: 26px;
+  line-height: 26px;
   text-align: center;
+}
+
+/* Beside the cells only, not beside the buttons under them */
+.rowNumbers {
+  align-self: start;
+  padding-top: 1px;
+}
+
+.rowNumbers span {
+  font-size: 0.85rem;
+  color: #4a5568;
+}
+
+.cells {
+  border-top: 1px solid #cbd5e0;
+  border-right: 1px solid #cbd5e0;
+}
+
+.column:nth-child(2) .cells {
+  border-left: 1px solid #cbd5e0;
+}
+
+.cells span {
+  border-bottom: 1px solid #cbd5e0;
+  box-sizing: border-box;
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: 24px;
+  color: #6c5ce7;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+}
+
+.columnLabel {
+  height: 36px;
+  font-size: 1.4rem;
+  line-height: 36px;
+  text-align: center;
+}
+
+.markBtn {
+  min-height: 44px;
+  margin: 3px;
+  background: white;
+  border: 2px solid #6c5ce7;
+  border-radius: 12px;
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #6c5ce7;
+  cursor: pointer;
+}
+
+.markBtn:disabled {
+  opacity: 0.35;
+  cursor: default;
 }
 
 .quizSection {

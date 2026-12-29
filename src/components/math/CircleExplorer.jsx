@@ -13,6 +13,7 @@ const CircleExplorer = () => {
     const [showCenter, setShowCenter] = useState(true);
     const [showRadius, setShowRadius] = useState(true);
     const [showDiameter, setShowDiameter] = useState(false);
+    const [isSpinning, setIsSpinning] = useState(true);
     const [rotation, setRotation] = useState(0); // 원리를 위한 회전 상태
 
     const [quizData, setQuizData] = useState(null);
@@ -65,13 +66,13 @@ const CircleExplorer = () => {
 
         // 탐색 모드일 때 반지름 선이 천천히 회전하게 하여 '어느 방향이나 길이가 같음'을 시각화
         let interval;
-        if (mode === 'explore' && showRadius) {
+        if (mode === 'explore' && showRadius && isSpinning) {
             interval = setInterval(() => {
                 setRotation(prev => (prev + 1) % 360);
             }, 50);
         }
         return () => clearInterval(interval);
-    }, [mode, showRadius]);
+    }, [mode, showRadius, isSpinning]);
 
     const checkAnswer = () => {
         if (!quizData || feedback === 'correct') return;
@@ -98,7 +99,7 @@ const CircleExplorer = () => {
                     <p className={styles.subtitle}>동그란 원의 비밀! 중심, 반지름, 지름을 직접 조절하며 배워봐요.</p>
 
                     <div className={styles.canvasCard}>
-                        <svg width="400" height="400" className={styles.svgArea}>
+                        <svg width="400" height="400" viewBox="0 0 400 400" className={styles.svgArea} role="img" aria-label={`반지름이 ${radiusCm}cm인 원`}>
                             {/* Circle Shadow (Base) */}
                             <circle cx="200" cy="200" r={radiusPx} fill="rgba(26, 115, 232, 0.1)" stroke="#1a73e8" strokeWidth="4" />
 
@@ -108,12 +109,15 @@ const CircleExplorer = () => {
                                     <>
                                         <line x1="200" y1="200" x2={200 + radiusPx} y2="200" stroke="#ea4335" strokeWidth="3" />
                                         <circle cx={200 + radiusPx} cy="200" r="5" fill="#ea4335" />
-                                        <text x={200 + radiusPx / 2} y="190" textAnchor="middle" fill="#ea4335" fontWeight="bold" fontSize="14">
-                                            반지름 {radiusCm}cm
-                                        </text>
                                     </>
                                 )}
                             </g>
+                            {/* Above the circle, so the words stay upright while the line turns */}
+                            {showRadius && (
+                                <text x="200" y={200 - radiusPx - 12} textAnchor="middle" fill="#ea4335" fontWeight="bold" fontSize="14">
+                                    반지름 {radiusCm}cm
+                                </text>
+                            )}
 
                             {/* Diameter Line */}
                             {showDiameter && (
@@ -148,6 +152,9 @@ const CircleExplorer = () => {
                                 <Button onClick={() => setShowCenter(!showCenter)} variant={showCenter ? 'primary' : 'secondary'} size="small">중심 {showCenter ? '숨기기' : '보이기'}</Button>
                                 <Button onClick={() => setShowRadius(!showRadius)} variant={showRadius ? 'primary' : 'secondary'} size="small">반지름 {showRadius ? '숨기기' : '보이기'}</Button>
                                 <Button onClick={() => setShowDiameter(!showDiameter)} variant={showDiameter ? 'primary' : 'secondary'} size="small">지름 {showDiameter ? '숨기기' : '보이기'}</Button>
+                                {showRadius && (
+                                    <Button onClick={() => setIsSpinning(!isSpinning)} variant="secondary" size="small" style={{ minHeight: '44px' }}>{isSpinning ? '⏸ 돌리기 멈춤' : '▶ 다시 돌리기'}</Button>
+                                )}
                             </div>
                         </div>
                     </div>

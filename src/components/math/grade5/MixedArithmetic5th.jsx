@@ -4,6 +4,8 @@ import Button from '../../common/Button';
 import PageHeader from '../../common/PageHeader';
 import confetti from 'canvas-confetti';
 import { updateCoins } from '../../../utils/storage/storageManager';
+import { isSameAnswer } from '../../../utils/math/checkAnswer';
+import { recordLessonMiss } from '../../../utils/storage/lessonMiss';
 import { JsonLd, generateCourseSchema } from '../../seo/JsonLd';
 import styles from './MixedArithmetic5th.module.css';
 
@@ -18,7 +20,7 @@ const MixedArithmetic5th = () => {
     // 혼합 계산 규칙: () 안 -> ×, ÷ -> +, -
     const generateProblem = () => {
         clearTimeout(timerRef.current);
-        const types = ['basic_3step', 'complex_brackets', 'all_mixed_heavy'];
+        const types = ['basic_3step', 'complex_brackets', 'all_mixed_heavy', 'division', 'division_brackets'];
         const type = types[Math.floor(Math.random() * types.length)];
 
         let expression = '';
@@ -52,6 +54,27 @@ const MixedArithmetic5th = () => {
                 { step: 2, text: `두 번째 괄호 안(${n3} + ${n4})을 계산해요.`, result: n3 + n4 },
                 { step: 3, text: `그 다음 두 결과를 곱해요.`, result: answer }
             ];
+        } else if (type === 'division') {
+            // n1 + (n2 * n3) ÷ n3 - n4
+            const total = n2 * n3;
+            const last = Math.min(n4, n1);
+            expression = `${n1} + ${total} ÷ ${n3} - ${last}`;
+            answer = n1 + n2 - last;
+            explanation = [
+                { step: 1, text: `먼저 나눗셈(${total} ÷ ${n3})을 계산해요.`, result: n2 },
+                { step: 2, text: `그 다음 앞에서부터 덧셈(${n1} + ${n2})을 해요.`, result: n1 + n2 },
+                { step: 3, text: `마지막으로 뺄셈(${n1 + n2} - ${last})을 해요.`, result: answer }
+            ];
+        } else if (type === 'division_brackets') {
+            // total ÷ (n3 + n4) × n2, worked from the left after the brackets
+            const total = (n3 + n4) * n2;
+            expression = `${total} ÷ (${n3} + ${n4}) × ${n3}`;
+            answer = n2 * n3;
+            explanation = [
+                { step: 1, text: `괄호 안(${n3} + ${n4})을 먼저 계산해요.`, result: n3 + n4 },
+                { step: 2, text: `곱셈과 나눗셈은 앞에서부터! 나눗셈(${total} ÷ ${n3 + n4})을 해요.`, result: n2 },
+                { step: 3, text: `마지막으로 곱셈(${n2} × ${n3})을 해요.`, result: answer }
+            ];
         } else {
             // n1 * n2 - (n3 * n4)
             expression = `${n1} × ${n3} - (${n2} × ${n4})`;
@@ -76,13 +99,14 @@ const MixedArithmetic5th = () => {
 
     const checkAnswer = (val) => {
         if (feedback === 'correct') return;
-        if (parseInt(val) === quizData.answer) {
+        if (isSameAnswer(val, quizData.answer)) {
             setFeedback('correct');
             confetti();
             updateCoins(5);
             timerRef.current = setTimeout(generateProblem, 3000);
         } else {
             setFeedback('incorrect');
+            recordLessonMiss(quizData, { question: `${quizData.expression} = ?`, answer: String(quizData.answer), explanation: quizData.explanation.map((s) => `${s.text} → ${s.result}`).join('\n') });
         }
     };
 

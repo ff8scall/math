@@ -4,6 +4,7 @@ import { getLessonTitle } from '../../data/curriculum';
 import { updateLastLearned } from '../../utils/storage/storageManager';
 import NavigationBar from './NavigationBar';
 import SEOHead from '../seo/SEOHead';
+import PlaySection from '../play/PlaySection';
 import PageGuide from '../common/PageGuide';
 import styles from './MainLayout.module.css';
 
@@ -29,6 +30,7 @@ const MainLayout = ({ children }) => {
             <NavigationBar />
             <main className={styles.mainContent}>
                 {children}
+                <PlaySection path={pathname.replace(/\/+$/, '')} />
                 <PageGuide />
             </main>
             <footer className={styles.footer}>

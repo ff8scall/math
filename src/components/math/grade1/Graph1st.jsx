@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Table, BarChart2, CheckCircle2, AlertCircle, RefreshCw } from 'lucide-react';
 import { updateCoins } from '../../../utils/storage/storageManager';
+import { isSameAnswer } from '../../../utils/math/checkAnswer';
 import styles from './Graph1st.module.css';
 
 const FRUITS = [
@@ -53,7 +54,7 @@ const Graph1st = () => {
     const newValidation = {};
     
     FRUITS.forEach(fruit => {
-      const isCorrect = parseInt(userInputs[fruit.id]) === counts[fruit.id];
+      const isCorrect = isSameAnswer(userInputs[fruit.id], counts[fruit.id]);
       newValidation[fruit.id] = isCorrect;
       if (isCorrect) correctCount++;
     });

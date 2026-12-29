@@ -193,13 +193,6 @@
 
 @media (max-width: 600px) {
     .svgArea {
-        width: 300px;
-        height: 300px;
-    }
-}
-
-@media (max-width: 600px) {
-    .svgArea {
         max-width: 100%;
         height: auto;
     }

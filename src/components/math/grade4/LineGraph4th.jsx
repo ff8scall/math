@@ -3,8 +3,10 @@ import { motion, AnimatePresence } from 'framer-motion';
 import Button from '../../common/Button';
 import confetti from 'canvas-confetti';
 import { updateCoins } from '../../../utils/storage/storageManager';
+import { recordLessonMiss } from '../../../utils/storage/lessonMiss';
 import { JsonLd, generateCourseSchema } from '../../seo/JsonLd';
 import PageHeader from '../../common/PageHeader';
+import PicturePlay from '../../play/PicturePlay';
 import styles from './LineGraph4th.module.css';
 
 const SvgGraph = ({ items, width = 800, height = 250 }) => {
@@ -113,7 +115,7 @@ const LineGraph4th = () => {
             const start = diffs.indexOf(maxDiff);
             question = "기온이 가장 많이 올라간 구간은 어디인가요?";
             answer = `${quizItems[start].time}에서 ${quizItems[start + 1].time}`;
-            explanation = "기울기가 가장 가파르게 올라가는 구간을 찾으면 돼요.";
+            explanation = "선이 오른쪽 위로 가장 많이 기울어진 구간을 찾으면 돼요.";
         } else {
             // Must sit on a labelled grid line to be readable
             quizItems[2].value = [10, 20][Math.floor(Math.random() * 2)];
@@ -142,6 +144,7 @@ const LineGraph4th = () => {
             setTimeout(generateQuiz, 2000);
         } else {
             setFeedback('incorrect');
+            recordLessonMiss(quizData, null);
         }
     };
 
@@ -151,9 +154,10 @@ const LineGraph4th = () => {
             <div className={styles.modeTabs}>
                 <Button onClick={() => setMode('explore')} variant={mode === 'explore' ? 'primary' : 'secondary'} size="large">🔍 그래프 그리기</Button>
                 <Button onClick={() => setMode('practice')} variant={mode === 'practice' ? 'primary' : 'secondary'} size="large">✏️ 문제 풀기</Button>
+                <Button onClick={() => setMode('play')} variant={mode === 'play' ? 'primary' : 'secondary'} size="large">🖐️ 직접 풀어 보기</Button>
             </div>
 
-            {mode === 'explore' ? (
+            {mode === 'play' ? <PicturePlay path="/grade/4/line-graph" /> : mode === 'explore' ? (
                 <div className={styles.explore}>
                     <h2 className={styles.title}>꺾은선그래프 탐험 📉</h2>
                     <p className={styles.subtitle}>시간에 따른 변화를 선으로 연결해 봐요.</p>
@@ -184,7 +188,7 @@ const LineGraph4th = () => {
                         <h3>💡 꺾은선그래프 박사님의 팁</h3>
                         <ul>
                             <li>• <strong>변화 관찰</strong>: 선이 올라가면 늘어난 것이고, 내려가면 줄어든 것이에요.</li>
-                            <li>• <strong>기울기</strong>: 선이 가파를수록 변화가 크다는 뜻이에요!</li>
+                            <li>• <strong>기울어진 정도</strong>: 선이 많이 기울어질수록 변화가 크다는 뜻이에요!</li>
                             <li>• 막대그래프는 각각의 양을 비교할 때 좋고, 꺾은선그래프는 변화를 볼 때 아주 좋아요.</li>
                         </ul>
                     </div>

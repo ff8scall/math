@@ -7,9 +7,16 @@ import { templatesByGrade, fillTemplate, generateProblemSet } from '../src/utils
 import { getQuizTopics, generateQuestion } from '../src/data/quizTopics.js';
 import { countDefenseProblems, generateDefenseProblem } from '../src/data/defenseProblems.js';
 import { isSameAnswer } from '../src/utils/math/checkAnswer.js';
+import { getUnitLevels, makeProblem, makeRound, playUnits, problemFromKey } from '../src/problems/index.js';
+import { outsideOf, trapsOf, verifiers } from './verify/play.js';
+import { grade } from '../src/problems/grade.js';
+import { unitSummaries } from '../src/problems/summary.js';
 
+// One part only: `base` for everything but the picture problems, `4` for the picture
+// problems of a grade, `g2-pat` for those whose id starts with it. check-all.js runs all parts.
+const ONLY = process.argv[2];
 const ROUNDS = 300;
-const GRADES = [1, 2, 3, 4, 5, 6];
+const GRADES = ONLY && ONLY !== 'base' ? [] : [1, 2, 3, 4, 5, 6];
 const failures = new Map();
 let checked = 0;
 
@@ -115,6 +122,7 @@ for (const grade of GRADES) {
             const { q, ans, exp } = fillTemplate(template);
             checkText(where, exp);
             checkAnswer(where, q, String(ans));
+            if (q.includes('작은 쪽') && q.includes('도인가요') && Number(ans) > 180) fail(where, 'the smaller angle is over 180', `${q} => ${ans}`);
         }
     }
 
@@ -143,6 +151,104 @@ for (const grade of GRADES) {
 
     for (const difficulty of ['basic', 'advanced', 'mixed']) {
         if (generateProblemSet(grade, difficulty, 20).length !== 20) fail(`word set ${grade}`, 'too few problems', difficulty);
+    }
+}
+
+// --- Picture problems: solve each one again in another way and compare
+const range = (n) => Array.from({ length: n }, (_, i) => i);
+const MOVES = { 오른쪽: [1, 0], 왼쪽: [-1, 0], 위쪽: [0, -1], 아래쪽: [0, 1] };
+
+// Rotation and reflection with coordinates around the middle of the board
+const movedBy = (cells, size, { type, angle, axis }) => cells.map((cell) => {
+    const middle = (size - 1) / 2;
+    const [x, y] = [(cell % size) - middle, Math.floor(cell / size) - middle];
+    const turn = (angle * Math.PI) / 180;
+    const [nx, ny] = type === 'flip'
+        ? (axis === 'x' ? [-x, y] : [x, -y])
+        : [x * Math.cos(turn) - y * Math.sin(turn), x * Math.sin(turn) + y * Math.cos(turn)];
+    return Math.round(ny + middle) * size + Math.round(nx + middle);
+}).sort((a, b) => a - b);
+
+const solveAgain = ({ q, input, figure, table, tolerance }) => {
+    const tableValues = table?.columns.map(([, value]) => value);
+    if (input === 'dot') {
+        const sign = figure.isReverse ? -1 : 1;
+        return [...q.matchAll(/(오른쪽|왼쪽|위쪽|아래쪽)으로 (\d)칸/g)]
+            .reduce(([x, y], [, name, count]) => [x + MOVES[name][0] * count * sign, y + MOVES[name][1] * count * sign], figure.given);
+    }
+    if (input === 'cells') {
+        if (!figure.isReverse) return movedBy(figure.cells, figure.size, figure.move);
+        return range(2 ** (figure.size ** 2)).map((bits) => range(figure.size ** 2).filter((i) => bits & (1 << i)))
+            .find((cells) => movedBy(cells, figure.size, figure.move).join() === figure.cells.join());
+    }
+    if (input === 'bars' || input === 'points') return tableValues;
+    if (input === 'choice') return [2, 5, 10].filter((step) => tableValues.every((v) => Number.isInteger(v / step) && v <= step * figure.rows)).join();
+    if (input === 'number') return String((figure.knownValue / figure.heights[figure.known]) * figure.heights[figure.asked]);
+    if (input === 'near') {
+        const [low, high] = [figure.values[figure.at], figure.values[figure.at + 1]];
+        if (Math.abs(high - low) / 2 <= tolerance) return 'a measured value would be accepted';
+        return low + (high - low) / 2;
+    }
+    if (figure.kind === 'cells-album') {
+        return range(2 ** 9).map((bits) => range(9).filter((i) => bits & (1 << i)))
+            .filter((cells) => cells.length === figure.count && movedBy(cells, 3, figure.move).join() === cells.join());
+    }
+    const { total, longest, other } = figure.rule;
+    return range(longest).flatMap((a) => range(longest).map((b) => [a, b]))
+        .filter(([a, b]) => a > 0 && a < b && a !== other && b !== other && a + b + longest + other === total);
+};
+const inOrder = ({ input }, value) => (input === 'pick' && Array.isArray(value) ? [...value].sort() : value);
+const plain = (value) => (Array.isArray(value) && Array.isArray(value[0]) ? value.map((item) => item.join()).sort().join(' / ') : String(value));
+
+const summary = playUnits.map((unit) => ({ grade: unit.grade, path: unit.path, label: unit.label, count: unit.types.length, levels: getUnitLevels(unit) }));
+if (JSON.stringify(summary) !== JSON.stringify(unitSummaries)) fail('src/problems/summary.js', 'does not match the problems', JSON.stringify(summary.filter((unit, i) => JSON.stringify(unit) !== JSON.stringify(unitSummaries[i]))));
+
+const pictureIds = new Set();
+for (const { path, grade: unitGrade, types } of playUnits) {
+    for (const type of types) {
+        if (pictureIds.has(type.id)) fail(`picture ${path}`, 'type id used twice', type.id);
+        pictureIds.add(type.id);
+        if (ONLY && ONLY !== String(unitGrade) && !type.id.startsWith(ONLY)) continue;
+        for (const level of type.levels) {
+            const where = `picture ${type.id} (${level})`;
+            const seen = new Set();
+            for (let seed = 1; seed <= 300; seed++) {
+                const problem = makeProblem(type.id, level, seed * 7919);
+                const sample = `${problem.key} ${problem.q}`;
+                const { figure } = problem;
+                checked++;
+                [problem.q, problem.printQ ?? problem.q, problem.ans, problem.exp, problem.hint].forEach((text) => checkText(where, text));
+                if (JSON.stringify(problem) !== JSON.stringify(problemFromKey(problem.key))) fail(where, 'the same seed gives another problem', sample);
+                const again = plain(inOrder(problem, (verifiers[type.id] ?? solveAgain)(problem)));
+                if (again !== plain(inOrder(problem, problem.solution))) fail(where, 'wrong solution', `${sample} => ${plain(problem.solution)}, expected ${again}`);
+                if (!grade(problem, problem.solution).isCorrect) fail(where, 'the solution is marked wrong', sample);
+                const traps = problem.traps ?? trapsOf(problem);
+                if (traps.length === 0) fail(where, 'no wrong answer to test', sample);
+                for (const trap of traps) {
+                    if (grade(problem, trap).isCorrect) fail(where, 'a wrong answer is accepted', `${sample} => ${plain(trap)}`);
+                }
+                if (problem.choices) {
+                    const values = problem.choices.map((choice) => choice.label ?? choice);
+                    if (new Set(values).size !== values.length || values.length < 2) fail(where, 'bad choices', `${sample} => ${values.join(' | ')}`);
+                    if (![problem.solution].flat().every((v) => values.includes(v))) fail(where, 'the answer is not offered', sample);
+                }
+                const pictures = [...(figure.kind === 'scene' ? [{ ...figure, items: [...figure.items, ...(figure.help ?? []), ...(figure.after ?? [])] }] : []), ...(problem.choices ?? []).filter((choice) => choice.items)];
+                for (const picture of pictures) {
+                    const outside = outsideOf(picture);
+                    if (outside) fail(where, 'drawn outside the picture', `${sample} => ${JSON.stringify(outside)} in ${picture.w} x ${picture.h}`);
+                    if (/null|NaN|undefined/.test(JSON.stringify(picture.items))) fail(where, 'broken picture', sample);
+                }
+                if (figure.kind === 'dots' && figure.path.flat().some((v) => v < 0 || v >= figure.dots)) fail(where, 'outside the board', sample);
+                const bars = [figure.start, figure.values, Array.isArray(problem.solution) && ['bars', 'points'].includes(problem.input) ? problem.solution : null].filter(Boolean).flat();
+                if (figure.step && bars.some((v) => v < 0 || v > figure.rows * figure.step)) fail(where, 'outside the graph', sample);
+                seen.add(JSON.stringify([problem.q, problem.table, figure, problem.choices]));
+            }
+            // Finding every symmetric pattern is a small family by nature, and so are fractions with small denominators
+            if (seen.size < (type.id === 'same-paint' || verifiers[type.id] ? 7 : 50)) fail(where, 'too little variety', seen.size);
+        }
+    }
+    for (const level of getUnitLevels({ types })) {
+        if (makeRound(types, level, 6).length !== 6) fail(`picture ${path}`, 'too few problems in a round', level);
     }
 }
 

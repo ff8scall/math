@@ -5,6 +5,8 @@ import confetti from 'canvas-confetti';
 import { updateCoins } from '../../../utils/storage/storageManager';
 import { fixNumberParticles } from '../../../utils/math/particles';
 import { isSameAnswer } from '../../../utils/math/checkAnswer';
+import { recordLessonMiss } from '../../../utils/storage/lessonMiss';
+import MathText from '../../common/MathText';
 import { JsonLd, generateCourseSchema } from '../../seo/JsonLd';
 import PageHeader from '../../common/PageHeader';
 import styles from './ReductionCommonDenom5th.module.css';
@@ -73,9 +75,10 @@ const ReductionCommonDenom5th = () => {
             setFeedback('correct');
             confetti();
             updateCoins(4);
-            setTimeout(generateQuiz, 2000);
+            setTimeout(generateQuiz, 3500);
         } else {
             setFeedback('incorrect');
+            recordLessonMiss(quizData, quizData.type === 'equivalent_check' ? { ...quizData, choices: ['O', 'X'] } : quizData);
         }
     };
 
@@ -105,6 +108,15 @@ const ReductionCommonDenom5th = () => {
                                 <span className={styles.num}>{num} × {multiplier} = {num * multiplier}</span>
                                 <div className={styles.bar}></div>
                                 <span className={styles.den}>{den} × {multiplier} = {den * multiplier}</span>
+                            </div>
+                        </div>
+
+                        <div className={styles.multiplierControl}>
+                            <label>분수 선택: </label>
+                            <div className={styles.mBtns}>
+                                {[[1, 2], [1, 3], [2, 3], [3, 4]].map(([n, d]) => (
+                                    <button key={`${n}/${d}`} onClick={() => { setNum(n); setDen(d); }} className={num === n && den === d ? styles.activeM : ''}><MathText>{`${n}/${d}`}</MathText></button>
+                                ))}
                             </div>
                         </div>
 
@@ -183,7 +195,7 @@ const ReductionCommonDenom5th = () => {
                 <h2 className={styles.qTitle}>실력 확인 퀴즈 ✏️</h2>
                 {quizData && (
                     <div className={styles.quizCard}>
-                        <p className={styles.question}>{quizData.question}</p>
+                        <p className={styles.question}><MathText>{quizData.question}</MathText></p>
                         <div className={styles.qInput}>
                             {quizData.type === 'equivalent_check' ? (
                                 <>
@@ -198,8 +210,8 @@ const ReductionCommonDenom5th = () => {
                             )}
                         </div>
                         <AnimatePresence>
-                            {feedback === 'correct' && <motion.p className={styles.correct}>정답! 아주 훌륭해요.</motion.p>}
-                            {feedback === 'incorrect' && <motion.p className={styles.incorrect}>다시 한 번 계산해볼까요?</motion.p>}
+                            {feedback === 'correct' && <motion.p className={styles.correct}>정답! <MathText>{quizData.explanation}</MathText></motion.p>}
+                            {feedback === 'incorrect' && <motion.p className={styles.incorrect}>{quizData.type === 'reduction' ? '분모와 분자를 최대공약수로 나누어 보세요.' : '분모와 분자에 같은 수를 곱했는지 살펴보세요.'}</motion.p>}
                         </AnimatePresence>
                     </div>
                 )}

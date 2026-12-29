@@ -3,6 +3,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import PageHeader from '../../common/PageHeader';
 import Button from '../../common/Button';
 import { JsonLd, generateCourseSchema } from '../../seo/JsonLd';
+import { isSameAnswer } from '../../../utils/math/checkAnswer';
+import { recordLessonMiss } from '../../../utils/storage/lessonMiss';
 import { updateCoins } from '../../../utils/storage/storageManager';
 import confetti from 'canvas-confetti';
 import styles from './CircleArea6th.module.css';
@@ -54,13 +56,14 @@ const CircleArea6th = () => {
 
     const checkAnswer = () => {
         if (!qData || feedback === 'correct') return;
-        if (parseFloat(userAnswer) === parseFloat(qData.ans)) {
+        if (isSameAnswer(userAnswer, qData.ans)) {
             setFeedback('correct');
             confetti();
             updateCoins(15);
             setTimeout(generateProblem, 2000);
         } else {
             setFeedback('incorrect');
+            recordLessonMiss(qData, { question: qData.q, answer: `${qData.ans}${qData.unit}`, explanation: qData.type < 2 ? '원의 넓이 = 반지름 × 반지름 × 원주율' : '원주 = 지름 × 원주율' });
         }
     };
 
@@ -126,8 +129,8 @@ const CircleArea6th = () => {
                                 <div className={styles.problemBox}>
                                     <div className={styles.viz}>
                                         <div className={styles.circle} style={{ width: 100, height: 100 }}>
-                                            <div className={styles.radiusLine}></div>
-                                            <span className={styles.radiusText}>{qData.r}</span>
+                                            <div className={`${styles.radiusLine} ${qData.type % 2 ? styles.diameterLine : ''}`}></div>
+                                            <span className={`${styles.radiusText} ${qData.type % 2 ? styles.diameterText : ''}`}>{qData.type % 2 ? qData.d : qData.r}cm</span>
                                         </div>
                                     </div>
                                     <p className={styles.question}>{qData.q}</p>
@@ -155,7 +158,7 @@ const CircleArea6th = () => {
                                         )}
                                         {feedback === 'incorrect' && (
                                             <motion.p initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className={styles.incorrect}>
-                                                다시 한번 계산해볼까? 🧐
+                                                {qData.type % 2 && qData.type < 2 ? '지름의 절반이 반지름이에요. ' : ''}{qData.type < 2 ? '반지름 × 반지름 × 원주율' : '지름 × 원주율'}로 계산해 보세요. 🧐
                                             </motion.p>
                                         )}
                                     </AnimatePresence>

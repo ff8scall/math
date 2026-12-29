@@ -12,6 +12,13 @@ export const hasFinalConsonant = (word) => (word.charCodeAt(word.length - 1) - 0
 
 export const matchParticle = (particle, closed) => PARTICLES[particle][closed ? 0 : 1];
 
+// For a word that ends in Hangul: withParticle('토끼', '은') -> 토끼는
+// A final ㄹ takes 로: 연필로
+export const withParticle = (word, particle) => {
+    const isRieul = particle.endsWith('로') && (word.charCodeAt(word.length - 1) - 0xac00) % 28 === 8;
+    return word + matchParticle(particle, hasFinalConsonant(word) && !isRieul);
+};
+
 // 148를 -> 148을, 3이에요 -> 3이에요, 2이에요 -> 2예요
 export const fixNumberParticles = (sentence) => String(sentence)
     // Korean reads a fraction's numerator last (3/4 = 사분의 삼), so match the number before the slash

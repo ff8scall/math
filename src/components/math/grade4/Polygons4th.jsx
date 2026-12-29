@@ -4,6 +4,7 @@ import PageHeader from '../../common/PageHeader';
 import Button from '../../common/Button';
 import confetti from 'canvas-confetti';
 import { updateCoins } from '../../../utils/storage/storageManager';
+import { recordLessonMiss } from '../../../utils/storage/lessonMiss';
 import { JsonLd, generateCourseSchema } from '../../seo/JsonLd';
 import styles from './Polygons4th.module.css';
 
@@ -82,6 +83,7 @@ const Polygons4th = () => {
             setTimeout(generateQuiz, 2000);
         } else {
             setFeedback('incorrect');
+            recordLessonMiss(quizData, { ...quizData, explanation: quizData.type === 'name' ? `변이 ${quizData.question.match(/\d+/)[0]}개이면 ${quizData.answer}이에요.` : '서로 이웃하지 않는 두 꼭짓점을 이은 선분이 대각선이에요.' });
         }
     };
 

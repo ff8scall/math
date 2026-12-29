@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import Button from '../common/Button';
 import PageHeader from '../common/PageHeader';
 import PrintSheets from './PrintSheets';
+import PictureSheets from '../play/PictureSheets';
+import { getPlayUnit, getUnitSections, makeRound } from '../../problems/index';
 import { generateProblemSet } from '../../utils/math/wordProblemGenerator';
 import { calcTopics } from '../../utils/math/calcProblems';
 import { getWorksheetTopic, getWorksheetTopics, makeSheet } from '../../data/worksheetTopics';
@@ -23,24 +25,59 @@ const wordLevels = (grade) => [['word', '문장제 기본', 'basic'], ['word-adv
 
 const topicLevels = (topic) => topic.levels.map((level) => ({ ...level, makeAll: (count) => makeSheet([level.make], count) }));
 
+// Units with picture problems offer them first
+const pictureLevels = (topic) => {
+    const unit = getPlayUnit(topic.path);
+    if (!unit) return [];
+    return getUnitSections(unit).map(({ id, level, label, types }) => ({
+        id: `picture-${id}`,
+        label: `그림 문제 ${label}`,
+        isPicture: true,
+        counts: level === 4 ? [4, 8] : [4, 8, 12], // the challenge has fewer different problems
+        makeAll: (count) => groupTypes(makeRound(types, level, count)),
+    }));
+};
+
+// The same kind of problem together: small pictures then fit side by side
+const groupTypes = (problems) => {
+    const order = [...new Set(problems.map((problem) => problem.typeId))];
+    return order.flatMap((typeId) => problems.filter((problem) => problem.typeId === typeId));
+};
+
+// A calculation sheet starts with the calculation people look for, the others with the pictures
+const unitLevels = (topic) => {
+    const pictures = pictureLevels(topic);
+    if (topic.isCalc) return [...topicLevels(topic), ...pictures];
+    return [...pictures, ...topicLevels(topic).map((level) => (pictures.length > 0 ? { ...level, label: '글로 된 문제' } : level))];
+};
+
+const countsOf = (level) => level.counts ?? [10, 20, 30];
+
 const WorksheetGenerator = () => {
     const { gradeId, topicId } = useParams();
     const grade = Number(gradeId);
     const topic = topicId && getWorksheetTopic(grade, topicId);
-    const levels = topic ? topicLevels(topic) : [...mixedLevels(grade), ...wordLevels(grade)];
+    const levels = topic ? unitLevels(topic) : [...mixedLevels(grade), ...wordLevels(grade)];
     const name = topic ? `${grade}학년 ${topic.label}` : `${grade}학년 수학`;
 
     const [title, setTitle] = useState(`${name} 학습지`);
-    const [levelId, setLevelId] = useState(levels[0].id);
-    const [count, setCount] = useState(topic && !topic.isCalc ? 10 : 20);
+    const [params] = useSearchParams();
+    // Lesson pages link here with ?kind=
+    const first = levels.find((level) => level.id === params.get('kind')) ?? levels[0];
+    const [levelId, setLevelId] = useState(first.id);
+    const [count, setCount] = useState(first.isPicture ? 8 : topic && !topic.isCalc ? 10 : 20);
     const [showAnswers, setShowAnswers] = useState(true);
-    const [problems, setProblems] = useState(() => levels[0].makeAll(count));
+    const [problems, setProblems] = useState(() => first.makeAll(count));
 
     const refresh = (nextLevel = levelId, nextCount = count) => {
+        const next = levels.find((level) => level.id === nextLevel);
+        const usable = countsOf(next).includes(nextCount) ? nextCount : countsOf(next)[next.isPicture ? 1 : 0];
         setLevelId(nextLevel);
-        setCount(nextCount);
-        setProblems(levels.find((level) => level.id === nextLevel).makeAll(nextCount));
+        setCount(usable);
+        setProblems(next.makeAll(usable));
     };
+    const current = levels.find((level) => level.id === levelId);
+    const Sheets = current.isPicture ? PictureSheets : PrintSheets;
 
     return (
         <div className={styles.container}>
@@ -57,7 +94,7 @@ const WorksheetGenerator = () => {
                     )}
                     <label>문제 수:
                         <select value={count} onChange={(e) => refresh(levelId, Number(e.target.value))}>
-                            {[10, 20, 30].map((n) => <option key={n} value={n}>{n}문제</option>)}
+                            {countsOf(current).map((n) => <option key={n} value={n}>{n}문제</option>)}
                         </select>
                     </label>
                     <label>
@@ -78,7 +115,7 @@ const WorksheetGenerator = () => {
                 </nav>
             </div>
 
-            <PrintSheets title={title} problems={problems} showAnswers={showAnswers} />
+            <Sheets title={title} problems={problems} showAnswers={showAnswers} />
         </div>
     );
 };

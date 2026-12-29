@@ -1,0 +1,66 @@
+.choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+}
+
+.choices button {
+    min-height: 44px;
+    padding: 8px 14px;
+    background: white;
+    border: 1px solid #b6bcc6;
+    border-radius: 12px;
+    color: #202124;
+    font-size: 1rem;
+}
+
+.choices button[aria-pressed='true'] {
+    background: #1a56b0;
+    border-color: #1a56b0;
+    color: white;
+}
+
+.page {
+    align-items: center;
+}
+
+.page + .page {
+    margin-top: 24px;
+}
+
+/* Width in real millimetres; the height follows the viewBox */
+.paper {
+    flex: none;
+    width: var(--w);
+    max-width: 100%;
+    height: auto;
+    overflow: visible; /* half of the outer lines lies outside the box */
+}
+
+.ruler {
+    display: flex;
+    align-items: center;
+    gap: 4mm;
+    margin-top: 5mm;
+    font-size: 8pt;
+    color: #444;
+}
+
+.ruler svg {
+    flex: none;
+    width: 101mm;
+    height: 4mm;
+}
+
+.guide {
+    width: 100%;
+    max-width: 800px;
+    margin-top: 30px;
+}
+
+@media screen and (max-width: 850px) {
+    .ruler {
+        display: none;
+    }
+}

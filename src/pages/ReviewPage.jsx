@@ -5,8 +5,11 @@ import PageHeader from '../components/common/PageHeader';
 import MathText from '../components/common/MathText';
 import QuestionCard from '../components/math/QuestionCard';
 import PrintSheets from '../components/math/PrintSheets';
+import PictureSheets from '../components/play/PictureSheets';
+import PlayCard from '../components/play/PlayCard';
+import { problemFromKey } from '../problems/index';
 import { useUser } from '../context/UserContext';
-import { recordWrongAnswer, removeWrongNote, updateCoins } from '../utils/storage/storageManager';
+import { noteId, recordWrongAnswer, removeWrongNote, updateCoins } from '../utils/storage/storageManager';
 import sheetStyles from '../components/math/WorksheetGenerator.module.css';
 import styles from './ReviewPage.module.css';
 
@@ -19,6 +22,8 @@ const ReviewPage = () => {
     const [isPrinting, setIsPrinting] = useState(false);
 
     if (isPrinting) {
+        const written = notes.filter((note) => !note.picture);
+        const pictures = notes.filter((note) => note.picture).map((note) => problemFromKey(note.picture)).filter(Boolean);
         return (
             <div className={sheetStyles.container}>
                 <div className={sheetStyles.controls}>
@@ -27,13 +32,16 @@ const ReviewPage = () => {
                         <Button onClick={() => window.print()}>인쇄 / PDF 저장</Button>
                     </div>
                 </div>
-                <PrintSheets title="오답 노트" problems={notes} showAnswers />
+                {written.length > 0 && <PrintSheets title="오답 노트" problems={written} showAnswers />}
+                {pictures.length > 0 && <PictureSheets title="오답 노트 그림 문제" problems={pictures} showAnswers />}
             </div>
         );
     }
 
     if (session && session.index < session.queue.length) {
         const note = session.queue[session.index];
+        const problem = note.picture && problemFromKey(note.picture);
+        const Card = problem ? PlayCard : QuestionCard;
         return (
             <div className={styles.container}>
                 <PageHeader title="오답 노트" />
@@ -41,14 +49,14 @@ const ReviewPage = () => {
                     <Button onClick={() => setSession(null)} variant="secondary" size="small">그만 풀기</Button>
                     <strong>{session.index + 1} / {session.queue.length}</strong>
                 </div>
-                <QuestionCard
-                    key={note.q}
-                    question={note}
+                <Card
+                    key={noteId(note)}
+                    {...(problem ? { problem } : { question: note })}
                     onMiss={() => recordWrongAnswer(note.topicId, note.unit)}
                     onCorrect={(isFirstTry) => {
                         if (isFirstTry) {
-                            removeWrongNote(note.q);
-                            setSession({ ...session, solved: session.solved + 1 });
+                            removeWrongNote(noteId(note));
+                            setSession((current) => ({ ...current, solved: current.solved + 1 }));
                         }
                         return updateCoins(REWARD, { topic: note.topicId, unit: note.unit, count: isFirstTry ? 1 : 0 });
                     }}
@@ -82,10 +90,10 @@ const ReviewPage = () => {
                     </div>
                     <ul className={styles.list}>
                         {notes.map((note) => (
-                            <li key={note.q}>
+                            <li key={noteId(note)}>
                                 <small>{note.grade}학년 {note.label} · {note.date}</small>
                                 <p><MathText>{note.q}</MathText></p>
-                                <button onClick={() => removeWrongNote(note.q)}>지우기</button>
+                                <button onClick={() => removeWrongNote(noteId(note))}>지우기</button>
                             </li>
                         ))}
                     </ul>

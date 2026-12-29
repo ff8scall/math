@@ -5,6 +5,7 @@ import confetti from 'canvas-confetti';
 import { updateCoins } from '../../../utils/storage/storageManager';
 import PageHeader from '../../common/PageHeader';
 import { JsonLd, generateCourseSchema } from '../../seo/JsonLd';
+import { isSameAnswer } from '../../../utils/math/checkAnswer';
 import styles from './ShapeExplorer1st.module.css';
 
 const ShapeIcon = ({ type, color, size = "100%" }) => {
@@ -59,10 +60,11 @@ const ShapeExplorer1st = () => {
         square: { name: '네모', color: '#45B7D1' }
     };
 
+    // Only things that look flat: balls and boxes are solid shapes in grade 1
     const realWorldObjects = {
-        circle: ['⏰ 시계', '⚽ 공', '🍕 피자', '💿 CD'],
-        triangle: ['🔺 표지판', '⛺ 텐트', '🎪 서커스'],
-        square: ['🎲 주사위', '📦 상자', '🧊 얼음', '📱 핸드폰', '🚪 문', '📺 TV', '📖 책']
+        circle: ['🪙 동전', '🍽️ 접시', '🕒 시계'],
+        triangle: ['🔺 표지판', '📐 삼각자', '🍕 피자 조각'],
+        square: ['📓 공책', '🚪 문', '🟨 색종이']
     };
 
     const generateQuiz = () => {
@@ -131,7 +133,7 @@ const ShapeExplorer1st = () => {
         let isCorrect = false;
 
         if (quizData.type === 'count') {
-            isCorrect = parseInt(userAnswer) === quizData.answer;
+            isCorrect = isSameAnswer(userAnswer, quizData.answer);
         } else {
             isCorrect = userAnswer === quizData.answer;
         }
@@ -270,8 +272,8 @@ const ShapeExplorer1st = () => {
                         <h3>💡 알아두기</h3>
                         <ul>
                             <li><strong>동그라미</strong>는 둥그런 모양이에요.</li>
-                            <li><strong>세모</strong>는 뾰족한 곳이 3개 있어요.</li>
-                            <li><strong>네모</strong>는 네 개의 꼭짓점이 있어요.</li>
+                            <li><strong>세모</strong>는 뾰족한 부분이 3군데 있어요.</li>
+                            <li><strong>네모</strong>는 뾰족한 부분이 4군데 있어요.</li>
                         </ul>
                     </div>
                 </div>

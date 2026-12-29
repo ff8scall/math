@@ -28,7 +28,7 @@ const makeButtons = () => {
 const ClothesButton = ({ button }) => (
     <motion.svg layout width="46" height="46" viewBox="0 0 50 50" aria-hidden="true">
         {button.shape === 'circle' && <circle cx="25" cy="26" r="22" fill={COLORS[button.color]} />}
-        {button.shape === 'square' && <rect x="4" y="5" width="42" height="42" rx="4" fill={COLORS[button.color]} />}
+        {button.shape === 'square' && <rect x="4" y="5" width="42" height="42" fill={COLORS[button.color]} />}
         {button.shape === 'triangle' && <polygon points="25,-6 52,48 -2,48" fill={COLORS[button.color]} transform="translate(2.5 4) scale(0.9)" />}
         {HOLES[button.holes].map(([x, y]) => <circle key={`${x}-${y}`} cx={x} cy={y + (button.shape === 'triangle' ? 8 : 0)} r="3.2" fill="white" />)}
     </motion.svg>
@@ -40,6 +40,9 @@ const Sorting2nd = () => {
     const [counts, setCounts] = useState({});
     const [status, setStatus] = useState('counting'); // 'counting' | 'wrong' | 'right'
 
+    const [paidRules, setPaidRules] = useState([]); // rules that already gave coins for these buttons
+    const [isPaid, setIsPaid] = useState(false);
+
     const choose = (next) => {
         setRule(next);
         setCounts({});
@@ -48,6 +51,7 @@ const Sorting2nd = () => {
 
     const restart = () => {
         setButtons(makeButtons());
+        setPaidRules([]);
         choose(null);
     };
 
@@ -61,7 +65,14 @@ const Sorting2nd = () => {
 
     const check = () => {
         const isRight = groups.every(({ name, items }) => (counts[name] ?? 0) === items.length);
-        if (isRight) updateCoins(10);
+        if (isRight) {
+            const isFirst = !paidRules.includes(rule);
+            if (isFirst) {
+                updateCoins(10);
+                setPaidRules([...paidRules, rule]);
+            }
+            setIsPaid(isFirst);
+        }
         setStatus(isRight ? 'right' : 'wrong');
     };
 
@@ -97,7 +108,7 @@ const Sorting2nd = () => {
                         <p className={styles.message} aria-live="polite">
                             {status === 'counting' && '빠뜨리거나 두 번 세지 않게 하나씩 세어 개수를 맞춰 보세요.'}
                             {status === 'wrong' && `수가 다른 곳이 있어요. 모두 더하면 ${buttons.length}개가 되어야 해요.`}
-                            {status === 'right' && `맞아요! +10 코인. ${groups.map((g) => g.items.length).join(' + ')} = ${buttons.length}`}
+                            {status === 'right' && `맞아요! ${isPaid ? '+10 코인. ' : ''}${groups.map((g) => g.items.length).join(' + ')} = ${buttons.length}`}
                         </p>
                         <div className={`${styles.row} ${styles.center}`} style={{ marginTop: 16 }}>
                             {status === 'right' ? <Button onClick={restart}>새 단추로 하기</Button> : <Button onClick={check}>확인하기</Button>}

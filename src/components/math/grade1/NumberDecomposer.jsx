@@ -14,11 +14,14 @@ const NumberDecomposer = () => {
     const [remaining, setRemaining] = useState(7);
     const [gatherStart, setGatherStart] = useState({ left: 0, right: 0 });
 
+    const [moves, setMoves] = useState([]);
+
     useEffect(() => {
         reset();
     }, [targetNumber, mode]);
 
     const reset = () => {
+        setMoves([]);
         if (mode === 'split') {
             setRemaining(targetNumber);
             setCounts({ left: 0, right: 0 });
@@ -51,6 +54,18 @@ const NumberDecomposer = () => {
                 setTimeout(() => confetti(), 500);
             }
         }
+    };
+
+    const play = (from, to) => {
+        if ((from === 'top' ? remaining : counts[from]) === 0) return;
+        moveBall(from, to);
+        setMoves(prev => [...prev, { from, to }]);
+    };
+
+    const undo = () => {
+        const { from, to } = moves[moves.length - 1];
+        moveBall(to, from);
+        setMoves(moves.slice(0, -1));
     };
 
     const { left, right } = mode === 'split' ? counts : gatherStart;
@@ -91,8 +106,8 @@ const NumberDecomposer = () => {
                 {/* Main Visual Zone */}
                 <div style={{ padding: '2rem', background: '#f8fafc', borderRadius: '24px', marginTop: '2rem' }}>
                     {/* Top Box (Parent) */}
-                    <div className={styles.box} onClick={() => mode === 'gather' && (counts.left > 0 ? moveBall('left', 'top') : moveBall('right', 'top'))}>
-                        <div className={styles.boxLabel}>전체 구슬 (사과)</div>
+                    <div className={styles.box} onClick={() => mode === 'gather' && (counts.left > 0 ? play('left', 'top') : play('right', 'top'))}>
+                        <div className={styles.boxLabel}>전체 구슬</div>
                         <AnimatePresence>
                             {Array.from({ length: remaining }).map((_, i) => (
                                 <motion.div 
@@ -108,13 +123,13 @@ const NumberDecomposer = () => {
                     </div>
 
                     <div className={styles.playZone} style={{ marginTop: '2rem' }}>
-                        <div className={styles.box} onClick={() => mode === 'split' ? moveBall('top', 'left') : moveBall('left', 'top')}>
+                        <div className={styles.box} onClick={() => mode === 'split' ? play('top', 'left') : play('left', 'top')}>
                             <div className={styles.boxLabel}>왼쪽 친구</div>
                             {Array.from({ length: counts.left }).map((_, i) => (
                                 <motion.div key={`l-${i}`} className={styles.ball} layoutId={`l-ball-${i}`} />
                             ))}
                         </div>
-                        <div className={styles.box} onClick={() => mode === 'split' ? moveBall('top', 'right') : moveBall('right', 'top')}>
+                        <div className={styles.box} onClick={() => mode === 'split' ? play('top', 'right') : play('right', 'top')}>
                             <div className={styles.boxLabel}>오른쪽 친구</div>
                             {Array.from({ length: counts.right }).map((_, i) => (
                                 <motion.div key={`r-${i}`} className={styles.ball} layoutId={`r-ball-${i}`} />
@@ -123,22 +138,27 @@ const NumberDecomposer = () => {
                     </div>
                 </div>
 
+                <div style={{ textAlign: 'center', marginTop: '1rem' }}>
+                    <Button onClick={undo} disabled={moves.length === 0} variant="outline">↩️ 하나 되돌리기</Button>
+                </div>
+
                 <div className={styles.explanation}>
                     {mode === 'split' 
-                        ? `💡 전체 ${targetNumber}개를 두 친구에게 클릭해서 나누어 주세요! 어떻게 나눌 수 있을까요?`
-                        : `💡 두 친구의 사과를 클릭해서 전체 주머니로 모아보세요! 모두 몇 개가 될까요?`
+                        ? `💡 두 친구 칸을 눌러 구슬 ${targetNumber}개를 나누어 주세요. 어떻게 나눌 수 있을까요?`
+                        : `💡 두 친구의 구슬을 눌러 한곳에 모아 보세요. 모두 몇 개가 될까요?`
                     }
                 </div>
 
                 <div className={styles.controls}>
                     <label style={{ display: 'block', marginBottom: '1rem', fontWeight: 'bold' }}>연습할 숫자 선택</label>
-                    <div style={{ display: 'flex', gap: '10px', justifyContent: 'center' }}>
-                        {[5, 6, 7, 8, 9, 10].map(n => (
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', justifyContent: 'center' }}>
+                        {[2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => (
                             <Button 
                                 key={n} 
                                 onClick={() => n === targetNumber ? reset() : setTargetNumber(n)} 
                                 variant={targetNumber === n ? 'accent' : 'outline'}
                                 size="small"
+                                style={{ minWidth: 48, minHeight: 48 }}
                             >
                                 {n}
                             </Button>

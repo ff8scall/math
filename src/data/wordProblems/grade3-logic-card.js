@@ -59,7 +59,9 @@ export const grade3LogicCardTemplates = [
     skill: '찢어진 종이의 숫자 찾기',
     generate: ({ rand }) => {
       const num1 = rand.int(500, 799);
-      const diff = rand.int(150, 299);
+      // A difference ending in 0 or 5 gives both candidates the same last digit
+      let diff;
+      do { diff = rand.int(150, 299); } while (diff % 5 === 0);
       const num2 = num1 - diff;
       return {
         q: `세 자리 수가 적힌 종이 2장 중 한 장이\n찢어져서 일의 자리 숫자만 보입니다.\n두 수의 차가 ${diff}일 때,\n찢어진 종이에 적힌 세 자리 수를 구하세요.\n(보이는 종이: ${num1}, 찢어진 종이의 끝자리: ${num2 % 10})`,
@@ -142,7 +144,7 @@ export const grade3LogicCardTemplates = [
         return {
           q: `나 = 가 - ${diff},\n가 + 나 = ${sum}\n일 때 가와 나의 값을 구하세요. (정답 예: 400, 257)`,
           ans: `${v1},${v2}`,
-          hint: '나를 (가 - ${diff})로 생각해서 합계 식에 넣어보세요.',
+          hint: `더하는 식의 나 자리에 가 - ${diff}를 넣어보세요.`,
           exp: `[풀이 과정]\n1. 대입식: 가 + (가 - ${diff}) = ${sum}\n2. 정리: 2 × 가 = ${sum} + ${diff} = ${sum + diff}\n3. 계산: 가 = ${v1}, 나 = ${v1} - ${diff} = ${v2}\n따라서 가=${v1}, 나=${v2}입니다.`,
           equation: `${v1},${v2}`,
           answerType: 'multi'
@@ -205,7 +207,7 @@ export const grade3LogicCardTemplates = [
       return {
         q: `□는 십의 자리와 일의 자리가 같은 세 자리 수입니다.\n${base} + □ 가 ${target}에\n가장 가깝게 될 때 □를 구하세요.`,
         ans: String(bestVal),
-        hint: '먼저 target에서 base를 뺀 값을 구하고, 그 값에 가장 가까운 "XXY" 형태의 수를 찾아보세요.',
+        hint: `먼저 ${target}에서 ${base}를 뺀 값을 구하고, 십의 자리와 일의 자리가 같은 수 중에서 그 값에 가장 가까운 수를 찾아보세요.`,
         exp: `[풀이 과정]\n1. 목표 차이: ${target} - ${base} = ${diff}\n2. 조건: 십의 자리와 일의 자리가 같은 세 자리 수 중 ${diff}에 가장 가까운 수\n3. 결과: ${bestVal}입니다.`,
         equation: `${bestVal}`,
         answerType: 'number'

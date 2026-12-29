@@ -4,6 +4,7 @@ import Button from '../../common/Button';
 import PageHeader from '../../common/PageHeader';
 import confetti from 'canvas-confetti';
 import { updateCoins } from '../../../utils/storage/storageManager';
+import { recordLessonMiss } from '../../../utils/storage/lessonMiss';
 import { isSameAnswer } from '../../../utils/math/checkAnswer';
 import { fixNumberParticles } from '../../../utils/math/particles';
 import { JsonLd, generateCourseSchema } from '../../seo/JsonLd';
@@ -146,6 +147,7 @@ const LargeNumbers4th = () => {
             timerRef.current = setTimeout(generateQuiz, 2000);
         } else {
             setFeedback('incorrect');
+            recordLessonMiss(quizData, quizData.type === 'read' ? null : quizData);
         }
     };
 
@@ -233,7 +235,7 @@ const LargeNumbers4th = () => {
                             <div className={styles.buttons}>
                                 <Button onClick={checkAnswer} disabled={!userAnswer || feedback === 'correct'} fullWidth size="large" variant="primary">제출하기</Button>
                                 {!showAnswer && feedback !== 'correct' && (
-                                    <Button onClick={() => { setShowAnswer(true); setFeedback('skipped'); }} variant="ghost" fullWidth size="medium">💡 잘 모르겠어요</Button>
+                                    <Button onClick={() => { setShowAnswer(true); setFeedback('skipped'); recordLessonMiss(quizData, quizData.type === 'read' ? null : quizData); }} variant="ghost" fullWidth size="medium">💡 잘 모르겠어요</Button>
                                 )}
                             </div>
 

@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import Button from '../../common/Button';
 import confetti from 'canvas-confetti';
 import { updateCoins } from '../../../utils/storage/storageManager';
+import { recordLessonMiss } from '../../../utils/storage/lessonMiss';
 import { fixNumberParticles } from '../../../utils/math/particles';
 import { JsonLd, generateCourseSchema } from '../../seo/JsonLd';
 import PageHeader from '../../common/PageHeader';
@@ -90,6 +91,7 @@ const MultiDiv4th = () => {
             timerRef.current = setTimeout(generateQuiz, 2000);
         } else {
             setFeedback('incorrect');
+            recordLessonMiss(quizData);
         }
     };
 
@@ -187,7 +189,7 @@ const MultiDiv4th = () => {
                             <div className={styles.buttons}>
                                 <Button onClick={checkAnswer} disabled={!userAnswer || feedback === 'correct'} fullWidth size="large" variant="primary">제출하기</Button>
                                 {!showAnswer && feedback !== 'correct' && (
-                                    <Button onClick={() => { setShowAnswer(true); setFeedback('skipped'); }} variant="ghost" fullWidth size="medium">💡 잘 모르겠어요</Button>
+                                    <Button onClick={() => { setShowAnswer(true); setFeedback('skipped'); recordLessonMiss(quizData); }} variant="ghost" fullWidth size="medium">💡 잘 모르겠어요</Button>
                                 )}
                             </div>
 

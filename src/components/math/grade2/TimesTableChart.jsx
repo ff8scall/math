@@ -5,7 +5,7 @@ import { rand } from '../../../utils/math/problemUtils';
 import sheet from '../WorksheetGenerator.module.css';
 import styles from './TimesTableChart.module.css';
 
-const TABLES = [2, 3, 4, 5, 6, 7, 8, 9];
+const TABLES = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 const STEPS = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 const MODES = [
     { id: 'full', label: '답이 모두 있는 표', blanks: 0 },

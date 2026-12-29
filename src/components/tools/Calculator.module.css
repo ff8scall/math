@@ -1,0 +1,179 @@
+.inputs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.inputs label {
+    display: grid;
+    gap: 6px;
+    font-weight: 700;
+}
+
+.inputs input,
+.fraction input {
+    width: 100%;
+    min-width: 0;
+    padding: 10px 4px;
+    border: 2px solid #b6bcc6;
+    border-radius: 12px;
+    background: white;
+    color: #202124;
+    font: inherit;
+    font-size: 1.5rem;
+    font-weight: 700;
+    text-align: center;
+}
+
+.inputs input::placeholder,
+.fraction input::placeholder {
+    color: #70757a;
+    font-size: 0.85rem;
+    font-weight: 400;
+}
+
+.inputs input:focus,
+.fraction input:focus {
+    border-color: #1a56b0;
+    outline: 2px solid #aecbfa;
+}
+
+.expression {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+}
+
+/* The whole number stands left of the fraction */
+.fraction {
+    display: grid;
+    grid-template-columns: 76px 86px;
+    gap: 14px 8px;
+    align-items: center;
+    background: linear-gradient(#202124, #202124) right center / 86px 3px no-repeat;
+}
+
+.fraction input:first-child {
+    grid-row: 1 / 3;
+}
+
+.ops {
+    display: grid;
+    grid-template-columns: repeat(2, 48px);
+    gap: 8px;
+}
+
+.ops button {
+    font-size: 1.4rem;
+}
+
+.examples {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 16px 0;
+}
+
+.answers {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 0 0 16px;
+}
+
+.answers div {
+    padding: 14px;
+    background: #e8f0fe;
+    border-radius: 16px;
+    text-align: center;
+}
+
+.answers dd {
+    margin: 0;
+    color: #1a56b0;
+    font-size: 2rem;
+    font-weight: 800;
+    overflow-wrap: anywhere;
+}
+
+.bigAnswer {
+    padding: 18px 12px;
+    background: #e8f0fe;
+    border-radius: 16px;
+    color: #174ea6;
+    font-size: 1.6rem;
+    font-weight: 800;
+    text-align: center;
+}
+
+.step {
+    margin-top: 16px;
+    padding: 16px;
+    background: #f6f9fc;
+    border-radius: 16px;
+    word-break: keep-all;
+}
+
+.step h2 {
+    margin-bottom: 10px;
+    font-size: 1.15rem;
+}
+
+.step p + p {
+    margin-top: 8px;
+}
+
+.step ol {
+    display: grid;
+    gap: 12px;
+    margin: 0;
+    padding-left: 1.4rem;
+}
+
+.step li strong {
+    display: block;
+}
+
+.note {
+    margin-top: 10px;
+    color: #5f6368;
+}
+
+.numbers {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+}
+
+.numbers strong {
+    padding: 0 8px;
+    background: #ffe082;
+    border-radius: 8px;
+}
+
+.ladder {
+    margin-bottom: 12px;
+    border-collapse: collapse;
+    font-size: 1.2rem;
+    text-align: center;
+}
+
+.ladder th,
+.ladder td {
+    min-width: 52px;
+    padding: 6px 12px;
+}
+
+.ladder tr:not(.last) td {
+    border-bottom: 2px solid #37474f;
+}
+
+.ladder tr:not(.last) td:nth-child(2) {
+    border-left: 2px solid #37474f;
+}
+
+.common {
+    color: #1a56b0;
+}

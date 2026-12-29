@@ -3,10 +3,15 @@ import { motion, AnimatePresence } from 'framer-motion';
 import Button from '../common/Button';
 import PageHeader from '../common/PageHeader';
 import { JsonLd, generateCourseSchema } from '../seo/JsonLd';
+import { isSameAnswer } from '../../utils/math/checkAnswer';
 import styles from './SubtractionWithBorrow.module.css';
 import confetti from 'canvas-confetti';
 
 import { updateCoins } from '../../utils/storage/storageManager';
+
+const randomInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+
+const needsBorrow = (m, s) => m % 10 < s % 10 || m % 100 < s % 100;
 
 const SubtractionWithBorrow = () => {
     // Mode
@@ -58,15 +63,16 @@ const SubtractionWithBorrow = () => {
         clearTimeout(nextTimer.current);
         let m, s;
         if (level === 'zero-middle') {
-            m = (Math.floor(Math.random() * 8) + 1) * 100 + (Math.floor(Math.random() * 9) + 1); // e.g. 405
-            s = Math.floor(Math.random() * (m - 50)) + 50;
-            if (s % 10 < m % 10 && s + 5 < m) s += 5; // Force borrow if possible
+            m = randomInt(2, 9) * 100 + randomInt(1, 8); // e.g. 405
+            do { s = randomInt(100, m - 1); } while (s % 10 <= m % 10); // always borrows for the ones
         } else if (level === 'full-hundreds') {
             m = (Math.floor(Math.random() * 8) + 2) * 100; // 200, 300...
             s = Math.floor(Math.random() * (m - 100)) + 55;
         } else {
-            m = Math.floor(Math.random() * 800) + 200; // 200~999
-            s = Math.floor(Math.random() * (m - 50)) + 50;
+            do {
+                m = randomInt(200, 999);
+                s = randomInt(100, m - 1);
+            } while (!needsBorrow(m, s));
         }
 
         setChoiceData({ m, s });
@@ -82,7 +88,7 @@ const SubtractionWithBorrow = () => {
     const checkAnswer = () => {
         if (!choiceData || feedback === 'correct') return;
         const correct = choiceData.m - choiceData.s;
-        if (parseInt(userResponse) === correct) {
+        if (isSameAnswer(userResponse, correct)) {
             setFeedback('correct');
             confetti();
             updateCoins(15);

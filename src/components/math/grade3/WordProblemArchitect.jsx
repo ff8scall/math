@@ -6,13 +6,15 @@ import { JsonLd, generateCourseSchema } from '../../seo/JsonLd';
 import styles from './WordProblemArchitect.module.css';
 import confetti from 'canvas-confetti';
 
-const WordProblemArchitect = () => {
-    const problems = [
-        { id: 1, text: "민수가 초콜릿을 15개 가지고 있습니다. 3명의 친구들에게 똑같이 나누어 준다면, 한 명당 몇 개씩 가질 수 있을까요?", numbers: [15, 3], op: "÷", ans: 5 },
-        { id: 2, text: "어항에 물고기가 8마리 살고 있습니다. 오늘 4마리를 더 사와서 넣었다면, 어항에는 모두 몇 마리의 물고기가 있을까요?", numbers: [8, 4], op: "+", ans: 12 },
-        { id: 3, text: "사과가 24개 있습니다. 한 봉지에 6개씩 담는다면, 모두 몇 봉지가 필요할까요?", numbers: [24, 6], op: "÷", ans: 4 }
-    ];
+const problems = [
+    { id: 1, text: "민수가 초콜릿을 15개 가지고 있습니다. 3명의 친구들에게 똑같이 나누어 준다면, 한 명당 몇 개씩 가질 수 있을까요?", numbers: [15, 3], op: "÷", ans: 5, unit: "개" },
+    { id: 2, text: "도서관에 동화책이 245권, 위인전이 178권 있습니다. 동화책과 위인전은 모두 몇 권일까요?", numbers: [245, 178], op: "+", ans: 423, unit: "권" },
+    { id: 3, text: "귤이 한 상자에 24개씩 들어 있습니다. 3상자에 들어 있는 귤은 모두 몇 개일까요?", numbers: [24, 3], op: "×", ans: 72, unit: "개" },
+    { id: 4, text: "색종이가 320장 있었습니다. 그중에서 145장을 썼다면, 남은 색종이는 몇 장일까요?", numbers: [320, 145], op: "-", ans: 175, unit: "장" },
+    { id: 5, text: "사과가 24개 있습니다. 한 봉지에 6개씩 담는다면, 모두 몇 봉지가 필요할까요?", numbers: [24, 6], op: "÷", ans: 4, unit: "봉지" }
+];
 
+const WordProblemArchitect = () => {
     const [currentIdx, setCurrentIdx] = useState(0);
     const [extracted, setExtracted] = useState([]);
     const [equation, setEquation] = useState([]);
@@ -44,7 +46,7 @@ const WordProblemArchitect = () => {
         const expected = `${problem.numbers[0]}${problem.op}${problem.numbers[1]}`;
         const reverseExpected = `${problem.numbers[1]}${problem.op}${problem.numbers[0]}`;
 
-        const isCorrect = eqString === expected || (problem.op === '+' && eqString === reverseExpected);
+        const isCorrect = eqString === expected || (['+', '×'].includes(problem.op) && eqString === reverseExpected);
 
         if (isCorrect) {
             setFeedback('correct');
@@ -131,6 +133,7 @@ const WordProblemArchitect = () => {
                         <div className={styles.feedbackBox}>
                             <h2 className={styles.correct}>🎉 완벽한 설계입니다!</h2>
                             <p>문제의 상황을 정확한 식으로 만들어냈어요.</p>
+                            <p><strong>{problem.numbers[0]} {problem.op} {problem.numbers[1]} = {problem.ans}</strong>, 답은 <strong>{problem.ans}{problem.unit}</strong>예요.</p>
                             <Button onClick={nextProblem} variant="primary" size="large" style={{ marginTop: '1rem' }}>다음 문제 설계하기</Button>
                         </div>
                     ) : (

@@ -1,0 +1,100 @@
+/* Every meaning also has a line, a label or a shade of grey, so colour is never needed */
+.scene {
+    width: min(var(--px), 100%);
+    margin: 0 auto;
+}
+
+.svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+}
+
+.sweep {
+    touch-action: none;
+}
+
+.line,
+.thin,
+.bold,
+.dash,
+.help {
+    stroke: #333;
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    fill: none;
+}
+
+.thin {
+    stroke: #8b9099;
+    stroke-width: 0.8;
+}
+
+.bold {
+    stroke-width: 3;
+}
+
+.dash {
+    stroke-dasharray: 5 4;
+}
+
+.help {
+    stroke: var(--route, #c2410c);
+    stroke-width: 2.2;
+    stroke-dasharray: 6 4;
+}
+
+.fill-none { fill: none; }
+.fill-white { fill: white; }
+.fill-soft { fill: var(--soft, #cfe0fb); }
+.fill-mark { fill: var(--mark, #3b7adf); }
+.fill-dark { fill: #333; }
+.fill-a { fill: var(--a, #f7c873); }
+.fill-b { fill: var(--b, #9fd3b4); }
+.fill-c { fill: var(--c, #f2b5b0); }
+.fill-d { fill: var(--d, #c9bdf0); }
+
+.text {
+    pointer-events: none; /* a number on a square must not block the tap */
+    dominant-baseline: central;
+    fill: #202124;
+    font-family: var(--font-body);
+}
+
+.strong {
+    font-weight: 700;
+}
+
+.helpText {
+    fill: var(--route, #a33a00);
+    font-weight: 700;
+}
+
+.overlay {
+    pointer-events: none;
+}
+
+.tappable {
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+.sweep .tappable {
+    touch-action: none;
+}
+
+.tappable:hover {
+    stroke: #1a56b0;
+    stroke-width: 2;
+}
+
+.tappable:focus {
+    outline: none;
+}
+
+.tappable:focus-visible {
+    stroke: #d93025;
+    stroke-width: 3;
+}

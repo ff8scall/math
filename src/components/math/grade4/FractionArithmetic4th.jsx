@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import Button from '../../common/Button';
 import confetti from 'canvas-confetti';
 import { updateCoins } from '../../../utils/storage/storageManager';
+import { recordLessonMiss } from '../../../utils/storage/lessonMiss';
 import { isSameAnswer } from '../../../utils/math/checkAnswer';
 import { JsonLd, generateCourseSchema } from '../../seo/JsonLd';
 import PageHeader from '../../common/PageHeader';
@@ -71,6 +72,13 @@ const FractionArithmetic4th = () => {
             setTimeout(generateQuiz, 2000);
         } else {
             setFeedback('incorrect');
+            const { type, d, n1, n2, ans } = quizData;
+            const text = type === 'add' ? `${n1}/${d} + ${n2}/${d}` : `1 - ${n2}/${d}`;
+            recordLessonMiss(quizData, {
+                question: `${text} = ?`,
+                answer: `${ans.n}/${ans.d}`,
+                explanation: type === 'add' ? `분모는 그대로 두고 분자끼리 더해요. ${text} = ${ans.n}/${ans.d}` : `1을 ${d}/${d}로 바꾸어 빼요. ${d}/${d} - ${n2}/${d} = ${ans.n}/${ans.d}`,
+            });
         }
     };
 

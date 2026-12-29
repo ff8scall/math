@@ -4,15 +4,15 @@
 
 export const grade2BasicTemplates = [
   {
-    id: 'g2-three-digit-sum',
+    id: 'g2-two-digit-sum',
     grade: 2,
     unit: 'basic',
     difficulty: 'basic',
-    tags: ['addition', 'three-digit'],
-    skill: '세 자리 수 덧셈',
+    tags: ['addition', 'two-digit'],
+    skill: '두 자리 수 덧셈',
     generate: ({ rand }) => {
-      const n1 = rand.int(100, 299);
-      const n2 = rand.int(100, 299);
+      const n1 = rand.int(15, 89);
+      const n2 = rand.int(15, 89);
       return {
         q: `어제 박물관에 방문한 사람은 ${n1}명이고, 오늘은 ${n2}명이 방문했습니다. 어제와 오늘 방문한 사람은 모두 몇 명인가요?`,
         ans: String(n1 + n2),
@@ -34,10 +34,10 @@ export const grade2BasicTemplates = [
       const cm = rand.int(10, 59);
       const addCm = rand.int(20, 59);
       return {
-        q: `연필 한 자루의 길이는 ${cm}cm이고, 다른 연필의 길이는 ${addCm}cm입니다. 두 연필을 일자로 이어 붙이면 전체 길이는 몇 cm가 될까요?`,
+        q: `노란 끈의 길이는 ${cm}cm이고, 빨간 끈의 길이는 ${addCm}cm입니다. 두 끈을 겹치지 않게 이어 붙이면 전체 길이는 몇 cm가 될까요?`,
         ans: String(cm + addCm),
-        hint: '두 연필의 길이를 더해보세요.',
-        exp: `[풀이 과정]\n1. 첫 번째 연필: ${cm}cm\n2. 두 번째 연필: ${addCm}cm\n3. 식: ${cm} + ${addCm} = ${cm + addCm}\n따라서 전체 길이는 ${cm + addCm}cm입니다.`,
+        hint: '두 끈의 길이를 더해보세요.',
+        exp: `[풀이 과정]\n1. 노란 끈: ${cm}cm\n2. 빨간 끈: ${addCm}cm\n3. 식: ${cm} + ${addCm} = ${cm + addCm}\n따라서 전체 길이는 ${cm + addCm}cm입니다.`,
         equation: `${cm}+${addCm}`,
         answerType: 'number'
       };
@@ -57,7 +57,7 @@ export const grade2BasicTemplates = [
       return {
         q: `한 봉지에 ${item}가 ${perBag}개씩 들어 있습니다. 이런 봉지가 ${bags}봉지 있다면 ${item}는 모두 몇 개인가요?`,
         ans: String(perBag * bags),
-        hint: '봉지 수 × 한 봉지에 들어있는 개수를 계산해보세요.',
+        hint: '한 봉지의 개수 × 봉지 수를 계산해보세요.',
         exp: `[풀이 과정]\n1. 한 봉지: ${perBag}개\n2. 봉지 수: ${bags}봉지\n3. 식: ${perBag} × ${bags} = ${perBag * bags}\n따라서 모두 ${perBag * bags}개입니다.`,
         equation: `${perBag}×${bags}`,
         answerType: 'number'

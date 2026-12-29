@@ -68,7 +68,8 @@ export const conceptTopics = {
                         ['양동이', '컵', '많이 담을 수 있어요', '적게 담을 수 있어요'],
                     ]);
                     const [ans, other, word] = rand.bool() ? [big, small, more] : [small, big, less];
-                    return { q: `${join(big, '과')} ${small} 중에서 어느 것이 더 ${word}?`, ans, choices: [big, small], exp: `${join(ans, '이')} ${other}보다 더 ${word}.` };
+                    const isAmount = word.includes('담을');
+                    return { q: `${join(big, '과')} ${small} 중에서 ${isAmount ? '어느 것에 더 많이 담을 수 있나요' : `어느 것이 더 ${word}`}?`, ans: isAmount ? big : ans, choices: [big, small], exp: isAmount ? `${big}에 ${small}보다 더 많이 담을 수 있어요.` : `${join(ans, '이')} ${other}보다 더 ${word}.` };
                 },
                 () => {
                     const lengths = rand.uniqueInts(3, 10, 3);
@@ -102,7 +103,7 @@ export const conceptTopics = {
             generate: ask(
                 () => {
                     const [name, shape] = rand.pick([
-                        ['주사위', 0], ['선물 상자', 0], ['벽돌', 0], ['음료수 캔', 1], ['두루마리 휴지', 1], ['풀', 1], ['축구공', 2], ['구슬', 2], ['테니스공', 2],
+                        ['주사위', 0], ['선물 상자', 0], ['벽돌', 0], ['음료수 캔', 1], ['두루마리 휴지', 1], ['딱풀', 1], ['축구공', 2], ['구슬', 2], ['테니스공', 2],
                     ]);
                     return { q: `${join(name, '은')} 어떤 모양인가요?`, ans: SOLIDS[shape], choices: SOLIDS, exp: `${join(name, '은')} ${SOLIDS[shape]}이에요.` };
                 },
@@ -159,7 +160,7 @@ export const conceptTopics = {
                     return { q: `긴 변이 ${a}cm, 짧은 변이 ${b}cm인 직사각형이 있어요. 네 변의 길이의 합은 몇 cm인가요?`, ans: 2 * (a + b), exp: `직사각형은 마주 보는 두 변의 길이가 같아요. ${a} + ${b} + ${a} + ${b} = ${2 * (a + b)}` };
                 },
                 () => {
-                    const side = rand.int(3, 25);
+                    const side = rand.int(3, 9);
                     return rand.bool()
                         ? { q: `한 변이 ${side}cm인 정사각형의 네 변의 길이의 합은 몇 cm인가요?`, ans: side * 4, exp: `정사각형은 네 변의 길이가 모두 같아요. ${side} × 4 = ${side * 4}` }
                         : { q: `네 변의 길이의 합이 ${side * 4}cm인 정사각형이 있어요. 한 변은 몇 cm인가요?`, ans: side, exp: `네 변의 길이가 모두 같으므로 ${side * 4} ÷ 4 = ${side}` };

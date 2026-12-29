@@ -35,7 +35,7 @@ export const grade6BasicTemplates = [
       const girls = rand.int(10, 18);
       const boys = total - girls;
       return {
-        q: `우리 반 학생 ${total}명 중 여학생이 ${girls}명입니다. 우리 반 남학생 수에 대한 여학생 수의 비를 구하세요. (정답 예 : 12:18)`,
+        q: `우리 반 학생 ${total}명 중 여학생이 ${girls}명입니다. 우리 반 남학생 수에 대한 여학생 수의 비를 구하세요. (정답 예 : 3:2)`,
         ans: `${girls}:${boys}`,
         hint: '남학생 수를 먼저 구한 다음 비를 나타내보세요.',
         exp: `[풀이 과정]\n1. 전체: ${total}명\n2. 여학생: ${girls}명\n3. 남학생: ${total} - ${girls} = ${boys}명\n4. 비: ${girls}:${boys}\n따라서 ${girls}:${boys}입니다.`,

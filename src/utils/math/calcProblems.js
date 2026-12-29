@@ -62,6 +62,7 @@ export const calcTopics = {
                 const a = rand.int(11, 88);
                 return add(a, until(() => rand.int(1, 88), (v) => ones(a) + ones(v) <= 9 && tens(a) + tens(v) <= 9));
             },
+            variants: [{ id: 'within-9', label: '합이 9까지인 덧셈', generate: () => { const total = rand.int(2, 9); const a = rand.int(0, total); return add(a, total - a); } }],
         },
         {
             id: 'subtraction',
@@ -76,14 +77,20 @@ export const calcTopics = {
                 const a = rand.int(21, 99);
                 return subtract(a, until(() => rand.int(10, a - 1), (v) => ones(v) <= ones(a)));
             },
+            variants: [{ id: 'within-9', label: '9까지의 수의 뺄셈', generate: () => { const a = rand.int(1, 9); return subtract(a, rand.int(0, a)); } }],
         },
         {
             id: 'three-numbers',
             label: '세 수의 계산',
-            levels: ['한 자리 수 안에서', '18까지의 수'],
+            levels: ['한 자리 수 안에서', '10을 만들어 더하기'],
             generate: (advanced) => {
-                const max = advanced ? 6 : 3;
-                const [a, b, c] = [rand.int(1, max), rand.int(1, max), rand.int(1, max)];
+                if (advanced) {
+                    // Two of the three numbers always make 10
+                    const pair = rand.int(1, 9);
+                    const parts = rand.shuffle([pair, 10 - pair, rand.int(1, 9)]);
+                    return { text: parts.join(' + '), ans: String(parts[0] + parts[1] + parts[2]) };
+                }
+                const [a, b, c] = [rand.int(1, 3), rand.int(1, 3), rand.int(1, 3)];
                 return rand.bool()
                     ? { text: `${a} + ${b} + ${c}`, ans: String(a + b + c) }
                     : { text: `${a + b + c} - ${b} - ${c}`, ans: String(a) };
@@ -157,6 +164,7 @@ export const calcTopics = {
                     ? divide(divisor, rand.int(11, 40), rand.int(1, divisor - 1))
                     : divide(divisor, rand.int(2, 9));
             },
+            variants: [{ id: 'two-digit', label: '몫이 두 자리 수, 나머지 없음', generate: () => { const divisor = rand.int(2, 9); return divide(divisor, rand.int(11, Math.floor(99 / divisor))); } }],
         },
     ],
     4: [

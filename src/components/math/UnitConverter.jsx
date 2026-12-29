@@ -3,8 +3,53 @@ import { motion, AnimatePresence } from 'framer-motion';
 import Button from '../common/Button';
 import confetti from 'canvas-confetti';
 import { updateCoins } from '../../utils/storage/storageManager';
+import { isSameAnswer } from '../../utils/math/checkAnswer';
 import PageHeader from '../common/PageHeader';
 import { JsonLd, generateCourseSchema } from '../seo/JsonLd';
+
+const randomInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+const pick = (list) => list[Math.floor(Math.random() * list.length)];
+
+const COMPARE_UNITS = [
+    { big: 'km', small: 'm', ratio: 1000, step: 50 },
+    { big: 'm', small: 'cm', ratio: 100, step: 5 },
+    { big: 'cm', small: 'mm', ratio: 10, step: 1 },
+];
+
+const makeCompareQuiz = () => {
+    const { big, small, ratio, step } = pick(COMPARE_UNITS);
+    const whole = randomInt(1, 5);
+    const rest = randomInt(1, ratio / step - 1) * step;
+    const total = whole * ratio + rest;
+    const other = total + pick([-1, 0, 1]) * randomInt(1, 3) * step;
+    const mixedText = `${whole}${big} ${rest}${small}`;
+    const otherText = `${other}${small}`;
+    const [a, b] = pick([[mixedText, otherText], [otherText, mixedText]]);
+    return {
+        type: 'compare',
+        question: `${a}와 ${b} 중 더 긴 것은 어느 것인가요? 길이가 같으면 '같음'을 골라요.`,
+        questionType: 'choice',
+        choices: [a, b, '같음'],
+        answer: total === other ? '같음' : (total > other ? mixedText : otherText),
+        hint: '같은 단위로 바꾸어 비교해 보세요.'
+    };
+};
+
+// The centimetres always need 1m to be changed into 100cm
+const makeSubtractionQuiz = () => {
+    const m1 = randomInt(3, 9);
+    const m2 = randomInt(1, m1 - 2);
+    const cm1 = randomInt(1, 12) * 5;
+    const cm2 = randomInt(cm1 / 5 + 1, 19) * 5;
+    return {
+        type: 'sub_borrow',
+        question: `${m1}m ${cm1}cm - ${m2}m ${cm2}cm = ?`,
+        questionType: 'two_parts',
+        answer: m1 - m2 - 1,
+        answerCm: 100 + cm1 - cm2,
+        hint: 'cm끼리 뺄 수 없으면 1m를 100cm로 바꿔서 빼요.'
+    };
+};
 
 const UnitConverter = () => {
     // Mode: 'explore' or 'practice'
@@ -12,6 +57,7 @@ const UnitConverter = () => {
 
     // Explore mode states
     const [cm, setCm] = useState(150);
+    const [meters, setMeters] = useState(1500);
 
     // Practice mode states
     const [quizData, setQuizData] = useState(null);
@@ -22,6 +68,8 @@ const UnitConverter = () => {
     const m = Math.floor(cm / 100);
     const remCm = cm % 100;
     const mm = cm * 10;
+    const km = Math.floor(meters / 1000);
+    const remM = meters % 1000;
 
     // Practice Mode Logic
     const generateQuiz = () => {
@@ -62,31 +110,9 @@ const UnitConverter = () => {
                 hint: '1km = 1000m'
             });
         } else if (type === 'compare') {
-            const options = [
-                { a: '2km', aVal: 2000, b: '1900m', bVal: 1900 },
-                { a: '1m 50cm', aVal: 150, b: '160cm', bVal: 160 },
-                { a: '3cm', aVal: 30, b: '35mm', bVal: 35 }
-            ];
-            const sel = options[Math.floor(Math.random() * options.length)];
-            setQuizData({
-                type,
-                question: `${sel.a}와 ${sel.b} 중 어느 것이 더 긴가요?`,
-                questionType: 'choice',
-                choices: [sel.a, sel.b, '같음'],
-                answer: sel.aVal > sel.bVal ? sel.a : (sel.aVal < sel.bVal ? sel.b : '같음'),
-                hint: '같은 단위로 바꾸어 비교해 보세요.'
-            });
+            setQuizData(makeCompareQuiz());
         } else {
-            const m1 = 5; const cm1 = 20;
-            const m2 = 2; const cm2 = 50;
-            setQuizData({
-                type: 'sub_borrow',
-                question: `${m1}m ${cm1}cm - ${m2}m ${cm2}cm = ?`,
-                questionType: 'two_parts',
-                answer: 2, // 2m
-                answerCm: 70, // 70cm
-                hint: '1m를 100cm로 바꿔서 빌려오세요.'
-            });
+            setQuizData(makeSubtractionQuiz());
         }
 
         setUserAnswer('');
@@ -107,11 +133,11 @@ const UnitConverter = () => {
         let isCorrect = false;
 
         if (quizData.questionType === 'two_parts') {
-            isCorrect = parseInt(userAnswer) === quizData.answer && parseInt(userAnswerCm) === quizData.answerCm;
+            isCorrect = isSameAnswer(userAnswer, quizData.answer) && isSameAnswer(userAnswerCm, quizData.answerCm);
         } else if (quizData.questionType === 'choice') {
             isCorrect = userAnswer === quizData.answer;
         } else {
-            isCorrect = parseInt(userAnswer) === quizData.answer;
+            isCorrect = isSameAnswer(userAnswer, quizData.answer);
         }
 
         if (isCorrect) {
@@ -180,7 +206,7 @@ const UnitConverter = () => {
                             <div style={{ backgroundColor: '#FFF9C4', padding: '20px', borderRadius: '15px' }}>
                                 <h3>미터(m)와 센티미터(cm)</h3>
                                 <div style={{ fontSize: '2rem', fontWeight: 'bold', color: '#333' }}>
-                                    {m} m {remCm} cm
+                                    {m > 0 && `${m} m `}{(remCm > 0 || m === 0) && `${remCm} cm`}
                                 </div>
                                 <p style={{ fontSize: '0.9rem', color: '#666' }}>100cm = 1m</p>
                             </div>
@@ -193,14 +219,33 @@ const UnitConverter = () => {
                                 <p style={{ fontSize: '0.9rem', color: '#666' }}>1cm = 10mm</p>
                             </div>
                         </div>
+
+                        <div style={{ backgroundColor: '#E8F5E9', padding: '20px', borderRadius: '15px' }}>
+                            <h3>킬로미터(km)와 미터(m)</h3>
+                            <div style={{ fontSize: '2rem', fontWeight: 'bold', color: '#333' }}>
+                                {meters} m = {km > 0 && `${km} km `}{remM > 0 && `${remM} m`}
+                            </div>
+                            <input
+                                type="range"
+                                min="1000"
+                                max="5000"
+                                step="100"
+                                value={meters}
+                                onChange={(e) => setMeters(Number(e.target.value))}
+                                aria-label="길의 길이(m)"
+                                style={{ width: '100%', height: '44px', cursor: 'pointer' }}
+                            />
+                            <p style={{ fontSize: '0.9rem', color: '#666' }}>1000m = 1km</p>
+                        </div>
                     </div>
 
                     <article style={{ marginTop: '40px', textAlign: 'left', lineHeight: '1.6', backgroundColor: '#E0F7FA', padding: '20px', borderRadius: '15px' }}>
                         <h3>💡 길이 박사님 노트</h3>
                         <ul>
-                            <li><strong>1mm (밀리미터)</strong>: 개미만큼 작은 길이. 자의 가장 작은 눈금 하나예요.</li>
+                            <li><strong>1mm (밀리미터)</strong>: 자에서 가장 작은 눈금 한 칸의 길이예요.</li>
                             <li><strong>1cm (센티미터)</strong>: 손톱 너비 정도. 10mm가 모여 1cm가 돼요.</li>
                             <li><strong>1m (미터)</strong>: 양팔을 벌린 길이 정도. 100cm가 모여 1m가 돼요.</li>
+                            <li><strong>1km (킬로미터)</strong>: 1000m가 모여 1km가 돼요. 마을과 마을 사이처럼 먼 거리를 나타낼 때 써요.</li>
                         </ul>
                     </article>
                 </>
@@ -281,7 +326,7 @@ const UnitConverter = () => {
                 </div>
             )}
 
-            <JsonLd data={generateCourseSchema("길이 단위 변환", "cm, m, mm 단위의 관계를 시각적으로 확인하고 변환 문제를 풉니다.")} />
+            <JsonLd data={generateCourseSchema("길이 단위 변환", "mm, cm, m, km 단위의 관계를 시각적으로 확인하고 변환 문제를 풉니다.")} />
         </div>
     );
 };

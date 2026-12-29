@@ -51,9 +51,11 @@ const BlockBuilder3D = () => {
     const [feedback, setFeedback] = useState(null);
 
     const handleGridClick = (r, c) => {
+        if (feedback === 'correct') return;
         const newGrid = [...grid.map(row => [...row])];
         newGrid[r][c] = (newGrid[r][c] + 1) % 4; // Max height 3, then reset to 0
         setGrid(newGrid);
+        setFeedback(null);
     };
 
     const getViews = (currentGrid) => {
@@ -96,6 +98,7 @@ const BlockBuilder3D = () => {
     };
 
     const checkAnswer = () => {
+        if (feedback === 'correct') return;
         const currentViews = getViews(grid);
         const isCorrect = 
             JSON.stringify(currentViews.top) === JSON.stringify(targetViews.top) &&
@@ -120,7 +123,7 @@ const BlockBuilder3D = () => {
             <div className={styles.intro}>
                 <h3 className={styles.subtitle}>위, 앞, 옆에서 본 모양을 통해 입체도형의 구조를 완벽하게 파악해봐요!</h3>
                 <div className={styles.nav}>
-                    <Button onClick={() => { setMode('explore'); setTargetViews(null); setGrid(initialGrid); }} variant={mode === 'explore' ? 'primary' : 'secondary'}>🔍 자유 조립</Button>
+                    <Button onClick={() => { setMode('explore'); setFeedback(null); setTargetViews(null); setGrid(initialGrid); }} variant={mode === 'explore' ? 'primary' : 'secondary'}>🔍 자유 조립</Button>
                     <Button onClick={generateChallenge} variant={mode === 'challenge' ? 'primary' : 'secondary'}>🎯 모양 맞추기 챌린지</Button>
                 </div>
             </div>
@@ -153,7 +156,7 @@ const BlockBuilder3D = () => {
                 </div>
 
                 <div className={styles.viewsArea}>
-                    <h3>{mode === 'challenge' ? '🎯 목표 모양' : '👀 실시간 투영 모양'}</h3>
+                    <h3>{mode === 'challenge' ? '🎯 목표 모양' : '👀 위, 앞, 옆에서 본 모양'}</h3>
                     <div className={styles.viewsContainer}>
                         <div className={styles.viewBox}>
                             <h4>위</h4>
@@ -198,13 +201,13 @@ const BlockBuilder3D = () => {
                             <AnimatePresence>
                                 {feedback === 'correct' && (
                                     <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className={styles.success}>
-                                        🎉 완벽해요! 투영도가 일치합니다! (+30 코인)
+                                        🎉 완벽해요! 세 방향에서 본 모양이 모두 같아요! (+30 코인)
                                         <Button onClick={generateChallenge} variant="primary" style={{ marginTop: '10px' }}>다음 챌린지 👉</Button>
                                     </motion.div>
                                 )}
                                 {feedback === 'incorrect' && (
                                     <motion.div initial={{ x: -10 }} animate={{ x: [0, -10, 10, 0] }} className={styles.error}>
-                                        모양이 다릅니다. 목표 모양을 다시 확인하고 블록을 수정해보세요!
+                                        모양이 다릅니다. 목표 모양을 다시 확인하고 쌓기나무를 고쳐 보세요!
                                     </motion.div>
                                 )}
                             </AnimatePresence>

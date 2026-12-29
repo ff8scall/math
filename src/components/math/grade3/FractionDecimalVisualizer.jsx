@@ -10,9 +10,8 @@ const FractionDecimalVisualizer = () => {
     const [currentValue, setCurrentValue] = useState(3);
     const [showLabels, setShowLabels] = useState(true);
 
-    const ratio = currentValue / divisions;
-    const isExact = (currentValue * 100) % divisions === 0; // otherwise two decimals are rounded
-    const decimal = ratio.toFixed(2).replace(/\.?0+$/, ''); // Clean zeros
+    // Grade 3 knows decimals with one place only, so they show up for tenths alone
+    const isTenths = divisions === 10;
 
     const handleLineClick = (e) => {
         const rect = e.currentTarget.getBoundingClientRect();
@@ -51,7 +50,7 @@ const FractionDecimalVisualizer = () => {
                             {showLabels && (i === 0 || i === divisions || divisions <= 10) && (
                                 <>
                                     <div className={`${styles.tickLabel} ${styles.fractionLabel}`}>
-                                        {i === 0 ? '0' : i === divisions ? '1' : `${i}/${divisions}`}
+                                        {i === 0 ? '0' : i === divisions ? '1' : <><span className={styles.tickNumerator}>{i}</span><span>{divisions}</span></>}
                                     </div>
                                     {divisions === 10 && i !== 0 && i !== divisions && (
                                         <div className={`${styles.tickLabel} ${styles.decimalLabel}`}>
@@ -115,27 +114,29 @@ const FractionDecimalVisualizer = () => {
                         </div>
                     </div>
                     
-                    <div className={styles.equals}>{isExact ? '=' : '≈'}</div>
+                    {isTenths && (
+                        <>
+                            <div className={styles.equals}>=</div>
 
-                    <div className={styles.valBox}>
-                        <span className={styles.valLabel}>소수로 표현하면?</span>
-                        <div className={styles.decimalBig}>
-                            {isExact ? '' : '약 '}{divisions === 10 ? (currentValue / 10).toFixed(1) : (currentValue / divisions).toFixed(2)}
-                        </div>
-                    </div>
+                            <div className={styles.valBox}>
+                                <span className={styles.valLabel}>소수로 표현하면?</span>
+                                <div className={styles.decimalBig}>{currentValue / 10}</div>
+                            </div>
+                        </>
+                    )}
                 </div>
 
                 <div className={styles.explanation}>
-                    {divisions === 10 ? (
+                    {isTenths ? (
                         <p>
                             전체 1을 똑같이 <strong>10칸</strong>으로 나눈 것 중의 <strong>{currentValue}칸</strong>은 
-                            분수로 쓰면 <strong>{currentValue}/10</strong>, 소수로 쓰면 <strong>{(currentValue/10).toFixed(1)}</strong>입니다. 
+                            분수로 쓰면 <strong>{currentValue}/10</strong>, 소수로 쓰면 <strong>{currentValue / 10}</strong>입니다. 
                             둘은 이름만 다를 뿐 수직선 위에서 같은 크기를 가리킨답니다!
                         </p>
                     ) : (
                         <p>
-                            전체를 {divisions}칸으로 나누었을 때의 {currentValue}칸입니다. 
-                            보통 소수는 전체를 <strong>10칸, 100칸</strong>으로 나누었을 때 사용하기 편리한 숫자예요.
+                            전체를 똑같이 {divisions}칸으로 나눈 것 중의 {currentValue}칸입니다. 
+                            전체를 똑같이 <strong>10칸</strong>으로 나누면 소수로도 나타낼 수 있어요.
                         </p>
                     )}
                 </div>

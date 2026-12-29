@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import PageHeader from '../../common/PageHeader';
+import MathText from '../../common/MathText';
 import Button from '../../common/Button';
 import { updateCoins } from '../../../utils/storage/storageManager';
 import confetti from 'canvas-confetti';
@@ -56,7 +57,7 @@ const RatioProportion6th = () => {
                     <motion.div key="ratio" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className={styles.card}>
                         <div className={styles.ratioMain}>
                             <div className={styles.numbers}><strong>{a}</strong> : <strong>{b}</strong></div>
-                            <p>비율: {a}/{b} ({isRounded && '약 '}{ratioValue})</p>
+                            <p>비율: <MathText>{`${a}/${b}`}</MathText> ({isRounded && '약 '}{ratioValue})</p>
                             <div className={styles.bars}>
                                 <div className={styles.barBox}><div className={styles.barA} style={{ height: `${(a / Math.max(a, b)) * 100}%` }}></div><span>비교하는 양 ({a})</span></div>
                                 <div className={styles.barBox}><div className={styles.barB} style={{ height: `${(b / Math.max(a, b)) * 100}%` }}></div><span>기준량 ({b})</span></div>
@@ -94,7 +95,7 @@ const RatioProportion6th = () => {
                                 <Button onClick={checkGame} size="large" fullWidth>정답 확인!</Button>
                             </div>
                             {gameFeedback === 'correct' && <div className={styles.success}>정답입니다! (+25 코인) <Button onClick={startNewGame}>다음 문제</Button></div>}
-                            {gameFeedback === 'incorrect' && <div className={styles.error}>조금 더 맞춰보세요!</div>}
+                            {gameFeedback === 'incorrect' && <div className={styles.error}>두 비의 비율이 같아야 해요. 목표 비의 두 수에 같은 수를 곱하거나 나누어 보세요.</div>}
                         </div>
                     </motion.div>
                 )}

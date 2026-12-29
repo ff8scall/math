@@ -18,7 +18,7 @@ export const grade3MultiplicationDivisionTemplates = [
       return {
         q: `한 ${ctx.container}에 ${ctx.item}가 ${perContainer}${ctx.unit}씩 들어 있습니다. 이런 ${ctx.container}가 ${containers}${ctx.container} 있다면 ${ctx.item}는 모두 몇 ${ctx.unit}인가요?`,
         ans: String(total),
-        hint: '한 ${ctx.container}에 든 개수와 ${ctx.container} 수를 곱해보세요.',
+        hint: `한 ${ctx.container}에 든 개수와 ${ctx.container} 수를 곱해보세요.`,
         exp: `[풀이 과정]\n1. 한 ${ctx.container}: ${perContainer}${ctx.unit}\n2. ${ctx.container} 수: ${containers}${ctx.container}\n3. 식: ${perContainer} × ${containers} = ${total}\n따라서 모두 ${total}${ctx.unit}입니다.`,
         equation: `${perContainer}*${containers}`,
         answerType: 'number'
@@ -31,17 +31,17 @@ export const grade3MultiplicationDivisionTemplates = [
     unit: 'multiplication-division',
     difficulty: 'basic',
     tags: ['multiplication', 'array'],
-    skill: '가로×세로 배열의 총개수 구하기',
+    skill: '줄지어 놓은 물건의 총개수 구하기',
     generate: ({ rand }) => {
       const rows = rand.int(4, 9);
       const cols = rand.int(3, 7);
       const total = rows * cols;
       return {
-        q: `의자를 가로 ${rows}줄, 세로 ${cols}줄로 배치했습니다. 의자는 모두 몇 개인가요?`,
+        q: `의자를 한 줄에 ${cols}개씩 ${rows}줄로 놓았습니다. 의자는 모두 몇 개인가요?`,
         ans: String(total),
-        hint: '가로 줄 수와 세로 줄 수를 곱해보세요.',
-        exp: `[풀이 과정]\n1. 가로: ${rows}줄\n2. 세로: ${cols}줄\n3. 식: ${rows} × ${cols} = ${total}\n따라서 의자는 모두 ${total}개입니다.`,
-        equation: `${rows}*${cols}`,
+        hint: '한 줄에 놓은 의자 수와 줄 수를 곱해보세요.',
+        exp: `[풀이 과정]\n1. 한 줄에 놓은 의자: ${cols}개\n2. 줄 수: ${rows}줄\n3. 식: ${cols} × ${rows} = ${total}\n따라서 의자는 모두 ${total}개입니다.`,
+        equation: `${cols}*${rows}`,
         answerType: 'number'
       };
     }
@@ -83,7 +83,7 @@ export const grade3MultiplicationDivisionTemplates = [
       return {
         q: `${ctx.item}가 ${total}${ctx.unit} 있습니다. 한 ${ctx.container}에 ${perContainer}${ctx.unit}씩 담는다면, 모두 몇 ${ctx.container}가 필요한가요?`,
         ans: String(containers),
-        hint: '전체 개수를 한 ${ctx.container}에 담는 개수로 나누어 보세요.',
+        hint: `전체 개수를 한 ${ctx.container}에 담는 개수로 나누어 보세요.`,
         exp: `[풀이 과정]\n1. 전체: ${total}${ctx.unit}\n2. 한 ${ctx.container}: ${perContainer}${ctx.unit}\n3. 식: ${total} ÷ ${perContainer} = ${containers}\n따라서 ${containers}${ctx.container}가 필요합니다.`,
         equation: `${total}/${perContainer}`,
         answerType: 'number'
@@ -193,7 +193,7 @@ export const grade3MultiplicationDivisionTemplates = [
       return {
         q: `□ 6 × ${multiplier} = ${result}\n일 때, □ 안에 들어갈 숫자를 구하세요.`,
         ans: String(digit),
-        hint: '결과값(${result})을 ${multiplier}로 나누어 보거나 수의 범위를 생각해보세요.',
+        hint: `계산 결과 ${result}을 ${multiplier}로 나누어 보세요.`,
         exp: `[풀이 과정]\n1. □6 = ${result} ÷ ${multiplier} = ${digit * 10 + 6}\n2. □자리에 있는 숫자는 ${digit}입니다.`,
         equation: `(${digit}6)*${multiplier}=${result}`,
         answerType: 'number'
@@ -215,7 +215,7 @@ export const grade3MultiplicationDivisionTemplates = [
       return {
         q: `${ctx.item}가 ${total}${ctx.unit} 있습니다. 한 ${ctx.container}에 ${perContainer}${ctx.unit}씩 담으려면 몇 ${ctx.container}가 필요한가요?`,
         ans: String(containers),
-        hint: '전체 개수를 한 ${ctx.container}에 담는 개수로 나누어 보세요.',
+        hint: `전체 개수를 한 ${ctx.container}에 담는 개수로 나누어 보세요.`,
         exp: `[풀이 과정]\n1. 전체: ${total}${ctx.unit}\n2. 한 ${ctx.container}: ${perContainer}${ctx.unit}\n3. 식: ${total} ÷ ${perContainer} = ${containers}\n따라서 ${containers}${ctx.container}가 필요합니다.`,
         equation: `${total}/${perContainer}`,
         answerType: 'number'
@@ -230,8 +230,8 @@ export const grade3MultiplicationDivisionTemplates = [
     tags: ['multiplication', 'place-value'],
     skill: '10이나 100을 곱하기',
     generate: ({ rand }) => {
-      const base = rand.int(3, 15);
       const multiplier = rand.pick([10, 100]);
+      const base = rand.int(3, multiplier === 100 ? 9 : 15);
       const result = base * multiplier;
       return {
         q: `${base}에 ${multiplier}을 곱하면 얼마인가요?`,
@@ -244,22 +244,26 @@ export const grade3MultiplicationDivisionTemplates = [
     }
   },
   {
-    id: 'g3-division-by-10-100',
+    id: 'g3-division-tens-by-one',
     grade: 3,
     unit: 'multiplication-division',
     difficulty: 'basic',
     tags: ['division', 'place-value'],
-    skill: '10이나 100으로 나누기',
+    skill: '(몇백몇십)÷(몇) 계산하기',
     generate: ({ rand }) => {
-      const multiplier = rand.pick([10, 100]);
-      const result = rand.int(3, 25);
-      const base = result * multiplier;
+      let divisor, tens;
+      do {
+        divisor = rand.int(2, 9);
+        tens = divisor * rand.int(2, 9);
+      } while (tens <= 10 || tens % 10 === 0);
+      const base = tens * 10;
+      const result = base / divisor;
       return {
-        q: `${base}을 ${multiplier}으로 나누면 얼마인가요?`,
+        q: `${base}을 ${divisor}로 나누면 얼마인가요?`,
         ans: String(result),
-        hint: '10으로 나누면 0 하나를, 100으로 나누면 0 두 개를 지우면 됩니다.',
-        exp: `[풀이 과정]\n식: ${base} ÷ ${multiplier} = ${result}\n따라서 정답은 ${result}입니다.`,
-        equation: `${base}/${multiplier}`,
+        hint: `${base}은 10이 ${tens}개인 수예요. ${tens} ÷ ${divisor}를 먼저 계산해 보세요.`,
+        exp: `[풀이 과정]\n1. ${base}은 10이 ${tens}개인 수\n2. ${tens} ÷ ${divisor} = ${tens / divisor}이므로 10이 ${tens / divisor}개\n3. 식: ${base} ÷ ${divisor} = ${result}\n따라서 정답은 ${result}입니다.`,
+        equation: `${base}/${divisor}`,
         answerType: 'number'
       };
     }

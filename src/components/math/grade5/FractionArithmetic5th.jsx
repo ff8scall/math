@@ -1,72 +1,41 @@
-import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import React, { useState } from 'react';
 import Button from '../../common/Button';
-import confetti from 'canvas-confetti';
-import { updateCoins } from '../../../utils/storage/storageManager';
+import MathText from '../../common/MathText';
+import FractionQuiz from '../FractionQuiz';
+import { add, gcd, lcm, show, subtract } from '../../../problems/numbers';
+import { fixNumberParticles } from '../../../utils/math/particles';
 import { JsonLd, generateCourseSchema } from '../../seo/JsonLd';
 import PageHeader from '../../common/PageHeader';
 import styles from './FractionArithmetic5th.module.css';
 
+const pick = (from, to) => from + Math.floor(Math.random() * (to - from + 1));
+// A fraction smaller than 1 in lowest terms
+const proper = (max) => {
+    let n, d;
+    do {
+        d = pick(2, max);
+        n = pick(1, d - 1);
+    } while (gcd(n, d) > 1);
+    return [n, d];
+};
+
+const makeQuestion = () => {
+    const isPlus = Math.random() < 0.5;
+    let a, b;
+    do {
+        [a, b] = [proper(8), proper(8)];
+        if (Math.random() < 0.4) a = [a[0] + a[1] * pick(1, 3), a[1]];
+        if (Math.random() < 0.4) b = [b[0] + b[1] * pick(1, 3), b[1]];
+    } while (a[1] === b[1] || (!isPlus && a[0] * b[1] <= b[0] * a[1]));
+    return {
+        text: `${show(a)} ${isPlus ? '+' : '-'} ${show(b)}`,
+        answer: (isPlus ? add : subtract)(a, b),
+        hint: fixNumberParticles(`분모를 ${lcm(a[1], b[1])}으로 통분하고 분자끼리 ${isPlus ? '더해' : '빼'} 보세요.`),
+    };
+};
+
 const FractionArithmetic5th = () => {
     const [mode, setMode] = useState('plus'); // plus, minus, quiz
-
-    // Quiz states
-    const [quizData, setQuizData] = useState(null);
-    const [userNum, setUserNum] = useState('');
-    const [userDen, setUserDen] = useState('');
-    const [feedback, setFeedback] = useState(null);
-
-    const getGCD = (a, b) => b ? getGCD(b, a % b) : a;
-    const getLCM = (a, b) => (a * b) / getGCD(a, b);
-
-    const generateQuiz = () => {
-        const type = Math.random() > 0.5 ? 'plus' : 'minus';
-        let d1, d2, n1, n2;
-        do {
-            d1 = [2, 3, 4, 5][Math.floor(Math.random() * 4)];
-            d2 = [2, 3, 4, 5].filter(d => d !== d1)[Math.floor(Math.random() * 3)];
-            n1 = Math.floor(Math.random() * (d1 - 1)) + 1;
-            n2 = Math.floor(Math.random() * (d2 - 1)) + 1;
-        } while (type === 'minus' && n1 * d2 === n2 * d1);
-
-        // Ensure positive result (n1/d1 > n2/d2)
-        if (type === 'minus' && n1 * d2 < n2 * d1) [n1, d1, n2, d2] = [n2, d2, n1, d1];
-
-        const commonDen = getLCM(d1, d2);
-        const targetNum = type === 'plus'
-            ? (n1 * (commonDen / d1)) + (n2 * (commonDen / d2))
-            : (n1 * (commonDen / d1)) - (n2 * (commonDen / d2));
-
-        const gcd = getGCD(targetNum, commonDen);
-
-        setQuizData({
-            type,
-            n1, d1, n2, d2,
-            ansNum: targetNum / gcd,
-            ansDen: commonDen / gcd,
-            commonDen
-        });
-        setUserNum('');
-        setUserDen('');
-        setFeedback(null);
-    };
-
-    useEffect(() => {
-        if (!quizData) generateQuiz();
-    }, []);
-
-    const checkAnswer = () => {
-        if (feedback === 'correct') return;
-        // A whole-number answer may be written without a denominator
-        if (parseInt(userNum) === quizData.ansNum && parseInt(userDen || '1') === quizData.ansDen) {
-            setFeedback('correct');
-            confetti();
-            updateCoins(5);
-            setTimeout(generateQuiz, 2500);
-        } else {
-            setFeedback('incorrect');
-        }
-    };
 
     return (
         <div className={styles.container}>
@@ -91,15 +60,15 @@ const FractionArithmetic5th = () => {
                             <p>예시: </p>
                             {mode === 'plus' ? (
                                 <div className={styles.expr}>
-                                    <span>1/2 + 1/3</span>
-                                    <span>= 3/6 + 2/6</span>
-                                    <span>= 5/6</span>
+                                    <span><MathText>{'1/2 + 1/3'}</MathText></span>
+                                    <span><MathText>{'= 3/6 + 2/6'}</MathText></span>
+                                    <span><MathText>{'= 5/6'}</MathText></span>
                                 </div>
                             ) : (
                                 <div className={styles.expr}>
-                                    <span>1/2 - 1/3</span>
-                                    <span>= 3/6 - 2/6</span>
-                                    <span>= 1/6</span>
+                                    <span><MathText>{'1/2 - 1/3'}</MathText></span>
+                                    <span><MathText>{'= 3/6 - 2/6'}</MathText></span>
+                                    <span><MathText>{'= 1/6'}</MathText></span>
                                 </div>
                             )}
                         </div>
@@ -108,35 +77,7 @@ const FractionArithmetic5th = () => {
             ) : (
                 <div className={styles.quizArea}>
                     <h2 className={styles.title}>분수 계산 퀴즈! 🎯</h2>
-                    {quizData && (
-                        <div className={styles.quizCard}>
-                            <div className={styles.problem}>
-                                <div className={styles.f}>
-                                    <span>{quizData.n1}</span>
-                                    <div className={styles.line}></div>
-                                    <span>{quizData.d1}</span>
-                                </div>
-                                <span className={styles.op}>{quizData.type === 'plus' ? '+' : '-'}</span>
-                                <div className={styles.f}>
-                                    <span>{quizData.n2}</span>
-                                    <div className={styles.line}></div>
-                                    <span>{quizData.d2}</span>
-                                </div>
-                                <span className={styles.op}>=</span>
-                                <div className={styles.answerInput}>
-                                    <input type="number" value={userNum} onChange={e => setUserNum(e.target.value)} placeholder="분자" />
-                                    <div className={styles.line}></div>
-                                    <input type="number" value={userDen} onChange={e => setUserDen(e.target.value)} placeholder="분모" />
-                                </div>
-                            </div>
-                            <Button onClick={checkAnswer} variant="primary" size="large" style={{ marginTop: '20px' }}>정답 확인</Button>
-
-                            <AnimatePresence>
-                                {feedback === 'correct' && <motion.p className={styles.correct}>정답입니다! 결과는 {quizData.ansNum}/{quizData.ansDen} 이에요! ✨</motion.p>}
-                                {feedback === 'incorrect' && <motion.p className={styles.incorrect}>다시 한 번 통분해 볼까요? (공통분모: {quizData.commonDen}) 기약분수로 나타냈는지도 확인해요!</motion.p>}
-                            </AnimatePresence>
-                        </div>
-                    )}
+                    <FractionQuiz makeQuestion={makeQuestion} coins={5} />
                 </div>
             )}
 

@@ -10,7 +10,7 @@
   },
   "scripts": {
     "dev": "vite",
-    "check": "node scripts/check-problems.js",
+    "check": "node scripts/check-all.js",
     "build": "npm run check && node scripts/generate-seo.js && vite build && vite build --ssr src/entry-server.jsx --outDir dist-ssr && node scripts/prerender.js",
     "lint": "eslint .",
     "index": "node scripts/generate-seo.js --submit",

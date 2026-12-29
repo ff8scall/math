@@ -94,7 +94,7 @@ const FractionVisualizer = () => {
                         key={`slice-${d}-${slice.index}`}
                         d={slice.path}
                         fill={slice.isActive ? '#FF9F43' : '#FFF'}
-                        stroke="#fff"
+                        stroke="#8b9099"
                         strokeWidth="3"
                         onClick={() => interactive && onClickSlice && onClickSlice(slice.index)}
                         whileHover={interactive ? { scale: 1.05, fill: slice.isActive ? '#FF9F43' : '#FFF9C4', cursor: 'pointer' } : {}}
@@ -126,7 +126,7 @@ const FractionVisualizer = () => {
                 <>
                     <h3 className={styles.title}>맛있는 분수 피자 🍕</h3>
                     <p className={styles.description}>
-                        피자를 <strong>{denominator}</strong>조각으로 나눈 것 중 <strong>{numerator}</strong>조각을 먹어요!
+                        피자를 똑같이 <strong>{denominator}</strong>조각으로 나눈 것 중 <strong>{numerator}</strong>조각을 먹어요!
                     </p>
                     <div className={styles.visualizerArea}>
                         {renderPizza(denominator, numerator, 300, true, handleSliceClick)}
@@ -189,7 +189,7 @@ const FractionVisualizer = () => {
                     <div style={{ backgroundColor: '#E3F2FD', padding: '20px', borderRadius: '10px', marginTop: '20px' }}>
                         <h4>꼭 기억하세요!</h4>
                         <ul style={{ margin: '10px 0 0 20px' }}>
-                            <li><strong>분모 (엄마):</strong> 아래에 있는 수. 전체를 몇 조각으로 나누었는지 알려줘요.</li>
+                            <li><strong>분모 (엄마):</strong> 아래에 있는 수. 전체를 똑같이 몇 조각으로 나누었는지 알려줘요.</li>
                             <li><strong>분자 (아들):</strong> 위에 있는 수. 그 중에서 내가 가진 조각의 수예요.</li>
                         </ul>
                     </div>

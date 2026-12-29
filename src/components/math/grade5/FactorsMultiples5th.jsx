@@ -113,8 +113,9 @@ const FactorsMultiples5th = () => {
                                 </div>
                              </div>
                              <div className={styles.results}>
-                                <p>최대공약수(GCD): <strong>{gcd}</strong></p>
-                                <p>최소공배수(LCM): <strong>{lcm}</strong></p>
+                                <p>최대공약수: <strong>{gcd}</strong></p>
+                                <p>두 수의 공배수: {[1, 2, 3, 4].map((k) => lcm * k).join(', ')}, …</p>
+                                <p>최소공배수: <strong>{lcm}</strong> (공배수는 모두 최소공배수의 배수예요.)</p>
                              </div>
                         </motion.div>
                     )}

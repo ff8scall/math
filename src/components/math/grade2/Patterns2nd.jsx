@@ -31,15 +31,16 @@ const Patterns2nd = () => {
       setCurrentPattern(pattern);
       setAnswer(isPlus ? start + step * 4 : start - step * 4);
     } else {
-      // 도형 패턴: 회전 (90도씩)
-      const shapes = ['▲', '▶', '▼', '◀'];
+      // Quarter turns either way, or a group that repeats at least twice
+      const turns = ['▲', '▶', '▼', '◀'];
+      if (Math.random() > 0.5) turns.reverse();
       const startIndex = Math.floor(Math.random() * 4);
-      const pattern = [];
-      for (let i = 0; i < 4; i++) {
-        pattern.push(shapes[(startIndex + i) % 4]);
-      }
-      setCurrentPattern(pattern);
-      setAnswer(shapes[(startIndex + 4) % 4]);
+      const [a, b, c, d] = turns.map((_, i) => turns[(startIndex + i) % 4]);
+      const units = [[a, b], [a, a, b], [a, b, b], [a, b, c], [a, b, c, d]];
+      const unit = units[Math.floor(Math.random() * units.length)];
+      const length = (unit.length === 4 ? 4 : unit.length * 2) + Math.floor(Math.random() * unit.length);
+      setCurrentPattern(Array.from({ length }, (_, i) => unit[i % unit.length]));
+      setAnswer(unit[length % unit.length]);
     }
 
     setUserInput('');
@@ -101,7 +102,7 @@ const Patterns2nd = () => {
               </motion.div>
             ))}
             <motion.div 
-              className={`${mode === 'number' ? styles.numberItem : styles.shapeItem} styles.emptySlot`}
+              className={`${mode === 'number' ? styles.numberItem : styles.shapeItem} ${styles.emptySlot}`}
               animate={{ borderColor: ['#dfe6e9', '#e17055', '#dfe6e9'] }}
               transition={{ repeat: Infinity, duration: 2 }}
               style={{ borderStyle: 'dashed', color: '#e17055' }}

@@ -67,7 +67,7 @@ const LengthMeasure = () => {
                     </div>
                     <div className={styles.display}>{cm < 100 ? `${cm} cm` : '100 cm = 1 m'}</div>
                     <input type="range" min="1" max="100" value={cm} onChange={(e) => setCm(parseInt(e.target.value))} className={styles.slider} />
-                    <div className={styles.helpBox}><p>• 1m = 100cm</p><p>• 1cm = 10mm</p></div>
+                    <div className={styles.helpBox}><p>• 1m = 100cm</p></div>
                 </div>
             ) : (
                 <div className={styles.practice}>

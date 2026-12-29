@@ -24,7 +24,7 @@ export const grade1AdvancedTemplates = [
         possible = [isEven ? base + 2 : base + 1];
       }
       return {
-        q: `1부터 9까지의 수 중에서 ${base}보다 크고 ${limit}보다 작은 ${isEven ? '짝수' : '홀수'}는 무엇인가요?`,
+        q: `1부터 9까지의 수 중에서 ${base}보다 크고 ${limit}보다 작은 ${isEven ? '짝수' : '홀수'}${possible.length > 1 ? '를 모두 찾아 쓰세요.' : '는 무엇인가요?'}`,
         ans: possible.join(', '),
         hint: `${base}보다 크고 ${limit}보다 작은 수를 먼저 나열해보세요.`,
         exp: `[풀이 과정]\n1. ${base}보다 크고 ${limit}보다 작은 수: (${Array.from({ length: limit - base - 1 }, (_, i) => base + 1 + i).join(', ')})\n2. 이 중 ${isEven ? '짝수' : '홀수'}: ${possible.join(', ')}\n따라서 정답은 ${possible.join(', ')}입니다.`,
@@ -66,7 +66,7 @@ export const grade1AdvancedTemplates = [
       const name = rand.pick(NAMES);
       const item = rand.pick(ITEMS);
       const result = rand.int(5, 15);
-      const added = rand.int(2, 5);
+      const added = rand.int(2, Math.min(5, result - 1)); // at least one at the start
       const original = result - added;
       return {
         q: `${name}가 ${item}를 몇 개 가지고 있었는데, ${added}개를 더 받았더니 ${result}개가 되었습니다. 처음에는 ${item}를 몇 개 가지고 있었나요?`,
@@ -123,14 +123,17 @@ export const grade1AdvancedTemplates = [
         [first, second, third, third]
       ]);
       const nextIndex = rand.int(0, pattern.length - 1);
+      const choices = rand.shuffle([first, second, third]);
+      const number = choices.indexOf(pattern[nextIndex]) + 1;
       const shown = [...pattern, ...pattern, ...pattern.slice(0, nextIndex)];
       return {
-        q: `도형들이 규칙적으로 반복됩니다: ${shown.join(' ')}. 이 규칙에 따라 다음에 올 도형은 무엇인가요?`,
-        ans: pattern[nextIndex],
-        hint: '도형이 어떤 순서로 반복되는지 찾아보세요.',
-        exp: `[풀이 과정]\n1. 규칙: ${pattern.join(' ')} 반복\n2. 다음 순서: ${pattern[nextIndex]}\n따라서 정답은 ${pattern[nextIndex]}입니다.`,
-        equation: pattern[nextIndex],
-        answerType: 'text'
+        // The answer is typed, so ask for the number of the choice instead of the symbol
+        q: `모양이 규칙에 따라 되풀이돼요.\n${shown.join(' ')}\n다음에 올 모양은 몇 번인가요?\n${choices.map((shape, i) => `${i + 1}번 ${shape}`).join(', ')}`,
+        ans: String(number),
+        hint: '모양이 어떤 순서로 되풀이되는지 찾아보세요.',
+        exp: `[풀이 과정]\n1. 규칙: ${pattern.join(' ')} 되풀이\n2. 다음에 올 모양: ${pattern[nextIndex]}\n따라서 정답은 ${number}번이에요.`,
+        equation: String(number),
+        answerType: 'number'
       };
     }
   }

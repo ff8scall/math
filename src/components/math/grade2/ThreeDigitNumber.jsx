@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import Button from '../../common/Button';
 import confetti from 'canvas-confetti';
 import { updateCoins } from '../../../utils/storage/storageManager';
+import { isSameAnswer } from '../../../utils/math/checkAnswer';
 import { JsonLd, generateCourseSchema } from '../../seo/JsonLd';
 import PageHeader from '../../common/PageHeader';
 import { fixNumberParticles } from '../../../utils/math/particles';
@@ -101,7 +102,7 @@ const ThreeDigitNumber = () => {
     const checkAnswer = () => {
         const isCorrect = quizData.type === 'read'
             ? userAnswer === quizData.answer
-            : parseInt(userAnswer) === quizData.answer;
+            : isSameAnswer(userAnswer, quizData.answer);
 
         if (isCorrect) {
             setFeedback('correct');

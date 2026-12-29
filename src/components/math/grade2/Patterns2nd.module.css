@@ -190,4 +190,13 @@
     .feedbackArea {
         padding: 16px 14px;
     }
+
+    .displayArea {
+        gap: 0.5rem;
+    }
+
+    .shapeItem {
+        width: 60px;
+        height: 60px;
+    }
 }

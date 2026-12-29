@@ -1,5 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
+import Button from '../../common/Button';
 import PageHeader from '../../common/PageHeader';
+import PicturePlay from '../../play/PicturePlay';
 import { JsonLd, generateCourseSchema } from '../../seo/JsonLd';
 import { describePolygon } from '../../../utils/math/geoboard';
 import {
@@ -26,6 +28,7 @@ const Corner = ({ at: [x, y], name, className, onClick }) => (
 );
 
 const GeometryMaster4 = () => {
+    const [isPlaying, setIsPlaying] = useState(false); // solving picture problems instead of exploring
     const [mode, setMode] = useState('basic');
     const [shapeId, setShapeId] = useState(SHAPES[0].id);
     const [drawn, setDrawn] = useState(null); // the finished drawing, kept when switching modes
@@ -147,8 +150,14 @@ const GeometryMaster4 = () => {
     return (
         <div className={styles.container}>
             <PageHeader title="평면도형 이동 마스터" />
+            <div className={styles.tabs}>
+                <Button onClick={() => setIsPlaying(false)} variant={isPlaying ? 'secondary' : 'primary'} size="large">🔍 움직여 보기</Button>
+                <Button onClick={() => setIsPlaying(true)} variant={isPlaying ? 'primary' : 'secondary'} size="large">🖐️ 직접 풀어 보기</Button>
+            </div>
+            {isPlaying && <PicturePlay path="/grade/4/geometry-move" />}
 
-            <div className={styles.workspace}>
+            {/* Only hidden, so the drawn shape is still there afterwards */}
+            <div className={styles.workspace} hidden={isPlaying}>
                 <div className={styles.modes}>
                     <button type="button" aria-pressed={mode === 'basic'} onClick={() => chooseMode('basic')}>기본: 도형 고르기</button>
                     <button type="button" aria-pressed={mode === 'draw'} onClick={() => chooseMode('draw')}>고급: 직접 그리기</button>
@@ -294,7 +303,7 @@ const GeometryMaster4 = () => {
                 </div>
             </div>
 
-            {!isDrawing && (
+            {!isDrawing && !isPlaying && (
                 <div className={styles.explanation}>
                     <h2>꼭짓점 {name} 하나만 따라가 보세요</h2>
                     <div className={styles.names} role="group" aria-label="따라갈 꼭짓점">

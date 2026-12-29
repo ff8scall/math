@@ -12,6 +12,16 @@ const WorksheetsPage = () => (
         <p className={styles.lead}>
             단원을 고르면 바로 문제가 만들어집니다. 새 문제는 몇 번이든 만들 수 있고, 정답지까지 A4로 인쇄하거나 PDF로 저장할 수 있습니다.
         </p>
+        <section className={styles.section}>
+            <h2>종이만 필요할 때</h2>
+            <div className={styles.links}>
+                <Link to="/worksheets/graph-paper"><strong>모눈종이·점종이 출력</strong></Link>
+                <Link to="/grade/2/times-table">구구단표</Link>
+                <Link to="/worksheets/nets">정육면체·직육면체 전개도</Link>
+                <Link to="/worksheets/tangram">칠교놀이 도안</Link>
+                <Link to="/worksheets/tessellation">테셀레이션 도안</Link>
+            </div>
+        </section>
         <nav className={styles.jump} aria-label="학년 바로 가기">
             {GRADES.map((grade) => <a key={grade} href={`#grade-${grade}`}>{grade}학년</a>)}
         </nav>
@@ -19,6 +29,7 @@ const WorksheetsPage = () => (
             <section key={grade} id={`grade-${grade}`} className={styles.section}>
                 <h2>{grade}학년 수학 학습지</h2>
                 <div className={styles.links}>
+                    <Link to={`/grade/${grade}/problems`}><strong>문제 유형 보기</strong></Link>
                     <Link to={`/grade/${grade}/worksheet`}><strong>연산 모두 섞기</strong></Link>
                     <Link to={`/grade/${grade}/word-problem-worksheet`}><strong>문장제</strong></Link>
                     {grade === 2 && <Link to="/grade/2/times-table"><strong>구구단표</strong></Link>}

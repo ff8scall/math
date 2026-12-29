@@ -61,14 +61,13 @@ export const grade1BasicTemplates = [
       const item = rand.pick(ITEMS);
       const n1 = rand.int(10, 14);
       const n2 = rand.int(5, 9);
-      const diff = Math.abs(n1 - n2);
-      const winner = n1 > n2 ? name1 : name2;
+      const diff = n1 - n2;
       return {
-        q: `${name1}는 ${item}를 ${n1}개, ${name2}는 ${item}를 ${n2}개 가지고 있습니다. 누가 몇 개 더 많이 가지고 있나요?`,
+        q: `${name1}는 ${item}를 ${n1}개, ${name2}는 ${item}를 ${n2}개 가지고 있어요. ${name1}는 ${name2}보다 몇 개 더 많이 가지고 있나요?`,
         ans: String(diff),
         hint: '큰 수에서 작은 수를 빼보세요.',
-        exp: `[풀이 과정]\n1. ${name1}: ${n1}개\n2. ${name2}: ${n2}개\n3. 식: ${Math.max(n1, n2)} - ${Math.min(n1, n2)} = ${diff}\n따라서 ${winner}가 ${diff}개 더 많습니다.`,
-        equation: `${Math.max(n1, n2)}-${Math.min(n1, n2)}`,
+        exp: `[풀이 과정]\n1. ${name1}: ${n1}개\n2. ${name2}: ${n2}개\n3. 식: ${n1} - ${n2} = ${diff}\n따라서 ${name1}가 ${diff}개 더 많아요.`,
+        equation: `${n1}-${n2}`,
         answerType: 'number'
       };
     }

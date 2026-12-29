@@ -3,9 +3,24 @@ import { motion, AnimatePresence } from 'framer-motion';
 import Button from '../common/Button';
 import { JsonLd, generateCourseSchema } from '../seo/JsonLd';
 import { updateCoins } from '../../utils/storage/storageManager';
+import { fixNumberParticles } from '../../utils/math/particles';
+import { isSameAnswer } from '../../utils/math/checkAnswer';
 import PageHeader from '../common/PageHeader';
 import styles from './DivisionVisualizer.module.css';
 import confetti from 'canvas-confetti';
+
+// Fifteen candies still fit on one plate
+const maxCandies = (friends) => Math.min(81, friends * 15);
+
+const LEVELS = [
+    { id: 'basic', label: '나머지가 없는 나눗셈' },
+    { id: 'remainder', label: '2학기: 나머지가 있는 나눗셈' },
+    { id: 'two-by-one', label: '2학기: 몫이 두 자리 수' },
+];
+
+const getHint = ({ dividend, divisor, quotient }) => fixNumberParticles(quotient < 10
+    ? `${divisor}단 곱셈구구를 떠올려보세요.`
+    : `먼저 십의 자리까지의 수 ${Math.floor(dividend / 10)}을 ${divisor}로 나누고, 남은 수는 일의 자리와 합쳐서 나눠 보세요.`);
 
 const DivisionVisualizer = () => {
     // Mode State
@@ -30,6 +45,11 @@ const DivisionVisualizer = () => {
     useEffect(() => {
         if (mode === 'explore') resetExplore();
     }, [dividend, divisor, mode]);
+
+    const changeDivisor = (next) => {
+        setDivisor(next);
+        setDividend(Math.min(dividend, maxCandies(next)));
+    };
 
     const resetExplore = () => {
         setDistributed(Array.from({ length: divisor }, () => []));
@@ -74,7 +94,7 @@ const DivisionVisualizer = () => {
         }
     }, [mode]);
 
-    const [difficulty, setDifficulty] = useState('basic'); // 'basic', 'two-by-one'
+    const [difficulty, setDifficulty] = useState('basic'); // see LEVELS
 
     // --- Practice Logic ---
     // State set in the same click is not readable yet, so the buttons pass the level in
@@ -90,7 +110,7 @@ const DivisionVisualizer = () => {
         } else {
             qDivisor = Math.floor(Math.random() * 8) + 2; // 2~9
             qQuotient = Math.floor(Math.random() * 9) + 1; // 1~9
-            qRemainder = Math.floor(Math.random() * qDivisor);
+            qRemainder = level === 'remainder' ? Math.floor(Math.random() * (qDivisor - 1)) + 1 : 0;
             qDividend = qDivisor * qQuotient + qRemainder;
         }
 
@@ -103,10 +123,8 @@ const DivisionVisualizer = () => {
 
     const checkAnswer = () => {
         if (!quizData || feedback === 'correct') return;
-        const uQ = parseInt(userQuotient);
-        const uR = parseInt(userRemainder || '0'); // treat empty remainder as 0
-
-        if (uQ === quizData.quotient && uR === quizData.remainder) {
+        // An empty remainder counts as 0
+        if (isSameAnswer(userQuotient, quizData.quotient) && isSameAnswer(userRemainder || '0', quizData.remainder)) {
             setFeedback('correct');
             confetti();
             updateCoins(10);
@@ -152,17 +170,19 @@ const DivisionVisualizer = () => {
                         <div className={styles.controlGroup}>
                             <label>사탕 개수</label>
                             <div className={styles.buttonGroup}>
-                                <Button onClick={() => setDividend(Math.max(divisor, dividend - 1))} disabled={isDistributing} size="small" variant="secondary">-</Button>
+                                <Button onClick={() => setDividend(Math.max(divisor, dividend - 10))} disabled={isDistributing} size="small" variant="secondary" style={{ minHeight: '44px' }} aria-label="사탕 10개 빼기">-10</Button>
+                                <Button onClick={() => setDividend(Math.max(divisor, dividend - 1))} disabled={isDistributing} size="small" variant="secondary" style={{ minHeight: '44px', minWidth: '44px' }} aria-label="사탕 1개 빼기">-</Button>
                                 <span className={styles.valueDisplay}>{dividend}</span>
-                                <Button onClick={() => setDividend(Math.min(30, dividend + 1))} disabled={isDistributing} size="small" variant="secondary">+</Button>
+                                <Button onClick={() => setDividend(Math.min(maxCandies(divisor), dividend + 1))} disabled={isDistributing} size="small" variant="secondary" style={{ minHeight: '44px', minWidth: '44px' }} aria-label="사탕 1개 더하기">+</Button>
+                                <Button onClick={() => setDividend(Math.min(maxCandies(divisor), dividend + 10))} disabled={isDistributing} size="small" variant="secondary" style={{ minHeight: '44px' }} aria-label="사탕 10개 더하기">+10</Button>
                             </div>
                         </div>
                         <div className={styles.controlGroup}>
                             <label>친구 수</label>
                             <div className={styles.buttonGroup}>
-                                <Button onClick={() => setDivisor(Math.max(2, divisor - 1))} disabled={isDistributing} size="small" variant="secondary">-</Button>
+                                <Button onClick={() => changeDivisor(Math.max(2, divisor - 1))} disabled={isDistributing} size="small" variant="secondary">-</Button>
                                 <span className={styles.valueDisplay}>{divisor}</span>
-                                <Button onClick={() => setDivisor(Math.min(9, dividend, divisor + 1))} disabled={isDistributing} size="small" variant="secondary">+</Button>
+                                <Button onClick={() => changeDivisor(Math.min(9, dividend, divisor + 1))} disabled={isDistributing} size="small" variant="secondary">+</Button>
                             </div>
                         </div>
                     </div>
@@ -227,11 +247,12 @@ const DivisionVisualizer = () => {
                 </>
             ) : (
                 <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '20px' }}>
-                    <h2 className={styles.title}>나눗셈 연습: 몫과 나머지 구하기 ✍️</h2>
+                    <h2 className={styles.title}>나눗셈 연습: {difficulty === 'basic' ? '몫' : '몫과 나머지'} 구하기 ✍️</h2>
 
-                    <div style={{ display: 'flex', gap: '10px', marginBottom: '10px' }}>
-                        <Button onClick={() => { setDifficulty('basic'); generateQuiz('basic'); }} size="small" variant={difficulty === 'basic' ? 'primary' : 'outline'}>기초 (1자리 몫)</Button>
-                        <Button onClick={() => { setDifficulty('two-by-one'); generateQuiz('two-by-one'); }} size="small" variant={difficulty === 'two-by-one' ? 'primary' : 'outline'}>심화 (2자리 몫)</Button>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '10px', marginBottom: '10px' }}>
+                        {LEVELS.map(({ id, label }) => (
+                            <Button key={id} onClick={() => { setDifficulty(id); generateQuiz(id); }} size="small" variant={difficulty === id ? 'primary' : 'outline'} aria-pressed={difficulty === id} style={{ minHeight: '44px' }}>{label}</Button>
+                        ))}
                     </div>
 
                     {quizData && (
@@ -248,16 +269,22 @@ const DivisionVisualizer = () => {
                                         value={userQuotient}
                                         onChange={(e) => setUserQuotient(e.target.value)}
                                         placeholder="몫"
+                                        aria-label="몫"
                                         style={{ fontSize: '2rem', width: '80px', textAlign: 'center', padding: '10px', borderRadius: '10px', border: '2px solid #ddd' }}
                                     />
-                                    <span className={styles.remainder}>...</span>
-                                    <input
-                                        type="number"
-                                        value={userRemainder}
-                                        onChange={(e) => setUserRemainder(e.target.value)}
-                                        placeholder="나머지"
-                                        style={{ fontSize: '2rem', width: '80px', textAlign: 'center', padding: '10px', borderRadius: '10px', border: '2px solid #ddd' }}
-                                    />
+                                    {difficulty !== 'basic' && (
+                                        <>
+                                            <span className={styles.remainder}>...</span>
+                                            <input
+                                                type="number"
+                                                value={userRemainder}
+                                                onChange={(e) => setUserRemainder(e.target.value)}
+                                                placeholder="나머지"
+                                                aria-label="나머지"
+                                                style={{ fontSize: '2rem', width: '80px', textAlign: 'center', padding: '10px', borderRadius: '10px', border: '2px solid #ddd' }}
+                                            />
+                                        </>
+                                    )}
                                 </div>
                             </div>
 
@@ -271,7 +298,7 @@ const DivisionVisualizer = () => {
                                 )}
                                 {feedback === 'incorrect' && (
                                     <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} style={{ marginTop: '20px', color: 'red', fontSize: '1.5rem', fontWeight: 'bold' }}>
-                                        다시 계산해보세요! 힌트: {quizData.divisor}단 곱셈구구를 떠올려보세요.
+                                        다시 계산해보세요! 힌트: {getHint(quizData)}
                                     </motion.div>
                                 )}
                             </AnimatePresence>

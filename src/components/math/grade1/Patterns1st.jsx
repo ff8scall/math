@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Star, Circle, Square, Triangle, Heart, Smile, ArrowRight, RefreshCw, Trophy } from 'lucide-react';
 import { updateCoins } from '../../../utils/storage/storageManager';
 import { hasFinalConsonant, matchParticle } from '../../../utils/math/particles';
+import { rand } from '../../../utils/math/problemUtils';
 import styles from './Patterns1st.module.css';
 
 const SHAPES = [
@@ -16,6 +17,7 @@ const SHAPES = [
 
 const Patterns1st = () => {
   const [pattern, setPattern] = useState([]);
+  const [blankIndex, setBlankIndex] = useState(0);
   const [options, setOptions] = useState([]);
   const [correctAnswer, setCorrectAnswer] = useState(null);
   const [selectedAnswer, setSelectedAnswer] = useState(null);
@@ -35,20 +37,22 @@ const Patterns1st = () => {
     const C = selectedShapes[2];
 
     let fullPattern = [];
-    let nextItem = null;
 
     if (type === 'ABAB') {
-      fullPattern = [A, B, A, B];
-      nextItem = A;
+      fullPattern = [A, B, A, B, A];
     } else if (type === 'AAB') {
-      fullPattern = [A, A, B, A, A];
-      nextItem = B;
+      fullPattern = [A, A, B, A, A, B];
     } else if (type === 'ABC') {
-      fullPattern = [A, B, C, A, B];
-      nextItem = C;
+      fullPattern = [A, B, C, A, B, C];
     }
 
+    // The blank is at the end or somewhere in the middle
+    const last = fullPattern.length - 1;
+    const blank = rand.bool() ? last : rand.int(1, last - 1);
+    const nextItem = fullPattern[blank];
+
     setPattern(fullPattern);
+    setBlankIndex(blank);
     setCorrectAnswer(nextItem);
     
     // Generate options including the correct one
@@ -103,15 +107,28 @@ const Patterns1st = () => {
       >
         🎨 규칙 찾기 놀이
       </motion.h1>
-      <p className={styles.description}>다음에 올 모양은 무엇일까요? 규칙을 찾아보세요!</p>
+      <p className={styles.description}>규칙을 찾아 빈칸에 들어갈 모양을 골라 보세요!</p>
 
       {!gameFinished ? (
         <div className={styles.gameArea}>
           <div className={styles.patternRow}>
-            {pattern.map((item, index) => (
+            {pattern.map((item, index) => index === blankIndex ? (
+              <motion.div 
+                key={index}
+                className={`${styles.item} ${styles.questionMark}`}
+                role="img"
+                aria-label="빈칸"
+                animate={{ scale: [1, 1.1, 1] }}
+                transition={{ repeat: Infinity, duration: 1.5 }}
+              >
+                ?
+              </motion.div>
+            ) : (
               <motion.div 
                 key={index}
                 className={styles.item}
+                role="img"
+                aria-label={item.label}
                 initial={{ scale: 0, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
                 transition={{ delay: index * 0.1 }}
@@ -119,19 +136,13 @@ const Patterns1st = () => {
                 {item.icon}
               </motion.div>
             ))}
-            <motion.div 
-              className={`${styles.item} ${styles.questionMark}`}
-              animate={{ scale: [1, 1.1, 1] }}
-              transition={{ repeat: Infinity, duration: 1.5 }}
-            >
-              ?
-            </motion.div>
           </div>
 
           <div className={styles.options}>
             {options.map((option) => (
               <button
                 key={option.id}
+                aria-label={option.label}
                 className={`${styles.optionBtn} ${
                   selectedAnswer === option.id 
                     ? (option.id === correctAnswer.id ? styles.correct : styles.wrong) 

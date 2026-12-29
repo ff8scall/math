@@ -5,6 +5,12 @@ import { topicGuides } from './topicGuides.js';
 import { getToolGuide } from './toolGuides.js';
 import { getSearchTitle } from './searchTitles.js';
 import { getWorksheetTopics } from './worksheetTopics.js';
+import { getPlayPath } from '../problems/paths.js';
+import { getUnitSummary } from '../problems/summary.js';
+
+// The day the picture problems came to the lessons, their worksheets and the grade pages
+const PROBLEMS_ADDED = '2026-12-29';
+const hasProblems = (path) => Boolean(getPlayPath(path) || getUnitSummary(path));
 
 const pages = [
     {
@@ -101,7 +107,7 @@ const pages = [
     { path: '/grade/5/quiz', title: '5학년 수학 퀴즈 - 단원별 무료 문제 풀기', keywords: '5학년퀴즈, 초등수학문제, 학습지', priority: 0.8, changefreq: 'daily' },
 
     // 6학년 상세
-    { path: '/grade/6/fraction-division', title: '6학년 수학: 분수의 나눗셈', keywords: '분수나눗셈, 역수곱셈, 6학년수학', priority: 0.9, changefreq: 'weekly' },
+    { path: '/grade/6/fraction-division', title: '6학년 수학: 분수의 나눗셈', keywords: '분수나눗셈, 분수의 나눗셈, 6학년수학', priority: 0.9, changefreq: 'weekly' },
     { path: '/grade/6/decimal-division', title: '6학년 수학: 소수의 나눗셈', keywords: '소수나눗셈, 나누기, 연산원리', priority: 0.9, changefreq: 'weekly' },
     { path: '/grade/6/ratio', title: '6학년 수학: 비와 비율, 백분율', keywords: '비와비율, 백분율, 퍼센트, 기준량', priority: 0.9, changefreq: 'weekly' },
     { path: '/grade/6/ratio-bar', title: '6학년 수학: 비율 매직 바 (Bar Model)', keywords: '비율바모델, 할인율계산, 6학년비율', priority: 0.9, changefreq: 'weekly' },
@@ -110,7 +116,7 @@ const pages = [
     { path: '/grade/6/graphs', title: '6학년 수학: 띠그래프와 원그래프', keywords: '띠그래프, 원그래프, 비율그래프', priority: 0.9, changefreq: 'weekly' },
     { path: '/grade/6/volume', title: '6학년 수학: 직육면체의 부피와 겉넓이', keywords: '부피구하기, 겉넓이, 입체도형측정', priority: 0.9, changefreq: 'weekly' },
     { path: '/grade/6/proportion', title: '6학년 수학: 비례식과 비례배분', keywords: '비례식, 비례배분, 비율활용', priority: 0.9, changefreq: 'weekly' },
-    { path: '/grade/6/round-geometry', title: '6학년 수학: 원기둥, 원뿔, 구', keywords: '원기둥, 원뿔, 구, 회전체', priority: 0.9, changefreq: 'weekly' },
+    { path: '/grade/6/round-geometry', title: '6학년 수학: 원기둥, 원뿔, 구', keywords: '원기둥, 원뿔, 구, 원기둥의 전개도', priority: 0.9, changefreq: 'weekly' },
     { path: '/grade/6/quiz', title: '6학년 수학 퀴즈 - 단원별 무료 문제 풀기', keywords: '6학년퀴즈, 졸업테스트, 중등기초', priority: 0.8, changefreq: 'daily' },
 
     // 공통 및 게임
@@ -170,6 +176,12 @@ const pages = [
     { path: '/tools/geoboard', title: '온라인 점판(지오보드) - 도형 만들고 넓이 재기 | 매쓰 펫토리', h1: '온라인 점판 (지오보드)', priority: 0.9, changefreq: 'monthly' },
     { path: '/tools/nets', title: '정육면체 전개도 11가지 - 접어 보는 3D 전개도 | 매쓰 펫토리', h1: '전개도 접기', priority: 0.9, changefreq: 'monthly' },
     { path: '/worksheets', title: '초등 수학 학습지 무료 출력 - 1~6학년 단원별 PDF | 매쓰 펫토리', h1: '초등 수학 무료 학습지', description: '초등 1학년부터 6학년까지 단원별 수학 학습지를 무료로 만들어 인쇄하거나 PDF로 저장하세요. 구구단, 나눗셈, 분수, 소수, 비례식 문제가 매번 새로 나오고 정답지가 함께 들어 있습니다.', priority: 0.9, changefreq: 'monthly' },
+    { path: '/worksheets/graph-paper', title: '모눈종이 출력 - 1cm, 5mm, 1mm, 점종이 무료 PDF | 매쓰 펫토리', h1: '모눈종이 출력', description: '모눈종이를 1cm, 5mm, 1mm 가운데 골라 A4로 무료 인쇄하거나 PDF로 저장하세요. 도형을 그리는 점종이도 있고, 10cm 확인 선으로 실제 크기인지 바로 확인할 수 있습니다.', priority: 0.8, changefreq: 'monthly', lastmod: '2026-12-29' },
+    { path: '/tools/gcd-lcm', title: '최대공약수 최소공배수 계산기 - 약수 구하기와 풀이 과정 | 매쓰 펫토리', h1: '최대공약수·최소공배수 계산기', priority: 0.9, changefreq: 'monthly', lastmod: '2026-12-29' },
+    { path: '/tools/fraction-calculator', title: '분수 계산기 - 통분, 약분 과정까지 보는 분수 계산 | 매쓰 펫토리', h1: '분수 계산기', priority: 0.9, changefreq: 'monthly', lastmod: '2026-12-29' },
+    { path: '/worksheets/nets', title: '정육면체·직육면체 전개도 도안 - 실제 크기 무료 출력 | 매쓰 펫토리', h1: '전개도 도안 출력', description: '정육면체 전개도 11가지, 주사위, 직육면체, 삼각기둥, 원기둥 전개도를 길이를 정해 실제 크기로 무료 인쇄하세요. 풀칠하는 면까지 그려져 있어 오려서 접으면 도형이 됩니다.', priority: 0.9, changefreq: 'monthly', lastmod: '2026-12-29' },
+    { path: '/worksheets/tangram', title: '칠교놀이 도안 - 칠교 조각과 모양 문제 무료 출력 | 매쓰 펫토리', h1: '칠교놀이 도안 출력', description: '칠교 조각을 6cm부터 16cm까지 크기를 골라 무료로 인쇄하세요. 집, 고양이, 물고기 같은 모양 문제와 정답, 조각을 그대로 올려놓는 문제판도 PDF로 저장할 수 있습니다.', priority: 0.9, changefreq: 'monthly', lastmod: '2026-12-29' },
+    { path: '/worksheets/tessellation', title: '테셀레이션 도안 - 색칠 무늬와 나만의 조각 만들기 출력 | 매쓰 펫토리', h1: '테셀레이션 도안', description: '정삼각형, 정육각형, 마름모 테셀레이션 색칠 도안을 무료로 인쇄하세요. 변의 모양을 바꾸어 나만의 조각을 만들 수 있고, 테셀레이션의 뜻과 만드는 방법도 설명합니다.', priority: 0.9, changefreq: 'monthly', lastmod: '2026-12-29' },
     { path: '/about', title: '매쓰 펫토리 사용 안내', description: '매쓰 펫토리로 원리를 보고, 퀴즈를 풀고, 오답 노트와 학습지로 연습하는 방법을 안내합니다. 기록 옮기기와 분수 입력 방법도 확인할 수 있습니다.', priority: 0.3, changefreq: 'yearly' },
     { path: '/privacy', title: '개인정보 안내 | 매쓰 펫토리', description: '매쓰 펫토리는 회원 가입이 없고 개인정보를 모으지 않습니다. 기기에 저장되는 학습 기록과 사용하는 외부 서비스를 안내합니다.', priority: 0.2, changefreq: 'yearly' },
 ];
@@ -182,15 +194,26 @@ const gradePages = [1, 2, 3, 4, 5, 6].map((grade) => {
         description: `초등 ${grade}학년 수학을 단원별로 배우고 문제를 풀고 학습지로 인쇄하세요. ${units.slice(0, 9).join(', ')} 등 ${units.length}개 단원을 가입 없이 무료로 이용할 수 있습니다.`,
         priority: 0.9,
         changefreq: 'monthly',
+        lastmod: PROBLEMS_ADDED,
     };
 });
 
-const worksheetPages = [1, 2, 3, 4, 5, 6].flatMap((grade) => getWorksheetTopics(grade).map(({ id, label }) => ({
+const problemPages = [1, 2, 3, 4, 5, 6].map((grade) => ({
+    path: `/grade/${grade}/problems`,
+    title: `${grade}학년 수학 문제 유형 - 단원별 예시 문제와 풀이 | 매쓰 펫토리`,
+    h1: `${grade}학년 수학 문제 유형`,
+    priority: 0.8,
+    changefreq: 'monthly',
+    lastmod: PROBLEMS_ADDED,
+}));
+
+const worksheetPages = [1, 2, 3, 4, 5, 6].flatMap((grade) => getWorksheetTopics(grade).map(({ id, label, path }) => ({
     path: `/grade/${grade}/worksheet/${id}`,
     title: `${grade}학년 ${label} 문제 - 무료 학습지 PDF 출력 | 매쓰 펫토리`,
     h1: `${grade}학년 ${label} 학습지`,
     priority: 0.7,
     changefreq: 'monthly',
+    ...(hasProblems(path) && { lastmod: PROBLEMS_ADDED }),
 })));
 
 // Pages with a guide describe themselves with its sentences, so the search result
@@ -205,7 +228,7 @@ const withSearchTitle = (page) => {
     return title ? { ...page, title, h1: page.h1 ?? page.title, lastmod: page.lastmod ?? '2026-12-24' } : page;
 };
 
-export const seoData = [...pages, ...gradePages, ...worksheetPages].map(withSearchTitle).map((page) => {
+export const seoData = [...pages, ...gradePages, ...problemPages, ...worksheetPages].map(withSearchTitle).map((page) => (hasProblems(page.path) ? { ...page, lastmod: PROBLEMS_ADDED } : page)).map((page) => {
     const guide = topicGuides[page.path] ?? getToolGuide(page.path);
     return guide && !page.keepDescription ? { ...page, description: describe(guide) } : page;
 });

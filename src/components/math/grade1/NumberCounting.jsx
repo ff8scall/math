@@ -6,6 +6,7 @@ import { updateCoins } from '../../../utils/storage/storageManager';
 import PageHeader from '../../common/PageHeader';
 import { JsonLd, generateCourseSchema } from '../../seo/JsonLd';
 import { fixNumberParticles } from '../../../utils/math/particles';
+import { isSameAnswer } from '../../../utils/math/checkAnswer';
 import styles from './NumberCounting.module.css';
 
 const NumberCounting = () => {
@@ -69,7 +70,7 @@ const NumberCounting = () => {
     }, [mode]);
 
     const checkAnswer = () => {
-        if (parseInt(userAnswer) === quizData.answer) {
+        if (isSameAnswer(userAnswer, quizData.answer)) {
             setFeedback('correct');
             confetti({
                 particleCount: 100,

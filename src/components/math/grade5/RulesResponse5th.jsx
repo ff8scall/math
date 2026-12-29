@@ -3,6 +3,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import Button from '../../common/Button';
 import confetti from 'canvas-confetti';
 import { updateCoins } from '../../../utils/storage/storageManager';
+import { isSameAnswer } from '../../../utils/math/checkAnswer';
+import { recordLessonMiss } from '../../../utils/storage/lessonMiss';
 import { JsonLd, generateCourseSchema } from '../../seo/JsonLd';
 import PageHeader from '../../common/PageHeader';
 import styles from './RulesResponse5th.module.css';
@@ -77,13 +79,14 @@ const RulesResponse5th = () => {
 
     const checkAnswer = () => {
         if (feedback === 'correct') return;
-        if (userAnswer === quizData.answer) {
+        if (isSameAnswer(userAnswer, quizData.answer)) {
             setFeedback('correct');
             confetti();
             updateCoins(3);
             setTimeout(generateQuiz, 2000);
         } else {
             setFeedback('incorrect');
+            recordLessonMiss(quizData, { question: quizData.question, answer: quizData.answer, explanation: `${quizData.s.description} ${quizData.s.formula}` });
         }
     };
 
@@ -178,11 +181,11 @@ const RulesResponse5th = () => {
             </div>
 
             <div className={styles.deepInsight}>
-                <h3>🧐 마법의 규칙 기계 (Function Machine)</h3>
+                <h3>🧐 마법의 규칙 기계</h3>
                 <p>수학은 사실 <strong>'규칙 기계'</strong>와 같아요. 어떤 숫자를 집어넣었을 때, 기계 안의 규칙에 따라 결과가 튀어나오죠!</p>
                 <div className={styles.machineViz}>
-                    <div className={styles.mPart}>입력 (X) ➡️ [ × 바퀴 수 ] ➡️ 출력 (Y)</div>
-                    <p className={styles.mDesc}>내가 1을 넣으면 2가 나오고, 10을 넣으면 20이 나와요. <br />이 마법 같은 규칙이 바로 수학의 힘이랍니다!</p>
+                    <div className={styles.mPart}>넣은 수 (□) ➡️ [ × 2 ] ➡️ 나온 수 (△)</div>
+                    <p className={styles.mDesc}>내가 1을 넣으면 2가 나오고, 10을 넣으면 20이 나와요. <br />식으로 쓰면 △ = □ × 2예요.</p>
                 </div>
             </div>
 

@@ -1,0 +1,277 @@
+/* Shared by the screen and the printed sheets. Shapes never depend on colour alone. */
+.cellBoard,
+.dotBoard,
+.chart {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+}
+
+.dotBoard {
+    max-width: 380px;
+    margin: 0 auto;
+}
+
+.chart {
+    max-width: 520px;
+    margin: 0 auto;
+}
+
+.dragArea {
+    touch-action: none;
+    cursor: pointer;
+}
+
+/* Boards of squares */
+.cellOn,
+.cellOff {
+    stroke: #555;
+    stroke-width: 0.03;
+    fill: white;
+}
+
+.cellOn {
+    fill: var(--mark, #3b7adf);
+}
+
+.tappable {
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+.tappable:hover {
+    stroke-width: 0.07;
+}
+
+.tappable:focus-visible {
+    outline: none;
+    stroke: #d93025;
+    stroke-width: 0.1;
+}
+
+.film {
+    fill: #ffb300;
+    fill-opacity: 0.14;
+    stroke: #b26a00;
+    stroke-width: 0.05;
+    stroke-dasharray: 0.16 0.1;
+    pointer-events: none;
+}
+
+.filmCell {
+    fill-opacity: 0.65;
+    stroke-dasharray: none;
+}
+
+.boardPair {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+}
+
+.givenBoard,
+.myBoard {
+    flex: 0 1 230px;
+    min-width: 0;
+}
+
+.soloBoard {
+    width: min(240px, 100%);
+    margin: 0 auto;
+}
+
+.arrow {
+    font-size: 1.6rem;
+}
+
+@media screen and (max-width: 560px) {
+    /* The board to paint needs cells big enough for a finger */
+    .givenBoard {
+        flex: 1 1 0;
+    }
+
+    .myBoard {
+        flex: 2 1 0;
+    }
+
+    .boardPair {
+        gap: 6px;
+    }
+}
+
+/* Dots */
+.smallDot {
+    fill: #555;
+}
+
+.givenDot {
+    fill: #222;
+}
+
+.star {
+    font-size: 0.62px;
+    text-anchor: middle;
+    fill: #222;
+}
+
+.myDot circle:first-child {
+    fill: white;
+    stroke: var(--mark, #1a56b0);
+    stroke-width: 0.09;
+}
+
+.myDot circle:last-child {
+    fill: var(--mark, #1a56b0);
+}
+
+.route line,
+.route path {
+    fill: none;
+    stroke: var(--route, #c2410c);
+    stroke-width: 0.07;
+}
+
+.route line {
+    stroke-dasharray: 0.16 0.09;
+}
+
+/* Graphs */
+.thinLine {
+    stroke: #c4c8ce;
+    stroke-width: 1;
+}
+
+.dotBoard .thinLine {
+    stroke-width: 0.02;
+}
+
+.boldLine {
+    stroke: #8b9099;
+    stroke-width: 1.2;
+}
+
+.axisLine {
+    stroke: #333;
+    stroke-width: 1.8;
+}
+
+.axisNumber,
+.axisUnit {
+    text-anchor: end;
+    font-size: 13px;
+    fill: #333;
+}
+
+.axisLabel,
+.betweenLabel {
+    text-anchor: middle;
+    font-size: 14px;
+    fill: #222;
+}
+
+.betweenLabel {
+    font-weight: 700;
+    fill: #a33a00;
+}
+
+.torn {
+    fill: #f3ead9;
+    stroke: #a08a63;
+    stroke-width: 1.2;
+}
+
+.bar {
+    fill: var(--mark, #8ab4f8);
+    stroke: var(--edge, #1f3f77);
+    stroke-width: 1.2;
+}
+
+.handle {
+    cursor: ns-resize;
+}
+
+.handle rect,
+.handle circle {
+    fill: white;
+    stroke: #1a56b0;
+    stroke-width: 2.5;
+}
+
+.handle:focus-visible {
+    outline: none;
+}
+
+.handle:focus-visible rect,
+.handle:focus-visible circle {
+    fill: #ffe082;
+    stroke: #d93025;
+}
+
+.handle .noPoint {
+    stroke-dasharray: 3 3;
+}
+
+.dataLine {
+    stroke: var(--line, #1a56b0);
+    stroke-width: 2.5;
+}
+
+.dataPoint {
+    fill: var(--line, #1a56b0);
+}
+
+.guideLine {
+    stroke: #c2410c;
+    stroke-width: 1.6;
+    stroke-dasharray: 6 4;
+}
+
+.answerPoint circle {
+    fill: white;
+    stroke: #c2410c;
+    stroke-width: 3;
+}
+
+.wrongMark,
+.overMark {
+    text-anchor: middle;
+    font-weight: 700;
+    fill: #c5221f;
+}
+
+.wrongMark {
+    font-size: 18px;
+}
+
+.overMark {
+    font-size: 11px;
+}
+
+.table {
+    margin: 0 auto;
+    border-collapse: collapse;
+    background: white;
+}
+
+.table th,
+.table td {
+    padding: 5px 9px;
+    border: 1px solid #777;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.table th {
+    background: #f1f3f4;
+    font-weight: 700;
+}
+
+@media screen and (max-width: 560px) {
+    .table th,
+    .table td {
+        padding: 4px 5px;
+        font-size: 0.86rem;
+    }
+}

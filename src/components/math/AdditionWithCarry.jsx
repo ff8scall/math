@@ -6,7 +6,9 @@ import confetti from 'canvas-confetti';
 import { JsonLd, generateHowToSchema } from '../seo/JsonLd';
 
 import { updateCoins } from '../../utils/storage/storageManager';
+import { isSameAnswer } from '../../utils/math/checkAnswer';
 
+const REWARD = { normal: 15, missing: 20 };
 const CARRY_COUNT = { '1-carry': 1, '2-carries': 2, '3-carries': 3 };
 
 const countCarries = (a, b) => {
@@ -92,10 +94,10 @@ const AdditionWithCarry = () => {
     const checkAnswer = () => {
         if (!practiceData || feedback === 'correct') return;
         const correct = practiceData.n1 + practiceData.n2;
-        if (parseInt(userAnswer) === correct) {
+        if (isSameAnswer(userAnswer, correct)) {
             setFeedback('correct');
             confetti();
-            updateCoins(15);
+            updateCoins(REWARD.normal);
             nextTimer.current = setTimeout(startPractice, 2000);
         } else {
             setFeedback('incorrect');
@@ -120,8 +122,8 @@ const AdditionWithCarry = () => {
                     <PageHeader />
                     <p style={{ marginBottom: '40px', color: '#666', minHeight: '3em' }}>
                         {step === 0 && "3학년 수학의 핵심! 세 자리 수 덧셈을 시작해볼까요? 일의 자리부터 더해요."}
-                        {step === 1 && `일의 자리: ${o1} + ${o2} = ${onesSum}. 10이거나 10보다 크면 십의 자리로 1을 보내요!`}
-                        {step === 2 && `십의 자리: ${t1} + ${t2}${carry1 > 0 ? ` + ${carry1}(받아올림)` : ""} = ${tensSum}. 이번에도 10이거나 10보다 크면 백의 자리로 1을 보내요!`}
+                        {step === 1 && `일의 자리: ${o1} + ${o2} = ${onesSum}. ${carry1 ? '10이거나 10보다 크니까 십의 자리로 1을 보내요!' : '10보다 작으니까 그대로 써요.'}`}
+                        {step === 2 && `십의 자리: ${t1} + ${t2}${carry1 > 0 ? ` + ${carry1}(받아올림)` : ""} = ${tensSum}. ${carry2 ? '10이거나 10보다 크니까 백의 자리로 1을 보내요!' : '10보다 작으니까 그대로 써요.'}`}
                         {step === 3 && `백의 자리를 계산해요: ${h1} + ${h2}${carry2 > 0 ? ` + ${carry2}(받아올림)` : ""}`}
                         {step === 4 && `정답은 ${num1 + num2}입니다! 정말 잘했어요!`}
                     </p>
@@ -129,6 +131,7 @@ const AdditionWithCarry = () => {
                     <div style={{ display: 'flex', justifyContent: 'center', gap: '30px', fontSize: '3rem', fontFamily: 'monospace', position: 'relative' }}>
                         {/* Operator */}
                         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', paddingTop: '60px' }}>
+                            <div>&nbsp;</div>
                             <div>+</div>
                         </div>
 
@@ -237,7 +240,7 @@ const AdditionWithCarry = () => {
                                         const d1 = practiceData.n1.toString()[1];
                                         const d2 = practiceData.n2.toString()[2];
                                         if (practiceData.u1 === d1 && practiceData.u2 === d2) {
-                                            setFeedback('correct'); confetti(); updateCoins(20); nextTimer.current = setTimeout(startPractice, 2000);
+                                            setFeedback('correct'); confetti(); updateCoins(REWARD.missing); nextTimer.current = setTimeout(startPractice, 2000);
                                         } else { setFeedback('incorrect'); }
                                     }} size="large" fullWidth style={{ marginTop: '20px' }}>정답 확인</Button>
                                 </div>
@@ -255,7 +258,7 @@ const AdditionWithCarry = () => {
                                 </>
                             )}
 
-                            {feedback === 'correct' && <div style={{ marginTop: '20px', color: 'green', fontSize: '1.5rem', fontWeight: 'bold' }}>정답입니다! 🎉 (+15 코인)</div>}
+                            {feedback === 'correct' && <div style={{ marginTop: '20px', color: 'green', fontSize: '1.5rem', fontWeight: 'bold' }}>정답입니다! 🎉 (+{REWARD[practiceData.type]} 코인)</div>}
                             {feedback === 'incorrect' && <div style={{ marginTop: '20px', color: 'red', fontSize: '1.5rem', fontWeight: 'bold' }}>다시 계산해보세요! 🧐</div>}
                         </div>
                     )}

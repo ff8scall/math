@@ -5,6 +5,8 @@ import Button from '../../common/Button';
 import { JsonLd, generateCourseSchema } from '../../seo/JsonLd';
 import styles from './CompassSimulator.module.css';
 
+const LEG_LENGTH = 130;
+
 const CompassSimulator = () => {
     const [radius, setRadius] = useState(100);
     const [isDrawing, setIsDrawing] = useState(false);
@@ -41,6 +43,9 @@ const CompassSimulator = () => {
     const rad = (currentAngle - 90) * (Math.PI / 180);
     const pencilX = center.x + radius * Math.cos(rad);
     const pencilY = center.y + radius * Math.sin(rad);
+
+    // Both legs keep their length, so opening them wider brings the handle closer to the paper line
+    const hinge = { x: center.x + Math.sqrt(LEG_LENGTH ** 2 - (radius / 2) ** 2), y: center.y - radius / 2 };
 
     // Path for the traced circle
     const pathData = Array.from({ length: Math.floor(progress * 100) + 1 }).map((_, i) => {
@@ -90,15 +95,14 @@ const CompassSimulator = () => {
 
                         {/* Compass Visual Representation */}
                         <g transform={`rotate(${currentAngle} ${center.x} ${center.y})`}>
-                            {/* Arm from Center to Pivot (Conceptual) */}
-                            <line 
-                                x1={center.x} y1={center.y} 
-                                x2={center.x} y2={center.y - radius} 
-                                stroke="#4a5568" strokeWidth="5" strokeLinecap="round" 
-                            />
-                            {/* Compass Head/Handle (Conceptual) */}
-                            <circle cx={center.x} cy={center.y - radius} r="10" fill="#718096" />
-                            <circle cx={center.x} cy={center.y - radius} r="6" fill="var(--primary)" />
+                            {/* Needle leg */}
+                            <line x1={hinge.x} y1={hinge.y} x2={center.x} y2={center.y} stroke="#4a5568" strokeWidth="5" strokeLinecap="round" />
+                            {/* Pencil leg */}
+                            <line x1={hinge.x} y1={hinge.y} x2={center.x} y2={center.y - radius} stroke="#ed8936" strokeWidth="5" strokeLinecap="round" />
+                            <circle cx={center.x} cy={center.y - radius} r="5" fill="var(--primary)" />
+                            {/* Handle */}
+                            <line x1={hinge.x} y1={hinge.y} x2={hinge.x + 24} y2={hinge.y} stroke="#718096" strokeWidth="8" strokeLinecap="round" />
+                            <circle cx={hinge.x} cy={hinge.y} r="10" fill="#718096" />
                         </g>
                     </svg>
                 </div>
@@ -113,7 +117,7 @@ const CompassSimulator = () => {
 
                     <div className={styles.sliderGroup}>
                         <input 
-                            type="range" min="40" max="200" value={radius} 
+                            type="range" min="40" max="200" step="10" value={radius} aria-label="컴퍼스를 벌린 너비"
                             onChange={(e) => {
                                 setRadius(parseInt(e.target.value));
                                 setProgress(0); // Reset drawing when radius changes

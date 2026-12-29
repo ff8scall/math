@@ -23,7 +23,13 @@ const ToolsPage = () => (
         <section>
             <h2>모양을 만드는 교구</h2>
             <div className={styles.toolGrid}>
-                {mathTools.map((tool) => <Card key={tool.path} {...tool} />)}
+                {mathTools.filter((tool) => !tool.isCalculator).map((tool) => <Card key={tool.path} {...tool} />)}
+            </div>
+        </section>
+        <section style={{ margin: '32px 0' }}>
+            <h2>풀이를 보여 주는 계산기</h2>
+            <div className={styles.toolGrid}>
+                {mathTools.filter((tool) => tool.isCalculator).map((tool) => <Card key={tool.path} {...tool} />)}
             </div>
         </section>
         <section style={{ margin: '32px 0' }}>
@@ -41,6 +47,7 @@ const ToolsPage = () => (
                 <li>만든 모양은 링크로 복사해 보낼 수 있습니다. 링크를 열면 같은 모양에서 시작합니다.</li>
                 <li>손가락, 마우스, 키보드로 모두 움직일 수 있습니다.</li>
             </ul>
+            <p>종이로 만들고 싶다면 <Link to="/worksheets/tangram">칠교놀이 도안</Link>, <Link to="/worksheets/nets">전개도 도안</Link>, <Link to="/worksheets/tessellation">테셀레이션 도안</Link>을 인쇄하세요.</p>
             <p>손으로 만져 본 다음에는 <Link to="/worksheets">단원별 학습지</Link>로 연습해 보세요.</p>
         </section>
     </div>

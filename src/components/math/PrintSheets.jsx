@@ -1,5 +1,6 @@
 import React from 'react';
 import MathText from '../common/MathText';
+import { countLines } from '../../utils/math/countLines';
 import styles from './WorksheetGenerator.module.css';
 
 const CALC_PER_PAGE = 20;
@@ -13,21 +14,6 @@ const SHORT_LINE = 48;
 const isSentence = (problem) => Boolean(problem.q);
 
 const toLines = ({ q, choices }) => (choices ? `${q}\n( ${choices.join(' , ')} )` : q).split('\n');
-
-// Words are not broken, so fill the lines word by word
-const countLines = (text, lettersPerLine) => {
-    let lines = 1;
-    let used = 0;
-    for (const word of text.split(' ')) {
-        if (used > 0 && used + word.length > lettersPerLine) {
-            lines += 1;
-            used = 0;
-        }
-        lines += Math.max(0, Math.ceil(word.length / lettersPerLine) - 1);
-        used += word.length + 0.4;
-    }
-    return lines;
-};
 
 const estimateHeight = (problem, { lineHeight, itemSpace, lettersPerLine }) => (
     toLines(problem).reduce((sum, line) => sum + countLines(line, lettersPerLine), 0) * lineHeight + itemSpace

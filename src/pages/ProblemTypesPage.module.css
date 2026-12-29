@@ -1,0 +1,60 @@
+.semester {
+    margin: 28px 0 12px;
+    font-size: 1.5rem;
+}
+
+.section h3.unit,
+.unit {
+    margin: 0 0 6px;
+    font-size: 1.3rem;
+}
+
+.types {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 12px 0;
+    padding: 0;
+    list-style: none;
+}
+
+.types li {
+    padding: 4px 12px;
+    background: #eef3fb;
+    border-radius: 999px;
+    font-size: 0.95rem;
+}
+
+.samples {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+    gap: 14px;
+    margin-bottom: 16px;
+}
+
+.sample {
+    min-width: 0;
+    padding: 14px;
+    border: 1px solid #dadce0;
+    border-radius: 14px;
+    word-break: keep-all;
+}
+
+.sample h4 {
+    margin-bottom: 8px;
+    color: #1a56b0;
+}
+
+.sample svg {
+    max-width: 100%;
+}
+
+.sample details {
+    margin-top: 10px;
+}
+
+.sample summary {
+    min-height: 32px;
+    cursor: pointer;
+    font-weight: 700;
+}

@@ -6,6 +6,8 @@ import { updateCoins } from '../../../utils/storage/storageManager';
 import { JsonLd, generateCourseSchema } from '../../seo/JsonLd';
 import PageHeader from '../../common/PageHeader';
 import { fixNumberParticles, hasFinalConsonant, matchParticle } from '../../../utils/math/particles';
+import { isSameAnswer } from '../../../utils/math/checkAnswer';
+import { rand } from '../../../utils/math/problemUtils';
 import styles from './NumberTo50.module.css';
 
 const NumberTo50 = () => {
@@ -26,41 +28,49 @@ const NumberTo50 = () => {
         return (t > 1 ? digits[t] : '') + '십' + (n % 10 ? digits[n % 10] : '');
     };
 
+    // 25 -> 10개씩 묶음 2개와 낱개 5개
+    const toBundles = (n) => `10개씩 묶음 ${Math.floor(n / 10)}개` + (n % 10 ? `와 낱개 ${n % 10}개` : '');
+
+    // Some questions use only tens, so that 50 comes up too
+    const pickNumber = () => rand.int(1, 5) === 1 ? rand.int(1, 5) * 10 : rand.int(10, 50);
+
     const generateQuiz = () => {
         const types = ['read', 'tens-ones', 'compare', 'count'];
         const type = types[Math.floor(Math.random() * types.length)];
 
         if (type === 'read') {
-            const num = Math.floor(Math.random() * 40) + 10;
+            const num = pickNumber();
             const word = readNumber(num);
             setQuizData({
                 type, question: `${word}${matchParticle('을', hasFinalConsonant(word))} 숫자로 쓰면?`,
                 answer: num,
-                explanation: fixNumberParticles(`10개씩 묶음 ${Math.floor(num / 10)}개와 낱개 ${num % 10}개니까 ${num}이에요.`)
+                explanation: fixNumberParticles(`${toBundles(num)}니까 ${num}이에요.`)
             });
         } else if (type === 'tens-ones') {
-            const t = Math.floor(Math.random() * 4) + 1;
-            const o = Math.floor(Math.random() * 9) + 1;
+            const num = pickNumber();
+            const o = num % 10;
             setQuizData({
-                type, question: `10개씩 묶음 ${t}개와 낱개 ${o}개는 몇인가요?`,
-                answer: t * 10 + o,
-                explanation: fixNumberParticles(`10개씩 묶음 ${t}개는 ${t * 10}, 낱개 ${o}개는 ${o}이니까 ${t * 10 + o}이에요.`)
+                type, question: `${toBundles(num)}는 몇인가요?`,
+                answer: num,
+                explanation: fixNumberParticles(o === 0
+                    ? `${toBundles(num)}는 ${num}이에요.`
+                    : `${toBundles(num - o)}는 ${num - o}, 낱개 ${o}개는 ${o}이니까 ${num}이에요.`)
             });
         } else if (type === 'compare') {
-            const n1 = Math.floor(Math.random() * 40) + 10;
+            const n1 = pickNumber();
             let n2;
-            do { n2 = Math.floor(Math.random() * 40) + 10; } while (n2 === n1);
+            do { n2 = pickNumber(); } while (n2 === n1);
             setQuizData({
                 type, question: fixNumberParticles(`${n1}과 ${n2} 중 더 큰 수는?`),
                 choices: [n1, n2], answer: Math.max(n1, n2),
                 explanation: fixNumberParticles(`${Math.max(n1, n2)}가 더 커요.`)
             });
         } else {
-            const count = Math.floor(Math.random() * 30) + 10;
+            const count = pickNumber();
             setQuizData({
                 type, question: `10개씩 묶음이 몇 개인가요?`,
                 count, answer: Math.floor(count / 10),
-                explanation: `${count}개는 10개씩 ${Math.floor(count / 10)}묶음과 ${count % 10}개예요.`
+                explanation: `${count}개는 ${toBundles(count)}예요.`
             });
         }
         setUserAnswer(''); setFeedback(null); setShowAnswer(false);
@@ -69,7 +79,7 @@ const NumberTo50 = () => {
     useEffect(() => { if (mode === 'practice' && !quizData) generateQuiz(); }, [mode]);
 
     const checkAnswer = () => {
-        if (parseInt(userAnswer) === quizData.answer) {
+        if (isSameAnswer(userAnswer, quizData.answer)) {
             setFeedback('correct'); confetti(); updateCoins(10);
             setTimeout(generateQuiz, 2000);
         } else {
@@ -105,9 +115,9 @@ const NumberTo50 = () => {
                                 </AnimatePresence>
                             </div>
                             <div className={styles.controls}>
-                                <button onClick={() => setTens(Math.max(0, tens - 1))}>-</button>
+                                <button onClick={() => setTens(Math.max(0, tens - 1))} aria-label="10개씩 묶음 하나 빼기">-</button>
                                 <span>{tens}</span>
-                                <button onClick={() => setTens(tens + 1)} disabled={currentNumber + 10 > 50}>+</button>
+                                <button onClick={() => setTens(tens + 1)} disabled={currentNumber + 10 > 50} aria-label="10개씩 묶음 하나 더하기">+</button>
                             </div>
                         </div>
 
@@ -121,9 +131,9 @@ const NumberTo50 = () => {
                                 </AnimatePresence>
                             </div>
                             <div className={styles.controls}>
-                                <button onClick={() => setOnes(Math.max(0, ones - 1))}>-</button>
+                                <button onClick={() => setOnes(Math.max(0, ones - 1))} aria-label="낱개 하나 빼기">-</button>
                                 <span>{ones}</span>
-                                <button onClick={() => setOnes(ones + 1)} disabled={ones === 9 || currentNumber >= 50}>+</button>
+                                <button onClick={() => setOnes(ones + 1)} disabled={ones === 9 || currentNumber >= 50} aria-label="낱개 하나 더하기">+</button>
                             </div>
                         </div>
                     </div>
@@ -131,8 +141,8 @@ const NumberTo50 = () => {
                     <div className={styles.helpBox}>
                         <h3>💡 알아두기</h3>
                         <p>• 10개씩 모으면 <strong>십</strong>이에요.</p>
-                        <p>• 25 = 2십 5 (십 2개 + 일 5개)</p>
-                        <p>• 50 = 5십 (십 5개)</p>
+                        <p>• 25는 10개씩 묶음 2개와 낱개 5개예요.</p>
+                        <p>• 50은 10개씩 묶음 5개예요.</p>
                     </div>
                 </div>
             ) : (

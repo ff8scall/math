@@ -2,6 +2,9 @@
  * 3학년 시간/길이/무게 문장제 템플릿 (12개)
  */
 
+const ROPES = ['끈', '리본', '밧줄'];
+const HEAVY = ['상자', '가방'];
+
 export const grade3TimeLengthWeightTemplates = [
   {
     id: 'g3-time-after',
@@ -13,8 +16,10 @@ export const grade3TimeLengthWeightTemplates = [
     generate: ({ rand, TIME_CONTEXTS }) => {
       const ctx = rand.pick(TIME_CONTEXTS);
       const startHour = rand.int(1, 4);
-      const startMin = rand.pick([0, 15, 30, 45]);
-      const duration = rand.int(20, 55);
+      const startMin = rand.pick([10, 15, 30, 45]);
+      // "3시 0분" is not how a time is said, so no time lands on the hour
+      let duration;
+      do { duration = rand.int(20, 55); } while ((startMin + duration) % 60 === 0);
       const totalMin = startHour * 60 + startMin + duration;
       const endHour = Math.floor(totalMin / 60);
       const endMin = totalMin % 60;
@@ -39,7 +44,8 @@ export const grade3TimeLengthWeightTemplates = [
       const ctx = rand.pick(TIME_CONTEXTS);
       const endHour = rand.int(2, 5);
       const endMin = rand.pick([15, 30, 45]);
-      const duration = rand.int(25, 50);
+      let duration;
+      do { duration = rand.int(25, 50); } while (duration === endMin);
       const totalMin = endHour * 60 + endMin - duration;
       const startHour = Math.floor(totalMin / 60);
       const startMin = totalMin % 60;
@@ -63,8 +69,9 @@ export const grade3TimeLengthWeightTemplates = [
     generate: ({ rand, TIME_CONTEXTS }) => {
       const ctx = rand.pick(TIME_CONTEXTS);
       const startHour = rand.int(1, 3);
-      const startMin = rand.pick([0, 15, 30]);
-      const duration = rand.int(30, 90);
+      const startMin = rand.pick([10, 15, 30]);
+      let duration;
+      do { duration = rand.int(30, 90); } while ((startMin + duration) % 60 === 0);
       const totalMin = startHour * 60 + startMin + duration;
       const endHour = Math.floor(totalMin / 60);
       const endMin = totalMin % 60;
@@ -87,9 +94,10 @@ export const grade3TimeLengthWeightTemplates = [
     skill: '오전~오후 시간 계산',
     generate: ({ rand }) => {
       const startH = 9;
-      const startM = rand.pick([0, 15, 30]);
+      const startM = rand.pick([10, 15, 30]);
       const endH = rand.int(1, 3);
-      const endM = rand.int(10, 50);
+      let endM;
+      do { endM = rand.int(10, 50); } while (endM === startM);
       const totalMin = (endH + 12) * 60 + endM - (startH * 60 + startM);
       const resH = Math.floor(totalMin / 60);
       const resM = totalMin % 60;
@@ -133,7 +141,7 @@ export const grade3TimeLengthWeightTemplates = [
     tags: ['length', 'subtraction', 'cm'],
     skill: '길이 빼기',
     generate: ({ rand, LENGTH_CONTEXTS }) => {
-      const ctx = rand.pick(LENGTH_CONTEXTS);
+      const ctx = rand.pick(LENGTH_CONTEXTS.filter(({ item }) => ROPES.includes(item)));
       const total = rand.int(30, 89);
       const used = rand.int(10, total - 10);
       const remain = total - used;
@@ -155,7 +163,7 @@ export const grade3TimeLengthWeightTemplates = [
     tags: ['length', 'unit-convert', 'm-cm'],
     skill: 'm와 cm 변환 후 계산',
     generate: ({ rand, LENGTH_CONTEXTS }) => {
-      const ctx = rand.pick(LENGTH_CONTEXTS);
+      const ctx = rand.pick(LENGTH_CONTEXTS.filter(({ item }) => ROPES.includes(item)));
       const m = rand.int(1, 3);
       const cm = rand.int(10, 99);
       const addCm = rand.int(10, 99);
@@ -163,7 +171,7 @@ export const grade3TimeLengthWeightTemplates = [
       return {
         q: `${ctx.item}의 길이가 ${m}m ${cm}cm입니다. 여기에 ${addCm}cm를 더하면 전체 길이는 몇 cm인가요?`,
         ans: String(totalCm),
-        hint: 'm을 cm로 바꾸어 단위를 통일한 뒤 더해보세요.',
+        hint: 'm를 cm로 바꾸어 단위를 통일한 뒤 더해보세요.',
         exp: `[풀이 과정]\n1. ${m}m ${cm}cm = ${m * 100 + cm}cm\n2. 식: ${m * 100 + cm} + ${addCm} = ${totalCm}\n따라서 전체 길이는 ${totalCm}cm입니다.`,
         equation: `${m * 100 + cm}+${addCm}`,
         answerType: 'number'
@@ -202,8 +210,8 @@ export const grade3TimeLengthWeightTemplates = [
     skill: '무게 더하기',
     generate: ({ rand, WEIGHT_CONTEXTS }) => {
       const ctx = rand.pick(WEIGHT_CONTEXTS);
-      const w1 = rand.int(100, 499);
-      const w2 = rand.int(100, 499);
+      const w1 = rand.int(ctx.min, ctx.max);
+      const w2 = rand.int(ctx.min, ctx.max);
       const total = w1 + w2;
       return {
         q: `${ctx.item} 한 개는 ${w1}${ctx.unit}이고, 다른 ${ctx.item} 한 개는 ${w2}${ctx.unit}입니다. 두 ${ctx.item}의 전체 무게는 몇 ${ctx.unit}인가요?`,
@@ -223,7 +231,7 @@ export const grade3TimeLengthWeightTemplates = [
     tags: ['weight', 'unit-convert', 'kg-g'],
     skill: 'kg와 g 변환 후 계산',
     generate: ({ rand, WEIGHT_CONTEXTS }) => {
-      const ctx = rand.pick(WEIGHT_CONTEXTS);
+      const ctx = rand.pick(WEIGHT_CONTEXTS.filter(({ item }) => HEAVY.includes(item)));
       const kg = rand.int(1, 3);
       const g = rand.int(100, 899);
       const addG = rand.int(100, 899);
@@ -246,10 +254,10 @@ export const grade3TimeLengthWeightTemplates = [
     tags: ['weight', 'unit-convert', 'box'],
     skill: '빈 상자와 물건 무게 합계',
     generate: ({ rand, WEIGHT_CONTEXTS }) => {
-      const ctx = rand.pick(WEIGHT_CONTEXTS);
+      const ctx = rand.pick(WEIGHT_CONTEXTS.filter(({ item }) => !HEAVY.includes(item)));
       const boxKg = rand.int(1, 2);
-      const item1 = rand.int(200, 499);
-      const item2 = rand.int(200, 499);
+      const item1 = rand.int(ctx.min, ctx.max);
+      const item2 = rand.int(ctx.min, ctx.max);
       const totalG = boxKg * 1000 + item1 + item2;
       return {
         q: `무게가 ${boxKg}kg인 빈 상자에 ${item1}g짜리 ${ctx.item}와 ${item2}g짜리 ${ctx.item}를 넣었습니다. 상자 전체의 무게는 몇 g인가요?`,
@@ -274,10 +282,10 @@ export const grade3TimeLengthWeightTemplates = [
       const cap2 = rand.int(200, 499);
       const total = cap1 + cap2;
       return {
-        q: `${item} 한 컵은 ${cap1}ml이고, 다른 컵은 ${cap2}ml입니다. 두 컵의 ${item}를 모두 합치면 몇 ml인가요?`,
+        q: `${item} 한 컵은 ${cap1}mL이고, 다른 컵은 ${cap2}mL입니다. 두 컵의 ${item}를 모두 합치면 몇 mL인가요?`,
         ans: String(total),
         hint: '두 용량을 더해보세요.',
-        exp: `[풀이 과정]\n1. 첫 번째: ${cap1}ml\n2. 두 번째: ${cap2}ml\n3. 식: ${cap1} + ${cap2} = ${total}\n따라서 모두 ${total}ml입니다.`,
+        exp: `[풀이 과정]\n1. 첫 번째: ${cap1}mL\n2. 두 번째: ${cap2}mL\n3. 식: ${cap1} + ${cap2} = ${total}\n따라서 모두 ${total}mL입니다.`,
         equation: `${cap1}+${cap2}`,
         answerType: 'number'
       };

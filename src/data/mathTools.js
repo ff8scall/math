@@ -15,6 +15,16 @@ export const mathTools = [
         description: '전개도를 접어 정육면체와 직육면체를 만들고, 직접 그린 전개도도 접어 봐요.',
         lessons: ['/grade/5/cuboid', '/grade/6/geometry', '/grade/6/volume', '/grade/6/block-builder'],
     },
+    {
+        path: '/tools/gcd-lcm', icon: '🔢', title: '최대공약수·최소공배수 계산기', grades: '5학년', isCalculator: true,
+        description: '두 수나 세 수의 약수, 최대공약수, 최소공배수를 풀이 과정과 함께 구해요.',
+        lessons: ['/grade/5/factors-multiples', '/grade/5/reduction', '/grade/5/common-denominator', '/grade/5/fraction-arithmetic'],
+    },
+    {
+        path: '/tools/fraction-calculator', icon: '➗', title: '분수 계산기', grades: '3~6학년', isCalculator: true,
+        description: '분수의 덧셈, 뺄셈, 곱셈, 나눗셈을 통분과 약분 과정까지 보여 줘요.',
+        lessons: ['/grade/4/fraction', '/grade/5/fraction-arithmetic', '/grade/5/fraction-multiplication', '/grade/6/fraction-division'],
+    },
 ];
 
 // Lessons whose page is a tool by itself

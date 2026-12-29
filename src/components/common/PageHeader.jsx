@@ -2,6 +2,7 @@ import React from 'react';
 import { useLocation, Link } from 'react-router-dom';
 import { ChevronLeft } from 'lucide-react';
 import { seoData } from '../../data/seoData';
+import { getPlayPath } from '../../problems/paths';
 import { JsonLd, generateBreadcrumbSchema } from '../seo/JsonLd';
 import styles from './PageHeader.module.css';
 
@@ -12,7 +13,8 @@ const PageHeader = ({ title: propTitle }) => {
     const gradeId = currentPath.match(/^\/grade\/([1-6])(?:\/|$)/)?.[1];
     const isGradePage = currentPath === `/grade/${gradeId}`;
     const isTool = currentPath.startsWith('/tools/');
-    const parentPath = isTool ? '/tools' : gradeId && !isGradePage ? `/grade/${gradeId}` : '/';
+    const isPaper = currentPath.startsWith('/worksheets/');
+    const parentPath = isTool ? '/tools' : isPaper ? '/worksheets' : gradeId && !isGradePage ? `/grade/${gradeId}` : '/';
 
     // Find centralized data
     const routeData = seoData.find(item => item.path === currentPath) || {};
@@ -34,6 +36,9 @@ const PageHeader = ({ title: propTitle }) => {
     }
     if (isTool) {
         breadcrumbs.push({ name: '교구관', item: '/tools' });
+    }
+    if (isPaper) {
+        breadcrumbs.push({ name: '학습지', item: '/worksheets' });
     }
     if (!isGradePage) {
         breadcrumbs.push({ name: cleanedTitle, item: currentPath });
@@ -59,6 +64,7 @@ const PageHeader = ({ title: propTitle }) => {
                     <ChevronLeft size={20} />
                     <span>돌아가기</span>
                 </Link>
+                {getPlayPath(currentPath) && <a href="#play" className={styles.playLink}>✏️ 문제 풀기</a>}
                 {gradeLabel && <span className={styles.gradeBadge}>{gradeLabel}</span>}
             </div>
             <h1 className={styles.title}>{cleanedTitle}</h1>

@@ -77,7 +77,8 @@ export const grade3AdditionSubtractionTemplates = [
     skill: '두 수의 차이 구하기',
     generate: ({ rand, NAMES, SUBTRACTION_CONTEXTS }) => {
       const class1 = rand.int(250, 499);
-      const class2 = rand.int(150, 399);
+      let class2;
+      do { class2 = rand.int(150, 399); } while (class2 === class1);
       const diff = Math.abs(class1 - class2);
       const item = rand.pick(SUBTRACTION_CONTEXTS);
       return {
@@ -210,7 +211,7 @@ export const grade3AdditionSubtractionTemplates = [
     tags: ['card', 'max-min', 'subtraction'],
     skill: '카드로 만든 가장 큰 수와 가장 작은 수의 차',
     generate: ({ rand }) => {
-      let digits = rand.uniqueInts(0, 9, 5);
+      let digits = rand.uniqueInts(0, 9, 3);
       digits.sort((a, b) => b - a);
       const maxVal = parseInt(digits.join(''));
       digits.sort((a, b) => a - b);
@@ -219,7 +220,7 @@ export const grade3AdditionSubtractionTemplates = [
       }
       const minVal = parseInt(digits.join(''));
       return {
-        q: `숫자 카드 (${rand.shuffle([...digits]).join(', ')})를 한 번씩만 사용하여 만들 수 있는 가장 큰 수와 가장 작은 수의 차는 얼마인가요?`,
+        q: `숫자 카드 (${rand.shuffle([...digits]).join(', ')})를 한 번씩만 사용하여 만들 수 있는 세 자리 수 중 가장 큰 수와 가장 작은 수의 차는 얼마인가요?`,
         ans: String(maxVal - minVal),
         hint: '어떤 수들이 만들어지는지 앞자리 숫자부터 차례로 생각해보세요.',
         exp: `[풀이 과정]\n1. 가장 큰 수: ${maxVal}\n2. 가장 작은 수: ${minVal}\n3. 차이: ${maxVal} - ${minVal} = ${maxVal - minVal}`,
@@ -269,13 +270,13 @@ export const grade3AdditionSubtractionTemplates = [
     tags: ['addition', 'three-digit', 'multi-part'],
     skill: '세 부분의 합 구하기',
     generate: ({ rand, NAMES }) => {
-      const n1 = rand.int(80, 199);
-      const n2 = rand.int(70, 189);
-      const n3 = rand.int(60, 179);
+      const n1 = rand.int(8, 19) * 10;
+      const n2 = rand.int(7, 18) * 10;
+      const n3 = rand.int(6, 17) * 10;
       const total = n1 + n2 + n3;
       const name = rand.pick(NAMES);
       return {
-        q: `${name}는 저금통에서 ${n1}원, ${n2}원, ${n3}원씩 세 번에 걸쳐 저금했습니다. ${name}는 모두 얼마를 저금했나요?`,
+        q: `${name}는 저금통에 ${n1}원, ${n2}원, ${n3}원씩 세 번에 걸쳐 저금했습니다. ${name}는 모두 얼마를 저금했나요?`,
         ans: String(total),
         hint: '세 금액을 모두 더해보세요.',
         exp: `[풀이 과정]\n1. 첫 번째: ${n1}원\n2. 두 번째: ${n2}원\n3. 세 번째: ${n3}원\n4. 식: ${n1} + ${n2} + ${n3} = ${total}\n따라서 모두 ${total}원입니다.`,
@@ -293,7 +294,8 @@ export const grade3AdditionSubtractionTemplates = [
     skill: '누가 얼마나 더 많은지 구하기',
     generate: ({ rand, NAMES, ITEMS }) => {
       const num1 = rand.int(200, 499);
-      const num2 = rand.int(150, 399);
+      let num2;
+      do { num2 = rand.int(150, 399); } while (num2 === num1);
       const diff = Math.abs(num1 - num2);
       const name1 = rand.pick(NAMES);
       const name2 = rand.pick(NAMES.filter(n => n !== name1));
@@ -339,8 +341,8 @@ export const grade3AdditionSubtractionTemplates = [
     tags: ['subtraction', 'three-digit', 'money'],
     skill: '거스름돈 구하기',
     generate: ({ rand }) => {
-      const price = rand.int(500, 1999);
-      const paid = rand.int(price + 100, 3000);
+      const price = rand.int(12, 89) * 10;
+      const paid = 1000;
       const change = paid - price;
       return {
         q: `${price}원짜리 물건을 사고 ${paid}원을 냈습니다. 거스름돈은 얼마인가요?`,
@@ -361,10 +363,10 @@ export const grade3AdditionSubtractionTemplates = [
     skill: '날짜 계산 (더하기)',
     generate: ({ rand }) => {
       const startDay = rand.int(5, 15);
-      const daysAfter = rand.int(7, 21);
+      const daysAfter = rand.int(7, Math.min(21, 31 - startDay));
       const endDay = startDay + daysAfter;
       return {
-        q: `5월 ${startDay}일입니다. ${daysAfter}일 후는 5월 몇 일인가요?`,
+        q: `5월 ${startDay}일입니다. ${daysAfter}일 후는 5월 며칠인가요?`,
         ans: String(endDay),
         hint: '시작일에서 지난 날수를 더해보세요.',
         exp: `[풀이 과정]\n1. 시작일: 5월 ${startDay}일\n2. 지난 날수: ${daysAfter}일\n3. 식: ${startDay} + ${daysAfter} = ${endDay}\n따라서 ${daysAfter}일 후는 5월 ${endDay}일입니다.`,
@@ -385,7 +387,7 @@ export const grade3AdditionSubtractionTemplates = [
       const daysBefore = rand.int(7, 14);
       const startDay = endDay - daysBefore;
       return {
-        q: `5월 ${endDay}일입니다. ${daysBefore}일 전은 5월 몇 일인가요?`,
+        q: `5월 ${endDay}일입니다. ${daysBefore}일 전은 5월 며칠인가요?`,
         ans: String(startDay),
         hint: '현재 날짜에서 지난 날수를 빼보세요.',
         exp: `[풀이 과정]\n1. 현재: 5월 ${endDay}일\n2. 지난 날수: ${daysBefore}일\n3. 식: ${endDay} - ${daysBefore} = ${startDay}\n따라서 ${daysBefore}일 전은 5월 ${startDay}일입니다.`,

@@ -6,6 +6,8 @@ import { updateCoins } from '../../../utils/storage/storageManager';
 import { JsonLd, generateCourseSchema } from '../../seo/JsonLd';
 import PageHeader from '../../common/PageHeader';
 import { fixNumberParticles, hasFinalConsonant, matchParticle } from '../../../utils/math/particles';
+import { isSameAnswer } from '../../../utils/math/checkAnswer';
+import { rand } from '../../../utils/math/problemUtils';
 import styles from './NumberTo100.module.css';
 
 const NumberTo100 = () => {
@@ -25,44 +27,54 @@ const NumberTo100 = () => {
 
     // 37 -> 삼십칠
     const readNumber = (n) => {
+        if (n === 100) return '백';
         const digits = '영일이삼사오육칠팔구';
         const t = Math.floor(n / 10);
         return (t > 1 ? digits[t] : '') + '십' + (n % 10 ? digits[n % 10] : '');
     };
+
+    // 25 -> 10개씩 묶음 2개와 낱개 5개
+    const toBundles = (n) => `10개씩 묶음 ${Math.floor(n / 10)}개` + (n % 10 ? `와 낱개 ${n % 10}개` : '');
+
+    // Some questions use only tens, so that 100 comes up too
+    const pickNumber = () => rand.int(1, 5) === 1 ? rand.int(1, 10) * 10 : rand.int(10, 100);
 
     const generateQuiz = () => {
         const types = ['read', 'write', 'compare', 'count-tens'];
         const type = types[Math.floor(Math.random() * types.length)];
 
         if (type === 'read') {
-            const num = Math.floor(Math.random() * 90) + 10;
+            const num = pickNumber();
             const word = readNumber(num);
             setQuizData({
                 type, question: `${word}${matchParticle('을', hasFinalConsonant(word))} 숫자로 쓰면?`,
-                answer: num, explanation: fixNumberParticles(`10개씩 묶음 ${Math.floor(num / 10)}개와 낱개 ${num % 10}개니까 ${num}이에요.`)
+                answer: num, explanation: fixNumberParticles(`${toBundles(num)}니까 ${num}이에요.`)
             });
         } else if (type === 'write') {
-            const t = Math.floor(Math.random() * 9) + 1;
-            const o = Math.floor(Math.random() * 9) + 1;
+            const num = pickNumber();
+            const o = num % 10;
             setQuizData({
-                type, question: `10개씩 묶음 ${t}개와 낱개 ${o}개는 몇인가요?`,
-                answer: t * 10 + o, explanation: fixNumberParticles(`10개씩 묶음 ${t}개는 ${t * 10}, 낱개 ${o}개는 ${o}이니까 ${t * 10 + o}이에요.`)
+                type, question: `${toBundles(num)}는 몇인가요?`,
+                answer: num,
+                explanation: fixNumberParticles(o === 0
+                    ? `${toBundles(num)}는 ${num}이에요.`
+                    : `${toBundles(num - o)}는 ${num - o}, 낱개 ${o}개는 ${o}이니까 ${num}이에요.`)
             });
         } else if (type === 'compare') {
-            const n1 = Math.floor(Math.random() * 90) + 10;
+            const n1 = pickNumber();
             let n2;
-            do { n2 = Math.floor(Math.random() * 90) + 10; } while (n2 === n1);
+            do { n2 = pickNumber(); } while (n2 === n1);
             setQuizData({
                 type, question: fixNumberParticles(`${n1}과 ${n2} 중 더 작은 수는?`),
                 choices: [n1, n2], answer: Math.min(n1, n2),
                 explanation: fixNumberParticles(`${Math.min(n1, n2)}가 더 작아요.`)
             });
         } else {
-            const num = Math.floor(Math.random() * 90) + 10;
+            const num = pickNumber();
             setQuizData({
-                type, question: fixNumberParticles(`${num}은 10이 몇 개예요?`),
+                type, question: `${num}에는 10개씩 묶음이 몇 개 있나요?`,
                 answer: Math.floor(num / 10),
-                explanation: `${num} = 10 × ${Math.floor(num / 10)} + ${num % 10}이므로 10이 ${Math.floor(num / 10)}개예요.`
+                explanation: fixNumberParticles(`${num}은 ${toBundles(num)}예요.`)
             });
         }
         setUserAnswer(''); setFeedback(null); setShowAnswer(false);
@@ -71,7 +83,7 @@ const NumberTo100 = () => {
     useEffect(() => { if (mode === 'practice' && !quizData) generateQuiz(); }, [mode]);
 
     const checkAnswer = () => {
-        if (parseInt(userAnswer) === quizData.answer) {
+        if (isSameAnswer(userAnswer, quizData.answer)) {
             setFeedback('correct'); confetti(); updateCoins(10);
             setTimeout(generateQuiz, 2000);
         } else {
@@ -109,16 +121,16 @@ const NumberTo100 = () => {
                     </div>
 
                     <div className={styles.controls}>
-                        <Button onClick={() => moveBy(-10)} disabled={currentNumber < 10}>십 -10</Button>
-                        <Button onClick={() => moveBy(-1)} disabled={currentNumber === 0}>일 -1</Button>
-                        <Button onClick={() => moveBy(1)} disabled={currentNumber === 100}>일 +1</Button>
-                        <Button onClick={() => moveBy(10)} disabled={currentNumber > 90}>십 +10</Button>
+                        <Button onClick={() => moveBy(-10)} disabled={currentNumber < 10}>10 작은 수</Button>
+                        <Button onClick={() => moveBy(-1)} disabled={currentNumber === 0}>1 작은 수</Button>
+                        <Button onClick={() => moveBy(1)} disabled={currentNumber === 100}>1 큰 수</Button>
+                        <Button onClick={() => moveBy(10)} disabled={currentNumber > 90}>10 큰 수</Button>
                     </div>
 
                     <div className={styles.helpBox}>
                         <h3>💡 알아두기</h3>
-                        <p>• 100 = 십이 10개 = 백 1개</p>
-                        <p>• 57 = 5십 7 (50 + 7)</p>
+                        <p>• 100은 10개씩 묶음 10개예요. 백이라고 읽어요.</p>
+                        <p>• 57은 10개씩 묶음 5개와 낱개 7개예요.</p>
                         <p>• 10씩 뛰어 세기: 10, 20, 30...</p>
                     </div>
                 </div>

@@ -2,6 +2,7 @@
 // Descriptions must match what the tools really generate.
 import { topicGuides } from './topicGuides.js';
 import { getWorksheetTopic } from './worksheetTopics.js';
+import { getUnitSummary, LEVELS, unitSummaries } from '../problems/summary.js';
 
 const WORD_TOPICS = {
     1: { topics: '모으기와 덜어 내기, 두 수의 차, 줄 선 순서, 모양의 규칙', sample: ['바구니에 지우개가 11개 있었습니다. 그중에서 3개를 꺼냈습니다. 남은 지우개는 몇 개인가요?', '11 - 3 = 8개'] },
@@ -39,7 +40,21 @@ const RACE_RANGE = {
     6: '(두 자리 수) × (두 자리 수)와 나눗셈',
 };
 
+const unitsOf = (grade) => unitSummaries.filter((unit) => unit.grade === grade);
+
 const builders = {
+    problems: (g) => ({
+        lead: `초등 ${g}학년 수학 문제를 단원별 유형으로 나누어 예시 문제와 풀이를 보여 주는 무료 자료입니다.`,
+        points: [
+            `단원: ${unitsOf(g).map((unit) => unit.label).join(', ')}.`,
+            `유형은 모두 ${unitsOf(g).reduce((total, unit) => total + unit.count, 0)}가지이고, 문제마다 정답과 풀이가 있습니다.`,
+            '"문제 풀기"를 누르면 같은 유형의 새 문제를 난이도를 골라 풀 수 있습니다.',
+            '"학습지 인쇄"에서는 정답지가 있는 A4 학습지를 만들 수 있습니다.',
+        ],
+        faq: [
+            ['단원평가를 앞두고 어떻게 쓰면 좋을까요?', '단원의 유형 이름을 보면서 자신 없는 것을 먼저 고르고, 예시 문제를 가린 채 풀어 봅니다. 틀린 유형은 "문제 풀기"에서 숫자가 바뀐 문제로 다시 연습하세요.'],
+        ],
+    }),
     worksheet: (g) => ({
         lead: `초등 ${g}학년 연산 문제를 바로 만들어 인쇄하거나 PDF로 저장하는 무료 학습지입니다. 회원 가입 없이 쓸 수 있고, 누를 때마다 새로운 문제가 나옵니다.`,
         points: [
@@ -116,9 +131,11 @@ const getWorksheetGuide = (grade, topicId) => {
     if (!topic) return null;
     const lesson = topicGuides[topic.path];
     const kinds = topic.levels.filter((level) => !level.id.startsWith('table-')).map((level) => level.label);
+    const unit = getUnitSummary(topic.path);
     return {
         lead: `초등 ${grade}학년 ${topic.label} 문제를 무료로 만들어 인쇄하거나 PDF로 저장하는 학습지입니다.`,
         points: [
+            ...(unit ? [`모눈과 그래프에 직접 그리는 그림 문제(${unit.levels.map((level) => LEVELS[level]).join(', ')})와 글로 된 문제를 고를 수 있습니다.`] : []),
             ...(kinds.length > 1 ? [`종류: ${kinds.join(' / ')}${topic.levels.length > kinds.length ? ', 한 단씩 고르기' : ''}.`] : []),
             '누를 때마다 새로운 문제가 나오고, 마지막 장에 정답지가 들어 있습니다.',
             ...(lesson?.points.slice(0, 3) ?? []),
@@ -128,7 +145,7 @@ const getWorksheetGuide = (grade, topicId) => {
 };
 
 export const getToolGuide = (path) => {
-    const sheet = path.match(/^\/grade\/([1-6])\/worksheet\/([a-z-]+)$/);
+    const sheet = path.match(/^\/grade\/([1-6])\/worksheet\/([a-z0-9-]+)$/);
     if (sheet) return getWorksheetGuide(Number(sheet[1]), sheet[2]);
     const match = path.match(/^\/grade\/([1-6])\/([a-z-]+)$/);
     if (!match) return null;

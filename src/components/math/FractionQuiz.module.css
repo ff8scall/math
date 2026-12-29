@@ -1,0 +1,73 @@
+.card {
+    padding: 28px 16px;
+    border-radius: 20px;
+    background: white;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+    text-align: center;
+}
+
+.problem {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+}
+
+.expression {
+    font-size: 1.8rem;
+    font-weight: bold;
+}
+
+.answer {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.fraction {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.line {
+    height: 3px;
+    border-radius: 2px;
+    background: #333;
+}
+
+.answer input {
+    width: 72px;
+    padding: 10px 4px;
+    border: 2px solid #8a8a8a;
+    border-radius: 10px;
+    font-size: 1.2rem;
+    text-align: center;
+}
+
+.answer input::placeholder {
+    color: #767676;
+    font-size: 0.9rem;
+}
+
+.note {
+    margin: 10px 0 16px;
+    color: #595959;
+    font-size: 0.9rem;
+}
+
+.correct,
+.incorrect {
+    min-height: 1.6em;
+    margin-top: 14px;
+    font-weight: bold;
+}
+
+.correct {
+    color: #2e7d32;
+}
+
+.incorrect {
+    color: #c62828;
+}

@@ -8,6 +8,40 @@ import { fixNumberParticles } from '../../utils/math/particles';
 import { JsonLd, generateCourseSchema } from '../seo/JsonLd';
 import styles from './WeightVolumeConverter.module.css';
 
+const BEAKER_TOP = 2200; // mL, so 2 L does not fill the beaker to the brim
+const DIAL_START = -150; // degrees from the top
+const DIAL_TURN = 300; // less than a full turn, so 0 and 2 kg are apart
+const DIAL_LABELS = { 0: '0', 500: '500g', 1000: '1kg', 1500: '1500g', 2000: '2kg' };
+
+const dialAngle = (grams) => DIAL_START + (grams / 2000) * DIAL_TURN;
+
+const dialPoint = (grams, radius) => {
+    const angle = (dialAngle(grams) * Math.PI) / 180;
+    return { x: 100 + radius * Math.sin(angle), y: 100 - radius * Math.cos(angle) };
+};
+
+// 1300, 'L', 'mL' -> "1 L 300 mL"; a part that is 0 is left out
+const formatParts = (value, unit, smallUnit) => [
+    value >= 1000 && `${Math.floor(value / 1000)} ${unit}`,
+    value % 1000 > 0 && `${value % 1000} ${smallUnit}`,
+].filter(Boolean).join(' ');
+
+const makeCompareQuiz = (isVolume) => {
+    const [unit, smallUnit] = isVolume ? ['L', 'mL'] : ['kg', 'g'];
+    const total = (Math.floor(Math.random() * 2) + 1) * 1000 + (Math.floor(Math.random() * 19) + 1) * 50;
+    const other = total + (Math.floor(Math.random() * 9) - 4) * 50;
+    const mixedText = `${Math.floor(total / 1000)}${unit} ${total % 1000}${smallUnit}`;
+    const otherText = `${other}${smallUnit}`;
+    const [a, b] = Math.random() > 0.5 ? [mixedText, otherText] : [otherText, mixedText];
+    return {
+        category: isVolume ? 'volume' : 'weight', type: 'choice',
+        question: fixNumberParticles(`${a}와 ${b} 중 어느 것이 더 ${isVolume ? '많은가요' : '무거운가요'}? 같으면 '같음'을 골라요.`),
+        choices: [a, b, '같음'],
+        ans: total === other ? '같음' : (total > other ? mixedText : otherText),
+        hint: `1${unit} = 1000${smallUnit}예요. 같은 단위로 바꾸어 비교해 보세요.`
+    };
+};
+
 const WeightVolumeConverter = () => {
     const [mode, setMode] = useState('explore');
     const [category, setCategory] = useState('volume'); // 'volume', 'weight'
@@ -44,16 +78,7 @@ const WeightVolumeConverter = () => {
                 };
             }
         } else if (type === 'compare') {
-            const v1 = Math.floor(Math.random() * 2000) + 500;
-            const v2 = Math.floor(Math.random() * 2000) + 500;
-            const unit = isVolume ? 'mL' : 'g';
-            q = {
-                category: isVolume ? 'volume' : 'weight', type: 'choice',
-                question: fixNumberParticles(`${v1}${unit}와 ${v2}${unit} 중 어느 것이 더 큰가요?`),
-                choices: [`${v1}${unit}`, `${v2}${unit}`, '같음'],
-                ans: v1 > v2 ? `${v1}${unit}` : (v1 < v2 ? `${v2}${unit}` : '같음'),
-                hint: '수치를 비교해보세요.'
-            };
+            q = makeCompareQuiz(isVolume);
         } else {
             const a = Math.floor(Math.random() * 800) + 100;
             const b = Math.floor(Math.random() * 800) + 100;
@@ -121,20 +146,20 @@ const WeightVolumeConverter = () => {
                                 <div className={styles.beakerContainer}>
                                     <motion.div
                                         className={styles.water}
-                                        animate={{ height: `${(ml / 2000) * 100}%` }}
+                                        animate={{ height: `${(ml / BEAKER_TOP) * 100}%` }}
                                     />
                                     <div className={styles.beakerMarks}>
                                         {[2000, 1500, 1000, 500].map(val => (
-                                            <div key={val} className={`${styles.mark} ${styles.majorMark}`} style={{ bottom: `${(val / 2000) * 100}%` }}>
+                                            <div key={val} className={`${styles.mark} ${styles.majorMark}`} style={{ bottom: `${(val / BEAKER_TOP) * 100}%` }}>
                                                 <span className={styles.markLabel}>{val === 1000 ? '1 L' : (val === 2000 ? '2 L' : `${val} mL`)}</span>
                                             </div>
                                         ))}
                                     </div>
                                 </div>
-                                <input type="range" min="100" max="2000" step="50" value={ml} onChange={(e) => setMl(Number(e.target.value))} className={styles.slider} />
+                                <input type="range" min="100" max="2000" step="50" value={ml} onChange={(e) => setMl(Number(e.target.value))} aria-label="물의 양(mL)" className={styles.slider} />
                                 <div className={styles.resultBox}>
                                     <div>현재 양: <span className={styles.resultValue}>{ml} mL</span></div>
-                                    <div style={{ fontSize: '1.2rem', color: '#666' }}>변환: {Math.floor(ml / 1000)} L {ml % 1000} mL</div>
+                                    <div style={{ fontSize: '1.2rem', color: '#666' }}>변환: {formatParts(ml, 'L', 'mL')}</div>
                                 </div>
                             </div>
                         ) : (
@@ -142,19 +167,30 @@ const WeightVolumeConverter = () => {
                                 <div className={styles.scaleContainer}>
                                     <div className={styles.scalePlate} />
                                     <div className={styles.scaleBody}>
-                                        <div className={styles.scaleFace}>
-                                            <motion.div
-                                                className={styles.scaleNeedle}
-                                                animate={{ rotate: (g / 2000) * 360 }}
-                                            />
-                                        </div>
+                                        <svg viewBox="0 0 200 200" className={styles.scaleFace} role="img" aria-label={`${g}g을 가리키는 저울`}>
+                                            <circle cx="100" cy="100" r="97" fill="white" stroke="#ddd" strokeWidth="3" />
+                                            {Array.from({ length: 21 }, (_, i) => i * 100).map((grams) => {
+                                                const isMajor = grams % 500 === 0;
+                                                const outer = dialPoint(grams, 92);
+                                                const inner = dialPoint(grams, isMajor ? 78 : 84);
+                                                const label = dialPoint(grams, 60);
+                                                return (
+                                                    <g key={grams}>
+                                                        <line x1={outer.x} y1={outer.y} x2={inner.x} y2={inner.y} stroke="#333" strokeWidth={isMajor ? 3 : 1.5} />
+                                                        {isMajor && <text x={label.x} y={label.y} textAnchor="middle" dominantBaseline="central" fontSize="14" fontWeight="bold" fill="#333">{DIAL_LABELS[grams]}</text>}
+                                                    </g>
+                                                );
+                                            })}
+                                            <line x1="100" y1="100" x2="100" y2="24" className={styles.scaleNeedle} style={{ transform: `rotate(${dialAngle(g)}deg)` }} />
+                                            <circle cx="100" cy="100" r="6" fill="#EA4335" />
+                                        </svg>
                                         <div className={styles.scaleValue}>{g} g</div>
                                     </div>
                                 </div>
-                                <input type="range" min="100" max="2000" step="50" value={g} onChange={(e) => setG(Number(e.target.value))} className={styles.slider} />
+                                <input type="range" min="100" max="2000" step="50" value={g} onChange={(e) => setG(Number(e.target.value))} aria-label="무게(g)" className={styles.slider} />
                                 <div className={styles.resultBox}>
                                     <div>현재 무게: <span className={styles.resultValue}>{g} g</span></div>
-                                    <div style={{ fontSize: '1.2rem', color: '#666' }}>변환: {Math.floor(g / 1000)} kg {g % 1000} g</div>
+                                    <div style={{ fontSize: '1.2rem', color: '#666' }}>변환: {formatParts(g, 'kg', 'g')}</div>
                                 </div>
                             </div>
                         )}

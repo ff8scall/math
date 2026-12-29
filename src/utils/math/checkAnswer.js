@@ -8,7 +8,7 @@ const toNumber = (text) => {
         const [, whole = 0, numerator, denominator] = fraction;
         return Number(denominator) === 0 ? NaN : Number(whole) + Number(numerator) / Number(denominator);
     }
-    return /^\d+(\.\d+)?$/.test(text) ? Number(text) : NaN;
+    return /^(\d+(\.\d*)?|\.\d+)$/.test(text) ? Number(text) : NaN;
 };
 
 const toRatio = (text) => {
@@ -21,7 +21,8 @@ const splitParts = (text) => String(text)
     .replace(/(\d),(?=\d{3}(?!\d))/g, '$1')
     .replace(/(…|\.{2,}|나머지|시간|시(?!간)|분(?=\s*\d))/g, ',')
     .split(',')
-    .map((part) => part.trim().replace(UNITS, '').trim())
+    // An answer such as 원 or kg is a word of its own, not the unit of a number
+    .map((part) => part.trim().replace(UNITS, '').trim() || part.trim())
     .filter(Boolean);
 
 const isSamePart = (a, b, exact) => {

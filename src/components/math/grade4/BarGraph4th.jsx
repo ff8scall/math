@@ -3,8 +3,10 @@ import { motion, AnimatePresence } from 'framer-motion';
 import Button from '../../common/Button';
 import confetti from 'canvas-confetti';
 import { updateCoins } from '../../../utils/storage/storageManager';
+import { recordLessonMiss } from '../../../utils/storage/lessonMiss';
 import { JsonLd, generateCourseSchema } from '../../seo/JsonLd';
 import PageHeader from '../../common/PageHeader';
+import PicturePlay from '../../play/PicturePlay';
 import styles from './BarGraph4th.module.css';
 
 const GraphView = ({ items, height = 300 }) => (
@@ -113,6 +115,7 @@ const BarGraph4th = () => {
             timerRef.current = setTimeout(generateQuiz, 2000);
         } else {
             setFeedback('incorrect');
+            recordLessonMiss(quizData, null);
         }
     };
 
@@ -122,9 +125,10 @@ const BarGraph4th = () => {
             <div className={styles.modeTabs}>
                 <Button onClick={() => setMode('explore')} variant={mode === 'explore' ? 'primary' : 'secondary'} size="large">🔍 그래프 그리기</Button>
                 <Button onClick={() => setMode('practice')} variant={mode === 'practice' ? 'primary' : 'secondary'} size="large">✏️ 문제 풀기</Button>
+                <Button onClick={() => setMode('play')} variant={mode === 'play' ? 'primary' : 'secondary'} size="large">🖐️ 직접 풀어 보기</Button>
             </div>
 
-            {mode === 'explore' ? (
+            {mode === 'play' ? <PicturePlay path="/grade/4/bar-graph" /> : mode === 'explore' ? (
                 <div className={styles.explore}>
                     <h2 className={styles.title}>막대그래프 직접 그리기</h2>
                     <p className={styles.subtitle}>수치를 입력해서 막대가 어떻게 변하는지 확인해보세요.</p>
@@ -185,7 +189,7 @@ const BarGraph4th = () => {
                             <div className={styles.buttons}>
                                 <Button onClick={checkAnswer} disabled={!userAnswer || feedback === 'correct'} fullWidth size="large" variant="primary">제출하기</Button>
                                 {!showAnswer && feedback !== 'correct' && (
-                                    <Button onClick={() => { setShowAnswer(true); setFeedback('skipped'); }} variant="ghost" fullWidth size="medium">💡 잘 모르겠어요</Button>
+                                    <Button onClick={() => { setShowAnswer(true); setFeedback('skipped'); recordLessonMiss(quizData, null); }} variant="ghost" fullWidth size="medium">💡 잘 모르겠어요</Button>
                                 )}
                             </div>
 

@@ -21,7 +21,7 @@ const SCENARIOS = [
     {
         id: 'salt',
         emoji: '🧂',
-        title: '소금물 농도',
+        title: '소금물의 진하기',
         desc: (base, pct) => `소금물 ${base}g의 진하기가 ${pct}%일 때, 녹아 있는 소금은 몇 g일까요?`,
         baseLabel: '소금물 전체 (기준량)',
         compareLabel: (pct) => `소금의 양 (${pct}%)`,
@@ -216,7 +216,7 @@ const RatioBarModel = () => {
 
             <JsonLd data={generateCourseSchema(
                 "초등 6학년 비와 비율 (Bar Model)",
-                "할인율, 소금물 농도, 증가율 등 실생활 비율 문제를 시각적 막대 모델(Bar Model)로 이해하고 수식으로 연결합니다."
+                "할인율, 소금물의 진하기, 증가율 등 실생활 비율 문제를 시각적 막대 모델(Bar Model)로 이해하고 수식으로 연결합니다."
             )} />
         </div>
     );

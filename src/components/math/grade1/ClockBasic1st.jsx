@@ -6,34 +6,40 @@ import { updateCoins } from '../../../utils/storage/storageManager';
 import { JsonLd, generateCourseSchema } from '../../seo/JsonLd';
 import PageHeader from '../../common/PageHeader';
 import { fixNumberParticles } from '../../../utils/math/particles';
+import { rand } from '../../../utils/math/problemUtils';
 import styles from './ClockBasic1st.module.css';
 
 const ClockBasic1st = () => {
     const [mode, setMode] = useState('explore');
-    const [hour, setHour] = useState(3);
-    const [minute, setMinute] = useState(0);
+    // Counted in half hours without wrapping, so the hands never jump back at 12
+    const [halfHours, setHalfHours] = useState(6);
     const [quizData, setQuizData] = useState(null);
     const [userAnswer, setUserAnswer] = useState('');
     const [feedback, setFeedback] = useState(null);
     const [showAnswer, setShowAnswer] = useState(false);
 
-    const hourAngle = (hour % 12) * 30 + minute * 0.5;
-    const minuteAngle = minute * 6;
+    const minute = halfHours % 2 === 0 ? 0 : 30;
+    const hour = ((Math.floor(halfHours / 2) % 12) + 12) % 12 || 12;
+    const hourAngle = halfHours * 15;
+    const minuteAngle = halfHours * 180;
 
     const generateQuiz = () => {
         const h = Math.floor(Math.random() * 12) + 1;
-        // 1학년 과정에 맞춰 0분, 30분을 주로 내되, 가끔 5분 단위도 섞어줌 (선택 사항)
-        const mOptions = [0, 30, 0, 30, 15, 45]; // 빈도 조절
-        const m = mOptions[Math.floor(Math.random() * mOptions.length)];
+        // Grade 1 reads only the hour and half past
+        const m = rand.pick([0, 30]);
+        const next = (h % 12) + 1;
+        const previous = h === 1 ? 12 : h - 1;
 
-        const timeText = m === 0 ? `${h}시` : `${h}시 ${m}분`;
+        const timeText = m === 0 ? `${h}시` : `${h}시 30분`;
+        const others = m === 0
+            ? [`${h}시 30분`, `${previous}시 30분`, `${next}시`]
+            : [`${h}시`, `${next}시`, `${next}시 30분`];
         setQuizData({
             hour: h, minute: m, question: `이 시계는 몇 시인가요?`,
-            choices: [`${h}시`, `${h}시 30분`, `${h}시 15분`, `${h}시 45분`, `${(h + 1) % 12 || 12}시`].filter(v => v !== timeText).sort(() => 0.5 - Math.random()).slice(0, 2).concat(timeText).sort(),
+            choices: rand.shuffle([timeText, ...rand.pickN(others, 2)]),
             answer: timeText,
             explanation: fixNumberParticles(m === 0 ? `짧은 바늘은 ${h}, 긴 바늘은 12를 가리켜요.` :
-                m === 30 ? `짧은 바늘은 ${h}와 다음 숫자 사이, 긴 바늘은 6을 가리켜요.` :
-                    `긴 바늘이 ${m / 5}를 가리키면 ${m}분이에요.`)
+                `짧은 바늘은 ${h}와 ${next} 사이, 긴 바늘은 6을 가리켜요.`)
         });
         setUserAnswer(''); setFeedback(null); setShowAnswer(false);
     };
@@ -82,15 +88,15 @@ const ClockBasic1st = () => {
                     <div className={styles.controls}>
                         <div>
                             <label>시간:</label>
-                            <button onClick={() => setHour(hour === 1 ? 12 : hour - 1)}>-</button>
+                            <button onClick={() => setHalfHours(halfHours - 2)} aria-label="1시간 뒤로">-</button>
                             <span>{hour}</span>
-                            <button onClick={() => setHour(hour === 12 ? 1 : hour + 1)}>+</button>
+                            <button onClick={() => setHalfHours(halfHours + 2)} aria-label="1시간 앞으로">+</button>
                         </div>
                         <div>
                             <label>분:</label>
-                            <button onClick={() => setMinute((minute - 5 + 60) % 60)}>-</button>
+                            <button onClick={() => setHalfHours(halfHours - 1)} aria-label="30분 뒤로">-</button>
                             <span className={styles.controlVal}>{minute}분</span>
-                            <button onClick={() => setMinute((minute + 5) % 60)}>+</button>
+                            <button onClick={() => setHalfHours(halfHours + 1)} aria-label="30분 앞으로">+</button>
                         </div>
                     </div>
 

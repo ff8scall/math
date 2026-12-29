@@ -39,7 +39,7 @@ const THINGS = [
 
 const ROUND = 6;
 
-const Drawing = ({ type, lying }) => (
+const Drawing = ({ type }) => (
     <svg width="76" height="76" viewBox="0 0 76 76" style={{ display: 'block' }} aria-hidden="true">
         {type === 'box' && (
             <>
@@ -55,11 +55,22 @@ const Drawing = ({ type, lying }) => (
             </>
         )}
         {type === 'cylinder' && (
-            <g transform={lying ? 'rotate(90 38 38)' : undefined}>
+            <>
                 <path d="M10 14 V62 A28 10 0 0 0 66 62 V14" fill="#8ecdf7" />
                 <ellipse cx="38" cy="14" rx="28" ry="10" fill="#c6e7fd" />
-            </g>
+            </>
         )}
+    </svg>
+);
+
+// Seen from its flat end, because a lying cylinder only rolls sideways to its axis
+const RollingCylinder = () => (
+    <svg width="76" height="76" viewBox="0 0 76 76" style={{ display: 'block' }} aria-hidden="true">
+        <line x1="30" y1="44" x2="46" y2="32" stroke="#8ecdf7" strokeWidth="56" strokeLinecap="round" />
+        <motion.g initial={{ rotate: 0 }} animate={{ rotate: 450 }} transition={{ duration: 1.8 }}>
+            <circle cx="30" cy="44" r="28" fill="#c6e7fd" />
+            <path d="M30 20 V68 M6 44 H54" stroke="#5aa9dc" strokeWidth="4" strokeLinecap="round" />
+        </motion.g>
     </svg>
 );
 
@@ -106,10 +117,11 @@ const SolidShapes1st = () => {
                         <motion.div
                             key={`${type}-roll`}
                             initial={{ x: -110, rotate: 0 }}
-                            animate={works ? { x: 110, rotate: 360 } : { x: -95, rotate: [0, 8, 0] }}
+                            animate={works ? { x: 110, rotate: type === 'ball' ? 360 : 0 } : { x: -95, rotate: [0, 8, 0] }}
                             transition={{ duration: works ? 1.8 : 0.6 }}
+                            style={{ transformOrigin: '38px 38px' }}
                         >
-                            <Drawing type={type} lying />
+                            {type === 'cylinder' ? <RollingCylinder /> : <Drawing type={type} />}
                         </motion.div>
                     ) : (
                         <motion.div

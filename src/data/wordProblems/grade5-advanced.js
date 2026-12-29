@@ -17,11 +17,12 @@ export const grade5AdvancedTemplates = [
       const lcm = (n1 * n2) / gcd(n1, n2);
       const hours = 8 + Math.floor(lcm / 60);
       const mins = lcm % 60;
+      const time = mins ? `${hours}시 ${mins}분` : `${hours}시`;
       return {
-        q: `어떤 버스 정류장에서 1번 버스는 ${n1}분마다, 2번 버스는 ${n2}분마다 출발합니다. 두 버스가 오전 8시에 동시에 출발했다면, 다음번에 두 버스가 다시 동시에 출발하는 시각은 몇 시 몇 분인가요?`,
-        ans: `${hours}시 ${mins}분`,
-        hint: '${n1}과 ${n2}의 최소공배수를 구해보세요.',
-        exp: `[풀이 과정]\n1. ${n1}과 ${n2}의 최소공배수: ${lcm}분\n2. 8시 + ${lcm}분 = ${hours}시 ${mins}분\n따라서 ${hours}시 ${mins}분입니다.`,
+        q: `어떤 버스 정류장에서 1번 버스는 ${n1}분마다, 2번 버스는 ${n2}분마다 출발합니다. 두 버스가 오전 8시에 동시에 출발했다면, 다음번에 두 버스가 다시 동시에 출발하는 시각은 언제인가요? (정답 예 : 9시 10분)`,
+        ans: time,
+        hint: `${n1}과 ${n2}의 최소공배수를 구해보세요.`,
+        exp: `[풀이 과정]\n1. ${n1}과 ${n2}의 최소공배수: ${lcm}분\n2. 8시 + ${lcm}분 = ${time}\n따라서 ${time}입니다.`,
         equation: `${lcm}`,
         answerType: 'text'
       };
@@ -34,13 +35,19 @@ export const grade5AdvancedTemplates = [
     difficulty: 'advanced',
     tags: ['fraction', 'addition', 'subtraction'],
     skill: '분수 덧셈 뺄셈',
-    generate: () => {
+    generate: ({ rand }) => {
+      const gcd = (a, b) => b === 0 ? a : gcd(b, a % b);
+      const [b, c, d] = rand.shuffle([2, 3, 4, 5, 6]);
+      const bottom = [b, c, d].reduce((a, n) => (a * n) / gcd(a, n));
+      const first = bottom / b + bottom / c;
+      const total = first + bottom / d;
+      const show = (n) => `${n / gcd(n, bottom)}${gcd(n, bottom) === bottom ? '' : `/${bottom / gcd(n, bottom)}`}`;
       return {
-        q: `어떤 수에서 1/2을 뺐더니 1/3이 되었습니다. 어떤 수에 1/4을 더하면 얼마인가요?(분수로 답하세요)`,
-        ans: `13/12`,
-        hint: '먼저 어떤 수를 구한 다음 1/4을 더해보세요.',
-        exp: `[풀이 과정]\n1. 어떤 수 구하기: 1/3 + 1/2 = 2/6 + 3/6 = 5/6\n2. 1/4 더하기: 5/6 + 1/4 = 10/12 + 3/12 = 13/12\n따라서 13/12입니다.`,
-        equation: `13/12`,
+        q: `어떤 수에서 1/${b}을 뺐더니 1/${c}이 되었습니다. 어떤 수에 1/${d}을 더하면 얼마인가요?(분수로 답하세요)`,
+        ans: show(total),
+        hint: `먼저 어떤 수를 구한 다음 1/${d}을 더해보세요.`,
+        exp: `[풀이 과정]\n1. 어떤 수 구하기: 1/${c} + 1/${b} = ${show(first)}\n2. 1/${d} 더하기: ${show(first)} + 1/${d} = ${show(total)}\n따라서 ${show(total)}입니다.`,
+        equation: show(total),
         answerType: 'text'
       };
     }
