@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Button from '../common/Button';
 import PageHeader from '../common/PageHeader';
@@ -8,6 +8,7 @@ import styles from './SubtractionWithBorrow.module.css';
 import confetti from 'canvas-confetti';
 
 import { updateCoins } from '../../utils/storage/storageManager';
+import { waitForNext } from '../../utils/nextStep';
 
 const randomInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
 
@@ -26,7 +27,6 @@ const SubtractionWithBorrow = () => {
     const [choiceData, setChoiceData] = useState(null);
     const [userResponse, setUserResponse] = useState('');
     const [feedback, setFeedback] = useState(null);
-    const nextTimer = useRef(null);
 
     // --- Explore Logic ---
     const reset = () => { setStep(0); };
@@ -60,7 +60,6 @@ const SubtractionWithBorrow = () => {
     // --- Practice Logic ---
     // State set in the same click is not readable yet, so the buttons pass the level in
     const startPractice = (level = difficulty) => {
-        clearTimeout(nextTimer.current);
         let m, s;
         if (level === 'zero-middle') {
             m = randomInt(2, 9) * 100 + randomInt(1, 8); // e.g. 405
@@ -92,7 +91,7 @@ const SubtractionWithBorrow = () => {
             setFeedback('correct');
             confetti();
             updateCoins(15);
-            nextTimer.current = setTimeout(startPractice, 2000);
+            waitForNext(startPractice);
         } else {
             setFeedback('incorrect');
         }

@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { getGradeUnits } from '../lessons/map';
 
 import styles from './GradeSelection.module.css';
 
@@ -33,6 +34,22 @@ const GradeSelection = () => {
                     </Link>
                 ))}
             </div>
+
+            <section className={styles.units}>
+                <h2>학년별로 배우는 단원</h2>
+                <p>단원 이름을 누르면 그 단원의 수업과 연습 문제로 가요.</p>
+                {grades.map((grade) => (
+                    <div key={grade}>
+                        <h3>{grade}학년</h3>
+                        {[1, 2].map((semester) => (
+                            <p key={semester}>
+                                <strong>{semester}학기</strong>
+                                {getGradeUnits(grade).filter((unit) => unit.semester === semester).map((unit) => <Link key={unit.title} to={unit.path}>{unit.title}</Link>)}
+                            </p>
+                        ))}
+                    </div>
+                ))}
+            </section>
         </div>
     );
 };

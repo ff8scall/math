@@ -7,6 +7,7 @@ import { recordLessonMiss } from '../../../utils/storage/lessonMiss';
 import { JsonLd, generateCourseSchema } from '../../seo/JsonLd';
 import PageHeader from '../../common/PageHeader';
 import styles from './TriangleExplorer4th.module.css';
+import { waitForNext } from '../../../utils/nextStep';
 
 const TriangleExplorer4th = () => {
     const [mode, setMode] = useState('explore');
@@ -80,7 +81,7 @@ const TriangleExplorer4th = () => {
         const finalAns = ans || userAnswer;
         if (finalAns.trim() === quizData.answer) {
             setFeedback('correct'); confetti(); updateCoins(5);
-            setTimeout(generateQuiz, 2000);
+            waitForNext(generateQuiz);
         } else {
             setFeedback('incorrect');
             recordLessonMiss(quizData);

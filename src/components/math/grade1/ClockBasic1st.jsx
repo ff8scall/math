@@ -8,6 +8,7 @@ import PageHeader from '../../common/PageHeader';
 import { fixNumberParticles } from '../../../utils/math/particles';
 import { rand } from '../../../utils/math/problemUtils';
 import styles from './ClockBasic1st.module.css';
+import { waitForNext } from '../../../utils/nextStep';
 
 const ClockBasic1st = () => {
     const [mode, setMode] = useState('explore');
@@ -49,7 +50,7 @@ const ClockBasic1st = () => {
     const checkAnswer = () => {
         if (userAnswer === quizData.answer) {
             setFeedback('correct'); confetti(); updateCoins(10);
-            setTimeout(generateQuiz, 2000);
+            waitForNext(generateQuiz);
         } else {
             setFeedback('incorrect');
         }

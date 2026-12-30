@@ -17,7 +17,8 @@ export const renderPage = async (url) => {
         </StaticRouter>
       </UserProvider>
     </HelmetProvider>,
-    { onError: (error) => errors.push(error) }
+    // Long pages would otherwise arrive in a hidden box that only a script opens
+    { onError: (error) => errors.push(error), progressiveChunkSize: Infinity }
   );
   const html = await new Response(prelude).text();
   if (errors.length > 0) throw errors[0];

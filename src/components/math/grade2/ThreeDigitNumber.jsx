@@ -8,6 +8,7 @@ import { JsonLd, generateCourseSchema } from '../../seo/JsonLd';
 import PageHeader from '../../common/PageHeader';
 import { fixNumberParticles } from '../../../utils/math/particles';
 import styles from './ThreeDigitNumber.module.css';
+import { waitForNext } from '../../../utils/nextStep';
 
 const ThreeDigitNumber = () => {
     const [mode, setMode] = useState('explore');
@@ -108,7 +109,7 @@ const ThreeDigitNumber = () => {
             setFeedback('correct');
             confetti();
             updateCoins(10);
-            setTimeout(generateQuiz, 2000);
+            waitForNext(generateQuiz);
         } else {
             setFeedback('incorrect');
         }

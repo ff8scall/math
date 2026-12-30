@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Hash, Shapes, CheckCircle2, XCircle, RefreshCw, Trophy, ArrowRight } from 'lucide-react';
 import { updateCoins } from '../../../utils/storage/storageManager';
+import UnitLessons from '../../lesson/Path';
 import styles from './Patterns2nd.module.css';
 
 const Patterns2nd = () => {
@@ -81,6 +82,7 @@ const Patterns2nd = () => {
   return (
     <div className={styles.container}>
       <h1 className={styles.title}>🔍 똑똑한 규칙 찾기</h1>
+      <UnitLessons path="/grade/2/patterns" />
       <p className={styles.description}>숫자와 모양 속에 숨겨진 규칙을 찾아 빈칸을 채워보세요!</p>
 
       {!gameFinished ? (

@@ -1,0 +1,95 @@
+.stops {
+    display: grid;
+    margin-top: 8px;
+    list-style: none;
+}
+
+.stop { position: relative; }
+
+/* The line that joins the stops */
+.stop:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    top: 44px;
+    bottom: -8px;
+    left: 25px;
+    width: 4px;
+    border-radius: 2px;
+    background: #dfe3e8;
+}
+
+.passed:not(:last-child)::before,
+.due:not(:last-child)::before { background: #f0c419; }
+
+.stop a {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 60px;
+    padding: 6px 8px 6px 6px;
+    border-radius: 16px;
+}
+
+.stop a:hover { background: #f2f7ff; }
+
+.dot {
+    position: relative;
+    display: grid;
+    flex: 0 0 42px;
+    place-items: center;
+    height: 42px;
+    border-radius: 50%;
+    background: #eef1f5;
+    color: #4a4f57;
+    font-family: var(--font-main);
+    font-size: 1.15rem;
+}
+
+.passed .dot, .due .dot { background: #fff1b8; }
+.doing .dot { background: #dcebff; }
+
+.next .dot {
+    background: #1a56b0;
+    color: white;
+    box-shadow: 0 0 0 4px #cfe0fb;
+}
+
+.name {
+    display: grid;
+    line-height: 1.35;
+    font-size: 1.08rem;
+    text-align: left;
+}
+
+.name small { color: #5f6368; font-size: 0.88rem; }
+.name .goal { color: #4a4f57; font-size: 0.95rem; font-weight: 400; }
+.next .name { font-weight: 700; }
+.next .name small { color: #1a56b0; }
+
+.unitLessons {
+    max-width: 640px;
+    margin: 8px auto 32px;
+    padding: 18px;
+    background: white;
+    border: 1px solid #dfe3e8;
+    border-radius: 20px;
+    text-align: left;
+}
+
+.unitLessons h2 { margin-top: 16px; font-size: 1.15rem; }
+
+.startButton {
+    display: block;
+    padding: 16px 20px;
+    border-radius: 18px;
+    background: #1a56b0;
+    box-shadow: 0 5px 0 #113c7d;
+    color: white;
+    font-family: var(--font-main);
+    font-size: 1.25rem;
+    text-align: center;
+}
+
+.startButton:hover { background: #17499a; }
+
+.after { margin-top: 12px; color: #5f6368; font-size: 0.95rem; }

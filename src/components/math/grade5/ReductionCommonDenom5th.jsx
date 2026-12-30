@@ -10,6 +10,7 @@ import MathText from '../../common/MathText';
 import { JsonLd, generateCourseSchema } from '../../seo/JsonLd';
 import PageHeader from '../../common/PageHeader';
 import styles from './ReductionCommonDenom5th.module.css';
+import { waitForNext } from '../../../utils/nextStep';
 
 const ReductionCommonDenom5th = () => {
     const [mode, setMode] = useState('equivalent'); // equivalent, reduction, common
@@ -75,7 +76,7 @@ const ReductionCommonDenom5th = () => {
             setFeedback('correct');
             confetti();
             updateCoins(4);
-            setTimeout(generateQuiz, 3500);
+            waitForNext(generateQuiz);
         } else {
             setFeedback('incorrect');
             recordLessonMiss(quizData, quizData.type === 'equivalent_check' ? { ...quizData, choices: ['O', 'X'] } : quizData);

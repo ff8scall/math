@@ -7,16 +7,18 @@ import { getSearchTitle } from './searchTitles.js';
 import { getWorksheetTopics } from './worksheetTopics.js';
 import { getPlayPath } from '../problems/paths.js';
 import { getUnitSummary } from '../problems/summary.js';
+import { allLessons } from '../lessons/map.js';
 
 // The day the picture problems came to the lessons, their worksheets and the grade pages
 const PROBLEMS_ADDED = '2026-12-29';
+const LESSONS_ADDED = '2026-12-30';
 const hasProblems = (path) => Boolean(getPlayPath(path) || getUnitSummary(path));
 
 const pages = [
     {
         path: '/',
-        title: '초등 수학 무료 학습지와 원리 학습 | 매쓰 펫토리',
-        description: '초등 1~6학년 수학을 직접 만져 보며 배우는 무료 학습 사이트입니다. 쌓기나무 시뮬레이터, 구구단, 분수 피자 같은 학습 도구와 연산·문장제 학습지를 가입 없이 바로 이용하세요.',
+        title: '초등 수학 무료 수업과 학습지 | 매쓰 펫토리',
+        description: '초등 1~6학년 수학을 혼자서 끝까지 배우는 무료 수업입니다. 틀리면 작은 질문으로 나누어 도와주고, 쌓기나무·구구단·분수 교구와 연산·문장제 학습지도 가입 없이 바로 쓸 수 있어요.',
         keywords: '매쓰 펫토리, 초등수학, 초등 수학 학습지, 수학 문제, 쌓기나무, 수학 게임',
         priority: 1.0,
         changefreq: 'daily'
@@ -190,8 +192,8 @@ const gradePages = [1, 2, 3, 4, 5, 6].map((grade) => {
     const units = [...new Set(curriculumData[grade].semesters.flatMap((semester) => semester.topics.map((unit) => unit.title)))];
     return {
         path: `/grade/${grade}`,
-        title: `초등 ${grade}학년 수학 - 단원별 원리, 문제, 무료 학습지 | 매쓰 펫토리`,
-        description: `초등 ${grade}학년 수학을 단원별로 배우고 문제를 풀고 학습지로 인쇄하세요. ${units.slice(0, 9).join(', ')} 등 ${units.length}개 단원을 가입 없이 무료로 이용할 수 있습니다.`,
+        title: `초등 ${grade}학년 수학 - 단원별 수업, 문제, 무료 학습지 | 매쓰 펫토리`,
+        description: `초등 ${grade}학년 수학을 단원별 수업으로 혼자 배우고, 문제를 풀고, 학습지로 인쇄하세요. ${units.slice(0, 9).join(', ')} 등 ${units.length}개 단원을 가입 없이 무료로 이용할 수 있습니다.`,
         priority: 0.9,
         changefreq: 'monthly',
         lastmod: PROBLEMS_ADDED,
@@ -216,6 +218,16 @@ const worksheetPages = [1, 2, 3, 4, 5, 6].flatMap((grade) => getWorksheetTopics(
     ...(hasProblems(path) && { lastmod: PROBLEMS_ADDED }),
 })));
 
+const lessonPages = allLessons.map(({ key, title, goal, n, unit }) => ({
+    path: key,
+    title: `${unit.grade}학년 ${unit.title} ${n}차시: ${title} | 매쓰 펫토리`,
+    h1: title,
+    description: `초등 ${unit.grade}학년 ${unit.semester}학기 ${unit.title} 단원의 '${title}' 수업입니다. ${goal} 그림으로 원리를 보고, 빈칸을 채우며 같이 풀고, 혼자 다섯 문제를 풉니다.`,
+    priority: 0.7,
+    changefreq: 'monthly',
+    lastmod: LESSONS_ADDED,
+}));
+
 // Pages with a guide describe themselves with its sentences, so the search result
 // never promises something the page does not have.
 const describe = ({ lead, points }) => [lead, ...points].reduce((text, sentence) => (
@@ -228,7 +240,7 @@ const withSearchTitle = (page) => {
     return title ? { ...page, title, h1: page.h1 ?? page.title, lastmod: page.lastmod ?? '2026-12-24' } : page;
 };
 
-export const seoData = [...pages, ...gradePages, ...problemPages, ...worksheetPages].map(withSearchTitle).map((page) => (hasProblems(page.path) ? { ...page, lastmod: PROBLEMS_ADDED } : page)).map((page) => {
+export const seoData = [...pages, ...gradePages, ...problemPages, ...worksheetPages, ...lessonPages].map(withSearchTitle).map((page) => (hasProblems(page.path) ? { ...page, lastmod: PROBLEMS_ADDED } : page)).map((page) => {
     const guide = topicGuides[page.path] ?? getToolGuide(page.path);
     return guide && !page.keepDescription ? { ...page, description: describe(guide) } : page;
 });

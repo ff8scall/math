@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import Button from '../../common/Button';
 import confetti from 'canvas-confetti';
@@ -7,16 +7,15 @@ import { isSameAnswer } from '../../../utils/math/checkAnswer';
 import { JsonLd, generateCourseSchema } from '../../seo/JsonLd';
 import PageHeader from '../../common/PageHeader';
 import styles from './DecimalMultiplication5th.module.css';
+import { waitForNext } from '../../../utils/nextStep';
 
 const DecimalMultiplication5th = () => {
     const [mode, setMode] = useState('learn');
     const [quizData, setQuizData] = useState(null);
     const [userAnswer, setUserAnswer] = useState('');
     const [feedback, setFeedback] = useState(null);
-    const timerRef = useRef(null);
 
     const generateQuiz = () => {
-        clearTimeout(timerRef.current);
         // 1.1 ~ 9.9, never a whole number
         const v1 = ((Math.floor(Math.random() * 9) + 1) * 10 + Math.floor(Math.random() * 9) + 1) / 10;
         const v2 = (Math.floor(Math.random() * 8) + 2);
@@ -28,7 +27,7 @@ const DecimalMultiplication5th = () => {
     const checkAnswer = () => {
         if (feedback === 'correct') return;
         if (isSameAnswer(userAnswer, quizData.ans)) {
-            setFeedback('correct'); confetti(); updateCoins(4); timerRef.current = setTimeout(generateQuiz, 2000);
+            setFeedback('correct'); confetti(); updateCoins(4); waitForNext(generateQuiz);
         } else { setFeedback('incorrect'); }
     };
 

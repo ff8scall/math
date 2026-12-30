@@ -5,6 +5,7 @@ import Button from '../../common/Button';
 import { JsonLd, generateCourseSchema } from '../../seo/JsonLd';
 import { updateCoins } from '../../../utils/storage/storageManager';
 import confetti from 'canvas-confetti';
+import { waitForNext } from '../../../utils/nextStep';
 import styles from './Geometry6th.module.css'; // Reusing Geometry styles
 
 const RoundGeometry6th = () => {
@@ -31,7 +32,7 @@ const RoundGeometry6th = () => {
             setFeedback('correct');
             confetti();
             updateCoins(10);
-            setTimeout(generateQuiz, 2000);
+            waitForNext(generateQuiz);
         } else {
             setFeedback('incorrect');
         }

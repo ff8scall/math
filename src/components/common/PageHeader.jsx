@@ -4,6 +4,7 @@ import { ChevronLeft } from 'lucide-react';
 import { seoData } from '../../data/seoData';
 import { getPlayPath } from '../../problems/paths';
 import { JsonLd, generateBreadcrumbSchema } from '../seo/JsonLd';
+import UnitLessons from '../lesson/Path';
 import styles from './PageHeader.module.css';
 
 const PageHeader = ({ title: propTitle }) => {
@@ -69,6 +70,7 @@ const PageHeader = ({ title: propTitle }) => {
             </div>
             <h1 className={styles.title}>{cleanedTitle}</h1>
             <div className={styles.divider}></div>
+            <UnitLessons path={currentPath} />
         </div>
     );
 };

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import confetti from 'canvas-confetti';
 import Button from '../common/Button';
 import MathText from '../common/MathText';
@@ -6,6 +6,7 @@ import { recordLessonMiss } from '../../utils/storage/lessonMiss';
 import { updateCoins } from '../../utils/storage/storageManager';
 import { reduce, show } from '../../problems/numbers';
 import styles from './FractionQuiz.module.css';
+import { waitForNext } from '../../utils/nextStep';
 
 const BLANK = { whole: '', num: '', den: '' };
 
@@ -24,10 +25,8 @@ const FractionQuiz = ({ makeQuestion, coins }) => {
     const [quiz, setQuiz] = useState(null);
     const [typed, setTyped] = useState(BLANK);
     const [feedback, setFeedback] = useState(null);
-    const timer = useRef(null);
 
     const next = () => {
-        clearTimeout(timer.current);
         setQuiz(makeQuestion());
         setTyped(BLANK);
         setFeedback(null);
@@ -35,7 +34,6 @@ const FractionQuiz = ({ makeQuestion, coins }) => {
 
     useEffect(() => {
         next();
-        return () => clearTimeout(timer.current);
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
@@ -54,7 +52,7 @@ const FractionQuiz = ({ makeQuestion, coins }) => {
             setFeedback({ isRight: true, text: isLowest ? `정답입니다! ${quiz.text} = ${answer} ✨` : `맞았어요! 약분해서 나타내면 ${answer} ✨` });
             confetti();
             updateCoins(coins);
-            timer.current = setTimeout(next, 3000);
+            waitForNext(next);
         } else {
             setFeedback({ text: quiz.hint });
             recordLessonMiss(quiz, { question: `${quiz.text} = ?`, answer, explanation: quiz.hint });

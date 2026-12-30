@@ -5,6 +5,7 @@ import { updateCoins } from '../../../utils/storage/storageManager';
 import PageHeader from '../../common/PageHeader';
 import confetti from 'canvas-confetti';
 import styles from './Graphs6th.module.css';
+import { waitForNext } from '../../../utils/nextStep';
 
 const Graphs6th = () => {
     const [mode, setMode] = useState('explore');
@@ -43,7 +44,7 @@ const Graphs6th = () => {
             setFeedback('correct');
             confetti();
             updateCoins(10);
-            setTimeout(generateQuiz, 2000);
+            waitForNext(generateQuiz);
         } else {
             setFeedback('incorrect');
         }

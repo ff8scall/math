@@ -7,6 +7,7 @@ import { updateCoins } from '../../utils/storage/storageManager';
 import { fixNumberParticles } from '../../utils/math/particles';
 import { JsonLd, generateCourseSchema } from '../seo/JsonLd';
 import styles from './WeightVolumeConverter.module.css';
+import { waitForNext } from '../../utils/nextStep';
 
 const BEAKER_TOP = 2200; // mL, so 2 L does not fill the beaker to the brim
 const DIAL_START = -150; // degrees from the top
@@ -116,7 +117,7 @@ const WeightVolumeConverter = () => {
             setFeedback('correct');
             confetti();
             updateCoins(15);
-            setTimeout(generateQuiz, 2000);
+            waitForNext(generateQuiz);
         } else {
             setFeedback('incorrect');
         }

@@ -1,5 +1,5 @@
 // 곱셈구구
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import Button from '../../common/Button';
 import confetti from 'canvas-confetti';
 import { updateCoins } from '../../../utils/storage/storageManager';
@@ -7,6 +7,7 @@ import { isSameAnswer } from '../../../utils/math/checkAnswer';
 import PageHeader from '../../common/PageHeader';
 import { fixNumberParticles } from '../../../utils/math/particles';
 import styles from './MultiplicationTable.module.css';
+import { waitForNext } from '../../../utils/nextStep';
 
 const MultiplicationTable = () => {
     const [dan, setDan] = useState(2);
@@ -15,11 +16,9 @@ const MultiplicationTable = () => {
     const [feedback, setFeedback] = useState(null);
     const [showAnswer, setShowAnswer] = useState(false);
 
-    const nextTimer = useRef(null);
 
     const generateQuiz = () => {
         // A pending timer would replace this question with one for the old table
-        clearTimeout(nextTimer.current);
         let n;
         do n = Math.floor(Math.random() * 9) + 1; while (n === quizData?.num);
         setQuizData({ dan, num: n, answer: dan * n, explanation: fixNumberParticles(`${dan}씩 ${n}묶음은 ${dan * n}이에요.`) });
@@ -31,7 +30,7 @@ const MultiplicationTable = () => {
     const checkAnswer = () => {
         if (isSameAnswer(userAnswer, quizData.answer)) {
             setFeedback('correct'); confetti(); updateCoins(10);
-            nextTimer.current = setTimeout(generateQuiz, 2000);
+            waitForNext(generateQuiz);
         } else {
             setFeedback('incorrect');
         }

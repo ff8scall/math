@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Button from '../../common/Button';
 import confetti from 'canvas-confetti';
@@ -8,6 +8,7 @@ import PageHeader from '../../common/PageHeader';
 import { fixNumberParticles } from '../../../utils/math/particles';
 import { isSameAnswer } from '../../../utils/math/checkAnswer';
 import styles from './SimpleArithmetic1st.module.css';
+import { waitForNext } from '../../../utils/nextStep';
 
 const SimpleArithmetic1st = () => {
     const [mode, setMode] = useState('explore');
@@ -21,11 +22,9 @@ const SimpleArithmetic1st = () => {
     const [userAnswer, setUserAnswer] = useState('');
     const [feedback, setFeedback] = useState(null);
     const [showAnswer, setShowAnswer] = useState(false);
-    const nextTimer = useRef(null);
 
     const generateQuiz = () => {
         // A pending timer would replace this question with one for the old operation
-        clearTimeout(nextTimer.current);
         if (operation === 'addition') {
             // Grade 1 covers up to sums of 18 (9+9)
             const num1 = Math.floor(Math.random() * 9) + 1;
@@ -73,7 +72,7 @@ const SimpleArithmetic1st = () => {
             setFeedback('correct');
             confetti();
             updateCoins(10);
-            nextTimer.current = setTimeout(generateQuiz, 2000);
+            waitForNext(generateQuiz);
         } else {
             setFeedback('incorrect');
         }

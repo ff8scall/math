@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Button from '../../common/Button';
 import PageHeader from '../../common/PageHeader';
@@ -8,18 +8,17 @@ import { isSameAnswer } from '../../../utils/math/checkAnswer';
 import { recordLessonMiss } from '../../../utils/storage/lessonMiss';
 import { JsonLd, generateCourseSchema } from '../../seo/JsonLd';
 import styles from './MixedArithmetic5th.module.css';
+import { waitForNext } from '../../../utils/nextStep';
 
 const MixedArithmetic5th = () => {
     const [mode, setMode] = useState('learn');
     const [quizData, setQuizData] = useState(null);
     const [feedback, setFeedback] = useState(null);
-    const timerRef = useRef(null);
     const [userSteps, setUserSteps] = useState([]);
     const [currentStep, setCurrentStep] = useState(0);
 
     // 혼합 계산 규칙: () 안 -> ×, ÷ -> +, -
     const generateProblem = () => {
-        clearTimeout(timerRef.current);
         const types = ['basic_3step', 'complex_brackets', 'all_mixed_heavy', 'division', 'division_brackets'];
         const type = types[Math.floor(Math.random() * types.length)];
 
@@ -103,7 +102,7 @@ const MixedArithmetic5th = () => {
             setFeedback('correct');
             confetti();
             updateCoins(5);
-            timerRef.current = setTimeout(generateProblem, 3000);
+            waitForNext(generateProblem);
         } else {
             setFeedback('incorrect');
             recordLessonMiss(quizData, { question: `${quizData.expression} = ?`, answer: String(quizData.answer), explanation: quizData.explanation.map((s) => `${s.text} → ${s.result}`).join('\n') });

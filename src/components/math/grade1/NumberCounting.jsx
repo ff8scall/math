@@ -8,6 +8,7 @@ import { JsonLd, generateCourseSchema } from '../../seo/JsonLd';
 import { fixNumberParticles } from '../../../utils/math/particles';
 import { isSameAnswer } from '../../../utils/math/checkAnswer';
 import styles from './NumberCounting.module.css';
+import { waitForNext } from '../../../utils/nextStep';
 
 const NumberCounting = () => {
     const [mode, setMode] = useState('explore');
@@ -78,7 +79,7 @@ const NumberCounting = () => {
                 origin: { y: 0.6 }
             });
             updateCoins(10);
-            setTimeout(generateQuiz, 2000);
+            waitForNext(generateQuiz);
         } else {
             setFeedback('incorrect');
         }

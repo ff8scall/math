@@ -8,6 +8,7 @@ import { recordLessonMiss } from '../../../utils/storage/lessonMiss';
 import { JsonLd, generateCourseSchema } from '../../seo/JsonLd';
 import PageHeader from '../../common/PageHeader';
 import styles from './RulesResponse5th.module.css';
+import { waitForNext } from '../../../utils/nextStep';
 
 const RulesResponse5th = () => {
     const [mode, setMode] = useState('explore'); // explore, quiz
@@ -83,7 +84,7 @@ const RulesResponse5th = () => {
             setFeedback('correct');
             confetti();
             updateCoins(3);
-            setTimeout(generateQuiz, 2000);
+            waitForNext(generateQuiz);
         } else {
             setFeedback('incorrect');
             recordLessonMiss(quizData, { question: quizData.question, answer: quizData.answer, explanation: `${quizData.s.description} ${quizData.s.formula}` });

@@ -8,6 +8,7 @@ import { isSameAnswer } from '../../../utils/math/checkAnswer';
 import { JsonLd, generateCourseSchema } from '../../seo/JsonLd';
 import PageHeader from '../../common/PageHeader';
 import styles from './FractionArithmetic4th.module.css';
+import { waitForNext } from '../../../utils/nextStep';
 
 const FractionArithmetic4th = () => {
     const [mode, setMode] = useState('explore');
@@ -69,7 +70,7 @@ const FractionArithmetic4th = () => {
 
         if (isCorrect) {
             setFeedback('correct'); confetti(); updateCoins(10);
-            setTimeout(generateQuiz, 2000);
+            waitForNext(generateQuiz);
         } else {
             setFeedback('incorrect');
             const { type, d, n1, n2, ans } = quizData;

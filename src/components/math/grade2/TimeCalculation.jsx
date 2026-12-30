@@ -7,6 +7,7 @@ import { isSameAnswer } from '../../../utils/math/checkAnswer';
 import PageHeader from '../../common/PageHeader';
 import { JsonLd, generateCourseSchema } from '../../seo/JsonLd';
 import styles from './TimeCalculation.module.css';
+import { waitForNext } from '../../../utils/nextStep';
 
 const TimeCalculation = () => {
     const [startHour, setStartHour] = useState(2);
@@ -36,7 +37,7 @@ const TimeCalculation = () => {
     const checkAnswer = () => {
         if (isSameAnswer(userAnswer, quizData.answer)) {
             setFeedback('correct'); confetti(); updateCoins(10);
-            setTimeout(generateQuiz, 2000);
+            waitForNext(generateQuiz);
         } else {
             setFeedback('incorrect');
         }

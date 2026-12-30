@@ -7,6 +7,7 @@ import { recordLessonMiss } from '../../../utils/storage/lessonMiss';
 import { JsonLd, generateCourseSchema } from '../../seo/JsonLd';
 import PageHeader from '../../common/PageHeader';
 import styles from './DecimalArithmetic4th.module.css';
+import { waitForNext } from '../../../utils/nextStep';
 
 const DecimalArithmetic4th = () => {
     const [mode, setMode] = useState('explore');
@@ -48,7 +49,7 @@ const DecimalArithmetic4th = () => {
             setFeedback('correct');
             confetti();
             updateCoins(10);
-            setTimeout(generateQuiz, 2000);
+            waitForNext(generateQuiz);
         } else {
             setFeedback('incorrect');
             const text = `${quizData.v1} ${quizData.type === 'add' ? '+' : '-'} ${quizData.v2}`;

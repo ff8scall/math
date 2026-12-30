@@ -380,7 +380,7 @@ const decimalPoint = {
         const choices = [p + q - 1, p + q, p + q + 1, p + q + 2].filter((v) => v >= 0).map(at);
         return {
             q: `${a} × ${b} = ${a * b}이에요. ${decimal(a, p)} × ${decimal(b, q)}의 값을 고르세요.`, input: 'choice', choices, given: { a, b, p, q }, solution: right, ans: right,
-            exp: `곱하는 두 수의 소수점 아래 자리 수를 더하면 ${p} + ${q} = ${p + q}이므로 곱도 소수 ${p + q}자리 수예요.`,
+            exp: `곱하는 두 수의 소수점 아래 자리 수를 더하면 ${p} + ${q} = ${p + q}이므로 곱도 소수 ${['한', '두', '세', '네', '다섯', '여섯'][p + q - 1]} 자리 수예요.`,
             hint: '두 수가 각각 몇 분의 1이 되었는지 생각해 보세요. 자연수로 어림해 보는 것도 좋아요.',
         };
     },

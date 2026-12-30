@@ -6,6 +6,7 @@ import { updateCoins } from '../../utils/storage/storageManager';
 import { isSameAnswer } from '../../utils/math/checkAnswer';
 import PageHeader from '../common/PageHeader';
 import { JsonLd, generateCourseSchema } from '../seo/JsonLd';
+import { waitForNext } from '../../utils/nextStep';
 
 const randomInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
@@ -144,7 +145,7 @@ const UnitConverter = () => {
             setFeedback('correct');
             confetti();
             updateCoins(10);
-            setTimeout(generateQuiz, 2000);
+            waitForNext(generateQuiz);
         } else {
             setFeedback('incorrect');
         }

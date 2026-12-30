@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Button from '../../common/Button';
 import PageHeader from '../../common/PageHeader';
@@ -9,6 +9,7 @@ import { isSameAnswer } from '../../../utils/math/checkAnswer';
 import { fixNumberParticles } from '../../../utils/math/particles';
 import { JsonLd, generateCourseSchema } from '../../seo/JsonLd';
 import styles from './LargeNumbers4th.module.css';
+import { waitForNext } from '../../../utils/nextStep';
 
 const HANGUL_DIGITS = '영일이삼사오육칠팔구';
 const HANGUL_PLACES = ['', '십', '백', '천'];
@@ -26,7 +27,6 @@ const LargeNumbers4th = () => {
     const [quizData, setQuizData] = useState(null);
     const [userAnswer, setUserAnswer] = useState('');
     const [feedback, setFeedback] = useState(null);
-    const timerRef = useRef(null);
     const [showAnswer, setShowAnswer] = useState(false);
 
     const units = [
@@ -57,7 +57,6 @@ const LargeNumbers4th = () => {
     };
 
     const generateQuiz = () => {
-        clearTimeout(timerRef.current);
         const types = ['read', 'place-value', 'compare', 'structure'];
         const type = types[Math.floor(Math.random() * types.length)];
 
@@ -144,7 +143,7 @@ const LargeNumbers4th = () => {
             setFeedback('correct');
             confetti();
             updateCoins(15);
-            timerRef.current = setTimeout(generateQuiz, 2000);
+            waitForNext(generateQuiz);
         } else {
             setFeedback('incorrect');
             recordLessonMiss(quizData, quizData.type === 'read' ? null : quizData);

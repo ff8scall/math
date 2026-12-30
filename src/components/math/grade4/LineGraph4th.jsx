@@ -8,6 +8,7 @@ import { JsonLd, generateCourseSchema } from '../../seo/JsonLd';
 import PageHeader from '../../common/PageHeader';
 import PicturePlay from '../../play/PicturePlay';
 import styles from './LineGraph4th.module.css';
+import { waitForNext } from '../../../utils/nextStep';
 
 const SvgGraph = ({ items, width = 800, height = 250 }) => {
     const padding = 40;
@@ -141,7 +142,7 @@ const LineGraph4th = () => {
             setFeedback('correct');
             confetti();
             updateCoins(10);
-            setTimeout(generateQuiz, 2000);
+            waitForNext(generateQuiz);
         } else {
             setFeedback('incorrect');
             recordLessonMiss(quizData, null);

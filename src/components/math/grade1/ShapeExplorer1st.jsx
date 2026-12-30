@@ -7,6 +7,7 @@ import PageHeader from '../../common/PageHeader';
 import { JsonLd, generateCourseSchema } from '../../seo/JsonLd';
 import { isSameAnswer } from '../../../utils/math/checkAnswer';
 import styles from './ShapeExplorer1st.module.css';
+import { waitForNext } from '../../../utils/nextStep';
 
 const ShapeIcon = ({ type, color, size = "100%" }) => {
     const commonProps = {
@@ -142,7 +143,7 @@ const ShapeExplorer1st = () => {
             setFeedback('correct');
             confetti();
             updateCoins(10);
-            setTimeout(generateQuiz, 2000);
+            waitForNext(generateQuiz);
         } else {
             setFeedback('incorrect');
         }

@@ -94,3 +94,8 @@
         transform: translateY(-5px);
     }
 }
+.units { max-width: 800px; margin: 48px auto 0; text-align: left; }
+.units h2 { font-size: 1.4rem; }
+.units h3 { margin-top: 18px; font-size: 1.15rem; }
+.units p { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; }
+.units a { padding: 8px 0; color: #1a56b0; text-decoration: underline; }

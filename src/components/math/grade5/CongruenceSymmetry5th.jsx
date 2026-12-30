@@ -6,6 +6,7 @@ import { updateCoins } from '../../../utils/storage/storageManager';
 import PageHeader from '../../common/PageHeader';
 import confetti from 'canvas-confetti';
 import styles from './CongruenceSymmetry5th.module.css';
+import { waitForNext } from '../../../utils/nextStep';
 
 const CongruenceSymmetry5th = () => {
     const [mode, setMode] = useState('explore');
@@ -32,7 +33,7 @@ const CongruenceSymmetry5th = () => {
             setFeedback('correct');
             confetti();
             updateCoins(10);
-            setTimeout(generateQuiz, 2000);
+            waitForNext(generateQuiz);
         } else {
             setFeedback('incorrect');
         }

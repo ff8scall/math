@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Button from '../common/Button';
 import PageHeader from '../common/PageHeader';
@@ -7,6 +7,7 @@ import { JsonLd, generateHowToSchema } from '../seo/JsonLd';
 
 import { updateCoins } from '../../utils/storage/storageManager';
 import { isSameAnswer } from '../../utils/math/checkAnswer';
+import { waitForNext } from '../../utils/nextStep';
 
 const REWARD = { normal: 15, missing: 20 };
 const CARRY_COUNT = { '1-carry': 1, '2-carries': 2, '3-carries': 3 };
@@ -36,7 +37,6 @@ const AdditionWithCarry = () => {
     const [practiceData, setPracticeData] = useState(null);
     const [userAnswer, setUserAnswer] = useState('');
     const [feedback, setFeedback] = useState(null);
-    const nextTimer = useRef(null);
 
     // --- Explore Logic ---
     const h1 = Math.floor(num1 / 100);
@@ -75,7 +75,6 @@ const AdditionWithCarry = () => {
     // --- Practice Logic ---
     // State set in the same click is not readable yet, so the buttons pass the level in
     const startPractice = (level = difficulty) => {
-        clearTimeout(nextTimer.current);
         const type = level === 'missing-digit' ? 'missing' : 'normal';
         const carries = CARRY_COUNT[level];
         let n1, n2;
@@ -98,7 +97,7 @@ const AdditionWithCarry = () => {
             setFeedback('correct');
             confetti();
             updateCoins(REWARD.normal);
-            nextTimer.current = setTimeout(startPractice, 2000);
+            waitForNext(startPractice);
         } else {
             setFeedback('incorrect');
         }
@@ -240,7 +239,7 @@ const AdditionWithCarry = () => {
                                         const d1 = practiceData.n1.toString()[1];
                                         const d2 = practiceData.n2.toString()[2];
                                         if (practiceData.u1 === d1 && practiceData.u2 === d2) {
-                                            setFeedback('correct'); confetti(); updateCoins(REWARD.missing); nextTimer.current = setTimeout(startPractice, 2000);
+                                            setFeedback('correct'); confetti(); updateCoins(REWARD.missing); waitForNext(startPractice);
                                         } else { setFeedback('incorrect'); }
                                     }} size="large" fullWidth style={{ marginTop: '20px' }}>정답 확인</Button>
                                 </div>

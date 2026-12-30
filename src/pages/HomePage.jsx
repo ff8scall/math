@@ -1,10 +1,9 @@
 import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { checkDailyReset } from '../utils/storage/storageManager';
+import { checkDailyReset, getDueLessons, setGrade } from '../utils/storage/storageManager';
 import { useUser } from '../context/UserContext';
-import BadgeInventory from '../components/common/BadgeInventory';
-import PetWidget from '../components/common/PetWidget';
-import DailyQuestWidget from '../components/common/DailyQuestWidget';
+import { pickLesson } from '../lessons/map';
+import Pet from '../components/lesson/Pet';
 import { JsonLd } from '../components/seo/JsonLd';
 import { mathTools } from '../data/mathTools';
 import styles from './HomePage.module.css';
@@ -28,123 +27,104 @@ const POPULAR_TOOLS = [
 ];
 
 const globalSchema = [
+    { '@context': 'https://schema.org', '@type': 'WebSite', name: '매쓰 펫토리', alternateName: 'Math Petory', url: 'https://math.lego-sia.com/', inLanguage: 'ko' },
     {
-        "@context": "https://schema.org",
-        "@type": "WebSite",
-        "name": "매쓰 펫토리",
-        "alternateName": "Math Petory",
-        "url": "https://math.lego-sia.com/",
-        "inLanguage": "ko"
+        '@context': 'https://schema.org',
+        '@type': 'Organization',
+        name: '매쓰 펫토리',
+        url: 'https://math.lego-sia.com',
+        logo: 'https://math.lego-sia.com/favicon.png',
+        description: '초등 1학년부터 6학년까지의 수학을 차시별 수업으로 혼자 배우는 무료 학습 사이트',
     },
-    {
-        "@context": "https://schema.org",
-        "@type": "Organization",
-        "name": "매쓰 펫토리",
-        "url": "https://math.lego-sia.com",
-        "logo": "https://math.lego-sia.com/favicon.png",
-        "description": "초등 1학년부터 6학년까지의 수학을 직접 만져 보며 배우는 무료 학습 사이트"
-    }
 ];
+
+const Tools = ({ items }) => (
+    <div className={styles.toolGrid}>
+        {items.map(([path, icon, name, description]) => <Link key={path} to={path}><span aria-hidden="true">{icon}</span> {name}{description && <small>{description}</small>}</Link>)}
+    </div>
+);
 
 const HomePage = () => {
     const { userData: data } = useUser();
+    useEffect(() => { checkDailyReset(); }, []);
 
-    useEffect(() => {
-        checkDailyReset();
-    }, []);
+    const lesson = data.grade && pickLesson(data.grade, data.lessons);
+    const due = getDueLessons(data.lessons).length;
+    const passed = Object.values(data.lessons).filter(({ state }) => state === 'passed').length;
 
     return (
         <div className={styles.container}>
             <JsonLd data={globalSchema} />
-
             <header className={styles.hero}>
-                <h1 className={styles.title}>직접 만져 보며 배우는 초등 수학</h1>
-                <p className={styles.subtitle}>
-                    1학년부터 6학년까지, 눈으로 보고 손으로 움직이며 원리를 익혀요. 가입 없이 모두 무료예요.
-                </p>
-                {data.lastLearned && (
-                    <Link to={data.lastLearned.path} className={styles.continueButton}>
-                        이어서 하기: {data.lastLearned.title} ➔
-                    </Link>
-                )}
-                <nav className={styles.gradeGrid} aria-label="학년 고르기">
-                    {GRADES.map(([grade, topics]) => (
-                        <Link key={grade} to={`/grade/${grade}`} className={styles.gradeCard}>
-                            <strong>{grade}학년</strong>
-                            <span>{topics}</span>
+                <Pet isLarge />
+                <h1>혼자서도 끝까지, 초등 수학 수업</h1>
+                {lesson ? (
+                    <>
+                        <Link to={lesson.key} state={{ isStarted: true }} className={styles.startButton}>
+                            ▶ 오늘 수업 시작
+                            <small>{data.grade}학년 {lesson.unit.title}: {lesson.title}</small>
                         </Link>
-                    ))}
-                </nav>
+                        <p>{passed > 0 ? `지금까지 수업 ${passed}개를 통과했어요.` : '한 수업은 5~8분이면 끝나요.'}{due > 0 && ` 오늘은 배운 것도 하나 다시 물어볼게요.`}</p>
+                        <Link to={`/grade/${data.grade}`} className={styles.pathLink}>{data.grade}학년 길 보기</Link>
+                    </>
+                ) : <p>몇 학년인가요? 학년을 누르면 첫 수업을 골라 줄게요. 가입 없이 모두 무료예요.</p>}
             </header>
 
+            <nav className={styles.grades} aria-label="학년 고르기">
+                {GRADES.map(([grade, topics]) => (
+                    <Link key={grade} to={`/grade/${grade}`} onClick={() => setGrade(grade)} className={grade === data.grade ? styles.mine : ''}>
+                        <strong>{grade}학년</strong>
+                        <span>{topics}</span>
+                    </Link>
+                ))}
+            </nav>
+
             <section className={styles.section}>
-                <h2>많이 찾는 학습 도구</h2>
-                <div className={styles.toolGrid}>
-                    {POPULAR_TOOLS.map(([path, icon, name, desc]) => (
-                        <Link key={path} to={path} className={styles.toolCard}>
-                            <span className={styles.toolIcon} aria-hidden="true">{icon}</span>
-                            <strong>{name}</strong>
-                            <span>{desc}</span>
-                        </Link>
-                    ))}
-                </div>
+                <h2>이렇게 배워요</h2>
+                <ol className={styles.how}>
+                    <li><strong>해 보기</strong> 그림을 눌러 보며 먼저 생각해요.</li>
+                    <li><strong>알아보기</strong> 그림과 식을 한 장면씩 보여 줘요.</li>
+                    <li><strong>같이 풀기</strong> 빈칸을 하나씩 채워요.</li>
+                    <li><strong>혼자 풀기</strong> 다섯 문제 중 네 개를 맞히면 통과예요. 틀리면 작은 질문으로 나눠 줘요.</li>
+                </ol>
             </section>
 
             <section className={styles.section}>
-                <h2>온라인 수학 교구</h2>
-                <p>손으로 옮기고 돌리고 접어 보세요. 큰 화면으로 함께 볼 수도 있어요.</p>
-                <div className={styles.toolGrid}>
-                    {mathTools.map(({ path, icon, title, description }) => (
-                        <Link key={path} to={path} className={styles.toolCard}>
-                            <span className={styles.toolIcon} aria-hidden="true">{icon}</span>
-                            <strong>{title}</strong>
-                            <span>{description}</span>
-                        </Link>
-                    ))}
-                </div>
-                <p><Link to="/tools" className={styles.allSheets}>교구 모두 보기 ➔</Link></p>
+                <h2>많이 찾는 교구</h2>
+                <Tools items={[...POPULAR_TOOLS, ...mathTools.map(({ path, icon, title, description }) => [path, icon, title, description])].filter(([path], i, all) => all.findIndex(([other]) => other === path) === i)} />
             </section>
 
             <section className={styles.section}>
                 <h2>무료 수학 학습지</h2>
-                <p>누를 때마다 새 문제가 나옵니다. 정답지까지 인쇄하거나 PDF로 저장할 수 있어요.</p>
-                <Link to="/worksheets" className={styles.allSheets}>단원별 학습지 모두 보기 ➔</Link>
-                <div className={styles.sheetGrid}>
+                <p>누를 때마다 새 문제가 나와요. 정답지까지 인쇄하거나 PDF로 저장할 수 있어요.</p>
+                <ul className={styles.sheets}>
                     {GRADES.map(([g]) => (
-                        <div key={g} className={styles.sheetRow}>
+                        <li key={g}>
                             <strong>{g}학년</strong>
                             <Link to={`/grade/${g}/worksheet`} aria-label={`${g}학년 연산 학습지`}>연산 학습지</Link>
                             <Link to={`/grade/${g}/word-problem-worksheet`} aria-label={`${g}학년 문장제 학습지`}>문장제 학습지</Link>
-                        </div>
+                        </li>
                     ))}
-                </div>
+                </ul>
+                <p><Link to="/worksheets" className={styles.pathLink}>단원별 학습지 모두 보기</Link></p>
             </section>
 
             <section className={styles.section}>
-                <h2>나의 수학 친구</h2>
-                <p>문제를 맞히면 코인이 쌓여요. 코인으로 펫을 데려오고 방을 꾸며 보세요.</p>
-                <div className={styles.dashboardGrid}>
-                    <div className={styles.column}>
-                        <PetWidget selectedPet={data.selectedPet} activeBuffs={data.activeBuffs} />
-                        <div className={styles.statsCard}>
-                            <strong>Lv. {data.level}</strong>
-                            <div className={styles.xpBar}>
-                                <div className={styles.xpProgress} style={{ width: `${(data.xp % 1000) / 10}%` }} />
-                            </div>
-                            <span className={styles.xpLabel}>다음 레벨까지 {1000 - data.xp % 1000} XP</span>
-                        </div>
-                        <div className={styles.linkList}>
-                            <Link to="/review">📒 오답 노트{data.wrongNotes.length > 0 && ` (${data.wrongNotes.length})`}</Link>
-                            <Link to="/myroom">🏠 내 방 꾸미기</Link>
-                            <Link to="/shop">🏪 상점</Link>
-                            <Link to="/parent">📋 학부모 학습 기록</Link>
-                        </div>
-                    </div>
-                    <div className={styles.column}>
-                        <DailyQuestWidget />
-                        <BadgeInventory ownedBadges={data.badges} />
-                    </div>
-                </div>
+                <h2>부모님께</h2>
+                <p>교육부 2022 개정 교육과정의 성취기준에 맞추어 1학년부터 6학년까지 단원과 차시 순서대로 만들었어요. 아이가 틀리면 답을 바로 알려 주지 않고 왜 틀렸는지 말해 준 다음, 작은 질문으로 나누어 다시 풀게 해요.</p>
+                <p>통과한 수업은 1일, 7일, 30일 뒤에 한 문제씩 다시 물어봐요. 어느 수업에서 막혔는지는 부모님 화면에서 볼 수 있어요. 학습 기록은 지금 쓰는 기기에만 저장돼요.</p>
+            </section>
+
+            <section className={styles.section}>
+                <h2>더 보기</h2>
+                <Tools items={[
+                    ['/worksheets', '🖨️', '무료 학습지'],
+                    ['/tools', '🧰', '교구 모두 보기'],
+                    ['/review', '📒', `오답 노트${data.wrongNotes.length > 0 ? ` (${data.wrongNotes.length})` : ''}`],
+                    ['/myroom', '🏠', '내 방 꾸미기'],
+                    ['/shop', '🏪', '펫 상점'],
+                    ['/parent', '📋', '부모님 화면'],
+                ]} />
             </section>
         </div>
     );

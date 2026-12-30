@@ -1,0 +1,23 @@
+.examples { margin-top: 28px; }
+.examples h2 { margin-bottom: 6px; font-size: 1.3rem; }
+
+.example {
+    margin-top: 14px;
+    padding: 16px;
+    background: white;
+    border: 1px solid #dfe3e8;
+    border-radius: 18px;
+}
+
+.example h3 { font-size: 1rem; color: #1a56b0; }
+.question { margin: 4px 0 8px; font-weight: 700; }
+.equation { font-weight: 700; color: #174ea6; white-space: pre-wrap; }
+.picture { width: min(100%, 320px); margin: 8px 0; }
+.example summary { padding: 10px 0; color: #1a56b0; font-weight: 700; cursor: pointer; }
+.steps { display: grid; gap: 12px; margin-bottom: 12px; padding-left: 1.3rem; }
+.example h4 { margin: 12px 0 4px; font-size: 1rem; }
+.mistakes { display: grid; gap: 6px; padding: 0; list-style: none; }
+.mistakes li { display: flex; gap: 10px; }
+.mistakes strong { flex: none; min-width: 2.2em; max-width: 45%; color: #b3261e; }
+.choices > div { grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); }
+.choices svg { max-width: 170px; }

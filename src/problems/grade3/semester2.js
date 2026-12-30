@@ -437,7 +437,7 @@ const readScale = {
         const marks = level === 3 && !isWater;
         const figure = isWater ? scene(150, 226, beaker(24, 8, 100, 208, max, step, value, big), { mm: 34, px: 210 }) : scene(236, 236, [...dial(118, 118, 110, max, step, value), ...(marks ? range(4, 1).map((i) => text(...at(118, 118, 76, 200 + 64 * i), `${i * 200}g`, { size: 13 })) : [])], { mm: 54, px: 310 });
         const answer = String(value);
-        return { q: isWater ? '물은 몇 mL일까요?' : '저울이 가리키는 무게는 몇 g일까요?', input: 'number', unit, figure, given: { max, step, value }, solution: answer, ans: `${value}${unit}${value > 1000 ? ` (${isWater ? L(value) : KG(value)})` : ''}`, exp: `작은 눈금 한 칸이 ${step}${unit}이에요. 숫자가 적힌 눈금에서 몇 칸인지 세면 ${value}${unit}이에요.`, hint: `숫자가 적힌 눈금 사이를 몇 칸으로 나누었는지 세고, 한 칸이 몇 ${unit}인지 구하세요.` };
+        return { q: isWater ? '물은 몇 mL일까요?' : '저울이 가리키는 무게는 몇 g일까요?', input: 'number', unit, figure, given: { max, step, value }, solution: answer, ans: `${value}${unit}${value > 1000 ? ` (${isWater ? L(value) : KG(value)})` : ''}`, exp: `숫자가 적힌 눈금 사이 ${marks ? 200 : big}${unit}을 ${(marks ? 200 : big) / step}칸으로 나누었으니 작은 눈금 한 칸이 ${step}${unit}이에요. 숫자가 적힌 눈금에서 몇 칸인지 세면 ${value}${unit}이에요.`, hint: `숫자가 적힌 눈금 사이를 몇 칸으로 나누었는지 세고, 한 칸이 몇 ${unit}인지 구하세요.` };
     },
 };
 const units = {
@@ -582,7 +582,7 @@ const readPicto = {
         }
         const [a, b] = rand.shuffle(range(n)).slice(0, 2).sort((x, y) => values[y] - values[x]);
         const answer = level === 1 ? values[a] : values[a] - values[b];
-        return { ...base, q: `${head}${level === 1 ? `${withParticle(names[a], '은')} 몇 ${unit}일까요?` : `${withParticle(names[a], '은')} ${names[b]}보다 몇 ${unit} 더 많을까요?`}`, input: 'number', unit, given: { ...base.given, a, b: level === 1 ? null : b }, solution: String(answer), ans: `${answer}${unit}`, exp: level === 1 ? `큰 그림 ${rows[a][0]}개는 ${rows[a][0] * us[0]}, 작은 그림 ${rows[a][1]}개는 ${rows[a][1] * us[1]}이므로 ${answer}${withParticle(unit, '이에요')}.` : `${values[a]} - ${values[b]} = ${answer}이에요.`, hint: `큰 그림 하나와 작은 그림 하나가 각각 몇 ${unit}인지 다시 보세요.` };
+        return { ...base, q: `${head}${level === 1 ? `${withParticle(names[a], '은')} 몇 ${unit}일까요?` : `${withParticle(names[a], '은')} ${names[b]}보다 몇 ${unit} 더 많을까요?`}`, input: 'number', unit, given: { ...base.given, a, b: level === 1 ? null : b }, solution: String(answer), ans: `${answer}${unit}`, exp: level === 1 ? `${[0, 1].filter((i) => rows[a][i]).map((i) => `${i ? '작은' : '큰'} 그림 ${rows[a][i]}개는 ${rows[a][i] * us[i]}`).join(', ')}이므로 ${answer}${withParticle(unit, '이에요')}.` : `${values[a]} - ${values[b]} = ${answer}이에요.`, hint: `큰 그림 하나와 작은 그림 하나가 각각 몇 ${unit}인지 다시 보세요.` };
     },
 };
 const finishPicto = {

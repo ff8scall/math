@@ -7,6 +7,7 @@ import { isSameAnswer } from '../../../utils/math/checkAnswer';
 import PageHeader from '../../common/PageHeader';
 import { JsonLd, generateCourseSchema } from '../../seo/JsonLd';
 import styles from './Shapes2nd.module.css';
+import { waitForNext } from '../../../utils/nextStep';
 
 const Shapes2nd = () => {
     const [mode, setMode] = useState('explore');
@@ -70,7 +71,7 @@ const Shapes2nd = () => {
 
         if (isCorrect) {
             setFeedback('correct'); confetti(); updateCoins(10);
-            setTimeout(generateQuiz, 2000);
+            waitForNext(generateQuiz);
         } else {
             setFeedback('incorrect');
         }

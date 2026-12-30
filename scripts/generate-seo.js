@@ -11,7 +11,7 @@ const __dirname = path.dirname(__filename);
 import { seoData } from '../src/data/seoData.js';
 
 const DOMAIN = 'https://math.lego-sia.com';
-const SITE_TITLE = '매쓰 펫토리 | 초등 수학 무료 학습지와 원리 학습';
+const SITE_TITLE = '매쓰 펫토리 | 초등 수학 무료 수업과 학습지';
 const SITE_DESC = seoData.find((route) => route.path === '/').description;
 
 // Pages that point their canonical elsewhere do not belong in the sitemap.

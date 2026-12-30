@@ -9,6 +9,7 @@ import { fixNumberParticles, hasFinalConsonant, matchParticle } from '../../../u
 import { isSameAnswer } from '../../../utils/math/checkAnswer';
 import { rand } from '../../../utils/math/problemUtils';
 import styles from './NumberTo50.module.css';
+import { waitForNext } from '../../../utils/nextStep';
 
 const NumberTo50 = () => {
     const [mode, setMode] = useState('explore');
@@ -81,7 +82,7 @@ const NumberTo50 = () => {
     const checkAnswer = () => {
         if (isSameAnswer(userAnswer, quizData.answer)) {
             setFeedback('correct'); confetti(); updateCoins(10);
-            setTimeout(generateQuiz, 2000);
+            waitForNext(generateQuiz);
         } else {
             setFeedback('incorrect');
         }

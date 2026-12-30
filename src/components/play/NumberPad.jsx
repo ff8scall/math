@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Delete } from 'lucide-react';
 import MathText from '../common/MathText';
 import styles from './Play.module.css';
@@ -22,7 +23,10 @@ const toValue = ({ whole, top, bottom }) => {
     return `${whole ? `${whole} ` : ''}${top}/${bottom}`;
 };
 
-const FractionPad = ({ value, onChange, onEnter, unit, disabled }) => {
+// keysAt: another place on the page for the keys. undefined: right under the field. null: not there yet.
+const place = (keys, keysAt) => (keysAt === undefined ? keys : keysAt && createPortal(keys, keysAt));
+
+const FractionPad = ({ keysAt, value, onChange, onEnter, unit, disabled }) => {
     const [fields, setFields] = useState({ whole: '', top: '', bottom: '' });
     const [active, setActive] = useState('top');
     const set = (name, next) => {
@@ -53,7 +57,7 @@ const FractionPad = ({ value, onChange, onEnter, unit, disabled }) => {
                 {unit}
             </div>
             <p className={styles.howTo}>칸을 눌러 고른 다음 수를 넣으세요. 쓰지 않는 칸은 비워 두세요.</p>
-            <Keys onKey={(key) => set(active, fields[active] + key)} onDelete={() => set(active, fields[active].slice(0, -1))} />
+            {place(<Keys onKey={(key) => set(active, fields[active] + key)} onDelete={() => set(active, fields[active].slice(0, -1))} />, keysAt)}
         </div>
     );
 };
@@ -62,7 +66,7 @@ const FractionPad = ({ value, onChange, onEnter, unit, disabled }) => {
 // A real keyboard still works in the field. kind: 'whole' | 'decimal' | 'fraction'
 const NumberPad = ({ kind = 'whole', ...props }) => {
     if (kind === 'fraction') return <FractionPad {...props} />;
-    const { value, onChange, onEnter, unit, disabled } = props;
+    const { value, onChange, onEnter, unit, disabled, keysAt } = props;
     const hasPoint = kind === 'decimal';
     const set = (next) => {
         const clean = next.replace(hasPoint ? /[^\d.]/g : /\D/g, '').replace(/^\./, '0.').replace(/(\..*)\./, '$1');
@@ -82,7 +86,7 @@ const NumberPad = ({ kind = 'whole', ...props }) => {
                 />
                 {unit}
             </label>
-            <Keys onKey={(key) => set(value + key)} onDelete={() => set(value.slice(0, -1))} disabled={disabled} hasPoint={hasPoint} />
+            {!(disabled && keysAt !== undefined) && place(<Keys onKey={(key) => set(value + key)} onDelete={() => set(value.slice(0, -1))} disabled={disabled} hasPoint={hasPoint} />, keysAt)}
         </div>
     );
 };

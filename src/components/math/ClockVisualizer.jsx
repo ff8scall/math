@@ -7,6 +7,7 @@ import { isSameAnswer } from '../../utils/math/checkAnswer';
 import { JsonLd, generateCourseSchema } from '../seo/JsonLd';
 import PageHeader from '../common/PageHeader';
 import styles from './ClockVisualizer.module.css';
+import { waitForNext } from '../../utils/nextStep';
 
 const ClockDisplay = ({ h, m, s = 0, size = 'large' }) => {
     // Not wrapped at 360, so going from 55 to 60 minutes turns the hands forward
@@ -170,7 +171,7 @@ const ClockVisualizer = () => {
         }
 
         if (isCorrect) {
-            setFeedback('correct'); confetti(); updateCoins(15); setTimeout(generateQuiz, 2000);
+            setFeedback('correct'); confetti(); updateCoins(15); waitForNext(generateQuiz);
         } else {
             setFeedback('incorrect');
         }

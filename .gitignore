@@ -29,3 +29,7 @@ scripts/logs/
 
 # Secrets
 google-indexing-key.json
+.preview/
+.voice/*
+!.voice/make.py
+!.voice/voice-a.wav

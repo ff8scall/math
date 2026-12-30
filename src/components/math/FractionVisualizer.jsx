@@ -5,6 +5,7 @@ import confetti from 'canvas-confetti';
 import PageHeader from '../common/PageHeader';
 import styles from './FractionVisualizer.module.css';
 import { JsonLd, generateCourseSchema } from '../seo/JsonLd';
+import { waitForNext } from '../../utils/nextStep';
 
 const FractionVisualizer = () => {
     const [mode, setMode] = useState('explore'); // 'explore', 'challenge'
@@ -56,7 +57,7 @@ const FractionVisualizer = () => {
         if (isCorrect) {
             setFeedback('correct');
             confetti();
-            setTimeout(startChallenge, 1500);
+            waitForNext(startChallenge);
         } else {
             setFeedback('incorrect');
         }

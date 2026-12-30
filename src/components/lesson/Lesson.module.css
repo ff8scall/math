@@ -1,0 +1,261 @@
+/* The lesson fills the screen: one thing to do at a time */
+.player {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    display: flex;
+    flex-direction: column;
+    background: #f6f9ff;
+    color: #202124;
+}
+
+.bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: min(100%, 760px);
+    margin: 0 auto;
+    padding: 8px 8px 4px;
+}
+
+.bar button {
+    display: grid;
+    flex: 0 0 44px;
+    place-items: center;
+    height: 44px;
+    border-radius: 12px;
+    color: #4a4f57;
+}
+
+.bar button:hover { background: #e4ebf7; }
+
+.stages {
+    display: flex;
+    flex: 1;
+    gap: 6px;
+    list-style: none;
+}
+
+.stages li { flex: 1; text-align: center; }
+
+.stages span {
+    display: block;
+    height: 8px;
+    border-radius: 4px;
+    background: linear-gradient(#f0b400, #f0b400) no-repeat 0 0 / calc(var(--done) * 100%) 100% #dbe3f0;
+    transition: background-size 0.3s;
+}
+
+.stages small { color: #5f6368; font-size: 0.74rem; white-space: nowrap; }
+.now small { color: #202124; font-weight: 700; }
+
+.stage {
+    flex: 1;
+    min-height: 0;
+    width: min(100%, 760px);
+    margin: 0 auto;
+    padding: 6px 16px 240px;
+    overflow-y: auto;
+}
+
+.loading { margin: auto; }
+
+.talk {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.pet { width: 60px; height: 60px; object-fit: contain; flex: none; }
+.petLarge { width: 128px; height: 128px; }
+.petHappy { animation: hop 0.6s ease-in-out 3; }
+
+@keyframes hop {
+    50% { transform: translateY(-14px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .petHappy { animation: none; }
+    .stages span { transition: none; }
+}
+
+.bubble {
+    position: relative;
+    padding: 10px 16px;
+    border-radius: 18px;
+    background: white;
+    border: 2px solid #d5e0f2;
+    font-size: 1.1rem;
+    line-height: 1.5;
+}
+
+.notice, .count { margin-bottom: 8px; color: #4a4f57; font-size: 0.95rem; }
+.notice a { color: #1a56b0; text-decoration: underline; }
+
+.solve { display: grid; gap: 12px; }
+
+.question { font-size: 1.25rem; font-weight: 700; line-height: 1.5; }
+.smallQuestion { color: #4a4f57; line-height: 1.5; }
+
+.equation {
+    justify-self: center;
+    max-width: 100%;
+    padding: 6px 18px;
+    border-radius: 14px;
+    background: white;
+    color: #174ea6;
+    font-size: clamp(1.25rem, 5.4vw, 1.9rem);
+    font-weight: 700;
+    line-height: 1.6;
+    text-align: center;
+    white-space: pre-wrap;
+}
+
+.picture { min-width: 0; width: 100%; }
+
+.howTo { text-align: center; color: #5f6368; font-size: 0.95rem; }
+
+.tapButton {
+    justify-self: center;
+    padding: 14px 24px;
+    border-radius: 18px;
+    background: #ffd93d;
+    box-shadow: 0 4px 0 #d9ae00;
+    color: #3d3000;
+    font-size: 1.2rem;
+}
+
+.tapButton:active { transform: translateY(3px); box-shadow: 0 1px 0 #d9ae00; }
+
+.slider {
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+    font-size: 1.3rem;
+}
+
+.slider input { width: min(100%, 420px); height: 44px; accent-color: #1a56b0; }
+
+.step {
+    display: grid;
+    gap: 10px;
+    padding: 14px;
+    border: 2px dashed #8fb3ea;
+    border-radius: 18px;
+    background: #ffffffb3;
+}
+
+.stepQuestion { font-size: 1.15rem; font-weight: 700; }
+
+.doneSteps {
+    display: grid;
+    gap: 4px;
+    list-style: none;
+}
+
+.doneSteps li {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 4px 12px;
+    border-radius: 10px;
+    background: #e6f4ea;
+    font-size: 0.92rem;
+    line-height: 1.4;
+}
+
+.doneSteps strong { flex: none; max-width: 55%; color: #0d652d; text-align: right; }
+
+.footer {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1;
+    padding: 10px 16px calc(12px + env(safe-area-inset-bottom));
+    background: white;
+    border-top: 2px solid #dbe3f0;
+}
+
+.footerInner {
+    display: grid;
+    gap: 8px;
+    max-width: 728px;
+    margin: 0 auto;
+}
+
+.message { font-size: 1.08rem; line-height: 1.5; }
+.message:empty, .keys:empty { display: none; }
+.keys > div { justify-content: center; }
+
+.good { background: #e6f4ea; border-color: #81c995; }
+.good strong { color: #0d652d; }
+.bad { background: #fff4e0; border-color: #f0b85a; }
+.info { background: #e8f0fe; border-color: #8ab4f8; }
+
+.mainButton {
+    display: block;
+    width: 100%;
+    padding: 15px 20px;
+    border-radius: 18px;
+    background: #1a56b0;
+    box-shadow: 0 4px 0 #113c7d;
+    color: white;
+    font-family: var(--font-main);
+    font-size: 1.25rem;
+    text-align: center;
+}
+
+.mainButton:hover { background: #17499a; }
+.mainButton:disabled { background: #c5cdd9; box-shadow: none; color: #4a4f57; cursor: default; }
+.mainButton:focus-visible { outline: 3px solid #f0b400; outline-offset: 2px; }
+
+.textButton { padding: 8px 4px; color: #1a56b0; text-decoration: underline; font-size: 1rem; }
+
+.finish {
+    display: grid;
+    justify-items: center;
+    gap: 12px;
+    max-width: 460px;
+    margin: 4vh auto 0;
+    text-align: center;
+}
+
+.finish h2 { font-size: 1.8rem; }
+
+.remember {
+    display: block;
+    padding: 14px 18px;
+    border-radius: 16px;
+    background: #fff6db;
+    font-size: 1.12rem;
+}
+
+.remember small { display: block; color: #6b5200; }
+
+/* The page before the lesson */
+.door { max-width: 640px; margin: 0 auto; }
+
+.doorCard {
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+    padding: 20px;
+    background: white;
+    border: 1px solid #dfe3e8;
+    border-radius: 24px;
+    text-align: center;
+}
+
+.doorCard h1 { font-size: 1.9rem; }
+.doorCard .mainButton { max-width: 360px; margin: 8px 0; }
+.goal { font-size: 1.1rem; }
+
+.preview { margin-top: 28px; }
+.preview h2 { margin-bottom: 10px; font-size: 1.3rem; }
+.preview ol { display: grid; gap: 14px; margin-bottom: 16px; padding-left: 1.3rem; }
+.previewPicture { width: min(100%, 300px); margin-top: 6px; }
+.previewEquation { font-weight: 700; color: #174ea6; white-space: pre-wrap; }
+.previewLinks { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+.previewLinks a { padding: 10px 0; color: #1a56b0; text-decoration: underline; }

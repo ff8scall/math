@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Button from '../common/Button';
 import { JsonLd, generateCourseSchema } from '../seo/JsonLd';
@@ -8,6 +8,7 @@ import { isSameAnswer } from '../../utils/math/checkAnswer';
 import PageHeader from '../common/PageHeader';
 import styles from './DivisionVisualizer.module.css';
 import confetti from 'canvas-confetti';
+import { waitForNext } from '../../utils/nextStep';
 
 // Fifteen candies still fit on one plate
 const maxCandies = (friends) => Math.min(81, friends * 15);
@@ -39,7 +40,6 @@ const DivisionVisualizer = () => {
     const [userQuotient, setUserQuotient] = useState('');
     const [userRemainder, setUserRemainder] = useState('');
     const [feedback, setFeedback] = useState(null); // 'correct', 'incorrect'
-    const nextTimer = useRef(null);
 
     // --- Explore Logic ---
     useEffect(() => {
@@ -99,7 +99,6 @@ const DivisionVisualizer = () => {
     // --- Practice Logic ---
     // State set in the same click is not readable yet, so the buttons pass the level in
     const generateQuiz = (level = difficulty) => {
-        clearTimeout(nextTimer.current);
         let qDividend, qDivisor, qQuotient, qRemainder;
 
         if (level === 'two-by-one') {
@@ -128,7 +127,7 @@ const DivisionVisualizer = () => {
             setFeedback('correct');
             confetti();
             updateCoins(10);
-            nextTimer.current = setTimeout(generateQuiz, 2000); // Next problem
+            waitForNext(generateQuiz); // Next problem
         } else {
             setFeedback('incorrect');
         }

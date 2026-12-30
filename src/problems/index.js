@@ -46,8 +46,8 @@ const typesById = new Map(playUnits.flatMap((unit) => unit.types.map((type) => [
 
 // 3개을 -> 3개를, 몇 권를 -> 몇 권을
 // 5cm이에요 -> 5cm예요, 3kg는 -> 3kg은: read as 센티미터, 킬로그램, 톤
-const fixUnits = (text) => text.replace(/(\d|몇 )(mL|L|cm|mm|km|m|kg|g|t)(이에요|예요|을|를|은|는|이|가|과|와)(?=[\s,.?!]|$)/g, (_, before, unit, particle) => before + unit + matchParticle(particle, /[gt]$/.test(unit)));
-const fixParticles = (text) => fixUnits(fixNumberParticles(text))
+const fixUnits = (text) => text.replace(/(\d|몇 )(mL|L|km²|cm²|m²|cm³|m³|cm|mm|km|m|kg|g|t)(이에요|예요|을|를|은|는|이|가|과|와)(?=[\s,.?!]|$)/g, (_, before, unit, particle) => before + unit + matchParticle(particle, /[gt]$/.test(unit)));
+export const fixParticles = (text) => fixUnits(fixNumberParticles(text))
     .replace(/(\d+|몇 )(명|권|개)(이에요|을|으로|은|이)(?=[\s,.?!]|$)/g, (_, number, unit, particle) => number + withParticle(unit, particle));
 
 // A row to put in order must not stand in order already. Names of pictures (가, 나, 다) may.

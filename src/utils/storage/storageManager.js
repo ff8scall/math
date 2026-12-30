@@ -28,6 +28,9 @@ const initialData = {
     coupons: [], // [{ name, code, date, used }]
     solved: {}, // { [unit]: correct answers so far }
     learningLog: {}, // { 'YYYY-MM-DD': { [unit]: [correct, wrong] } }
+    grade: null, // the grade a child chose on the first visit
+    sound: null, // read aloud: true, false, or null for "by grade"
+    lessons: {}, // { [lesson path]: { state: 'doing' | 'passed', at, passedAt, failed, best, reviews, next } }
     wrongNotes: [], // missed questions, newest first; see addWrongNote
 };
 
@@ -114,6 +117,58 @@ export const updateCoins = (amount, { topic, count = 1, unit = currentUnit(topic
 };
 
 export const recordWrongAnswer = (topic, unit = currentUnit(topic)) => logAnswers(0, 1, unit);
+
+// A right answer inside a lesson: counted, but the coins come when the lesson is passed
+export const recordCorrectAnswer = (unit) => {
+    logAnswers(1, 0, unit);
+    completeDailyQuest('study');
+};
+
+// --- Lessons
+const REVIEW_DAYS = [1, 7, 30];
+const LESSON_COINS = 50;
+const REPEAT_COINS = 10;
+const dayAfter = (days) => toDateKey(new Date(Date.now() + days * 86400000));
+
+const setLesson = (key, change) => {
+    const current = getStorageData();
+    setStorageData({ ...current, lessons: { ...current.lessons, [key]: { ...current.lessons[key], ...change } } });
+};
+
+export const setGrade = (grade) => setStorageData({ ...getStorageData(), grade });
+export const setSound = (sound) => setStorageData({ ...getStorageData(), sound });
+
+export const startLesson = (key) => {
+    const old = getStorageData().lessons[key];
+    setLesson(key, { state: old?.state ?? 'doing', at: Date.now() });
+};
+
+// Returns the coins earned
+export const passLesson = (key, solved) => {
+    const old = getStorageData().lessons[key];
+    const isFirst = old?.state !== 'passed';
+    setLesson(key, { state: 'passed', at: Date.now(), passedAt: old?.passedAt ?? toDateKey(), best: Math.max(old?.best ?? 0, solved), ...(isFirst && { reviews: 0, next: dayAfter(REVIEW_DAYS[0]) }) });
+    // Doing a whole lesson again on its review day is a review
+    if (old?.next && old.next <= toDateKey()) recordReview(key, true);
+    return addCoins(isFirst ? LESSON_COINS : REPEAT_COINS);
+};
+
+// Tried on their own but not passed yet: the parent page shows it
+export const failLesson = (key, solved) => {
+    const old = getStorageData().lessons[key];
+    setLesson(key, { at: Date.now(), failed: (old?.failed ?? 0) + 1, best: Math.max(old?.best ?? 0, solved) });
+};
+
+// A question from an earlier lesson: right answers make the next one come later
+export const recordReview = (key, isRight) => {
+    const reviews = isRight ? (getStorageData().lessons[key]?.reviews ?? 0) + 1 : 0;
+    setLesson(key, { reviews, next: reviews < REVIEW_DAYS.length ? dayAfter(REVIEW_DAYS[reviews]) : null });
+};
+
+export const getDueLessons = (lessons, today = toDateKey()) => Object.entries(lessons)
+    .filter(([, { state, next }]) => state === 'passed' && next && next <= today)
+    .sort(([, a], [, b]) => a.next.localeCompare(b.next))
+    .map(([key]) => key);
 
 // --- Wrong answer notes: the same question is kept once
 // Picture problems share their sentences, so they are told apart by their key

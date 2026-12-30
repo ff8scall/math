@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Button from '../../common/Button';
 import confetti from 'canvas-confetti';
@@ -9,6 +9,7 @@ import { recordLessonMiss } from '../../../utils/storage/lessonMiss';
 import { JsonLd, generateCourseSchema } from '../../seo/JsonLd';
 import PageHeader from '../../common/PageHeader';
 import styles from './NumbersRange5th.module.css';
+import { waitForNext } from '../../../utils/nextStep';
 
 const NumbersRange5th = () => {
     const [mode, setMode] = useState('range'); // range, rounding, quiz
@@ -17,10 +18,8 @@ const NumbersRange5th = () => {
     const [quizData, setQuizData] = useState(null);
     const [userAnswer, setUserAnswer] = useState('');
     const [feedback, setFeedback] = useState(null);
-    const timerRef = useRef(null);
 
     const generateQuiz = () => {
-        clearTimeout(timerRef.current);
         const types = ['range', 'round'];
         const type = types[Math.floor(Math.random() * types.length)];
         let q, ans, exp;
@@ -53,7 +52,7 @@ const NumbersRange5th = () => {
             setFeedback('correct');
             confetti();
             updateCoins(3);
-            timerRef.current = setTimeout(generateQuiz, 2000);
+            waitForNext(generateQuiz);
         } else {
             setFeedback('incorrect');
             recordLessonMiss(quizData, { question: quizData.q, answer: quizData.ans, explanation: quizData.exp, choices: quizData.type === 'range' ? ['O', 'X'] : undefined });

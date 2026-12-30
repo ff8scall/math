@@ -6,6 +6,7 @@ import { JsonLd, generateCourseSchema } from '../../seo/JsonLd';
 import { updateCoins } from '../../../utils/storage/storageManager';
 import confetti from 'canvas-confetti';
 import styles from './RatioProportion6th.module.css';
+import { waitForNext } from '../../../utils/nextStep';
 
 const Proportion6th = () => {
     const [mode, setMode] = useState('explore');
@@ -48,7 +49,7 @@ const Proportion6th = () => {
             setFeedback('correct');
             confetti();
             updateCoins(15);
-            setTimeout(generateQuiz, 2000);
+            waitForNext(generateQuiz);
         } else {
             setFeedback('incorrect');
         }

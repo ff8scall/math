@@ -6,6 +6,7 @@ import { updateCoins } from '../../utils/storage/storageManager';
 import { JsonLd, generateCourseSchema } from '../seo/JsonLd';
 import PageHeader from '../common/PageHeader';
 import styles from './CircleExplorer.module.css';
+import { waitForNext } from '../../utils/nextStep';
 
 const CircleExplorer = () => {
     const [mode, setMode] = useState('explore');
@@ -79,7 +80,7 @@ const CircleExplorer = () => {
         const answer = userAnswer.replace(/\s/g, '');
         if (answer === quizData.answer || (quizData.answer === '중심' && answer === '원의중심')) {
             setFeedback('correct'); confetti(); updateCoins(10);
-            setTimeout(generateQuiz, 2000);
+            waitForNext(generateQuiz);
         } else {
             setFeedback('incorrect');
         }

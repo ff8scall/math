@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Button from '../../common/Button';
 import confetti from 'canvas-confetti';
@@ -8,6 +8,7 @@ import { fixNumberParticles } from '../../../utils/math/particles';
 import { JsonLd, generateCourseSchema } from '../../seo/JsonLd';
 import PageHeader from '../../common/PageHeader';
 import styles from './MultiDiv4th.module.css';
+import { waitForNext } from '../../../utils/nextStep';
 
 const MultiDiv4th = () => {
     const [mode, setMode] = useState('explore');
@@ -17,7 +18,6 @@ const MultiDiv4th = () => {
     const [quizData, setQuizData] = useState(null);
     const [userAnswer, setUserAnswer] = useState('');
     const [feedback, setFeedback] = useState(null);
-    const timerRef = useRef(null);
     const [showAnswer, setShowAnswer] = useState(false);
 
     // --- Multiplication Helpers ---
@@ -38,7 +38,6 @@ const MultiDiv4th = () => {
     };
 
     const generateQuiz = () => {
-        clearTimeout(timerRef.current);
         if (operation === 'multi') {
             const num1 = Math.floor(Math.random() * 800) + 100; // 100~899
             const num2 = Math.floor(Math.random() * 80) + 10;  // 10~89
@@ -88,7 +87,7 @@ const MultiDiv4th = () => {
             setFeedback('correct');
             confetti();
             updateCoins(20);
-            timerRef.current = setTimeout(generateQuiz, 2000);
+            waitForNext(generateQuiz);
         } else {
             setFeedback('incorrect');
             recordLessonMiss(quizData);

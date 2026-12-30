@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Button from '../common/Button';
 import { JsonLd, generateCourseSchema } from '../seo/JsonLd';
@@ -9,6 +9,7 @@ import { updateCoins } from '../../utils/storage/storageManager';
 import { fixNumberParticles } from '../../utils/math/particles';
 import { isSameAnswer } from '../../utils/math/checkAnswer';
 import confetti from 'canvas-confetti';
+import { waitForNext } from '../../utils/nextStep';
 
 const MultiplicationVisualizer = () => {
     // Mode
@@ -22,7 +23,6 @@ const MultiplicationVisualizer = () => {
     const [qData, setQData] = useState(null);
     const [userAns, setUserAns] = useState('');
     const [feedback, setFeedback] = useState(null);
-    const nextTimer = useRef(null);
 
     // --- Explore Logic ---
     const handleNext = () => {
@@ -39,7 +39,6 @@ const MultiplicationVisualizer = () => {
     // --- Practice Logic ---
     // State set in the same click is not readable yet, so the buttons pass the level in
     const startPractice = (level = difficulty) => {
-        clearTimeout(nextTimer.current);
         let d, s;
         if (level === 'tens-ones') {
             d = (Math.floor(Math.random() * 8) + 2) * 10; // 20, 30... 90
@@ -68,7 +67,7 @@ const MultiplicationVisualizer = () => {
             setFeedback('correct');
             confetti();
             updateCoins(10);
-            nextTimer.current = setTimeout(startPractice, 1500);
+            waitForNext(startPractice);
         } else {
             setFeedback('incorrect');
         }

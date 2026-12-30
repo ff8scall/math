@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import PageHeader from '../components/common/PageHeader';
 import { lessonTools, mathTools } from '../data/mathTools';
 import info from './InfoPage.module.css';
-import styles from './HomePage.module.css';
+import styles from './ToolsPage.module.css';
 
 const Card = ({ path, icon, title, description, grades }) => (
     <Link to={path} className={styles.toolCard}>

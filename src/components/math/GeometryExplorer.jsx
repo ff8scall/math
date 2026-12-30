@@ -7,6 +7,7 @@ import { isSameAnswer } from '../../utils/math/checkAnswer';
 import { JsonLd, generateCourseSchema } from '../seo/JsonLd';
 import PageHeader from '../common/PageHeader';
 import styles from './GeometryExplorer.module.css';
+import { waitForNext } from '../../utils/nextStep';
 
 const CANVAS_WIDTH = 600;
 const CANVAS_HEIGHT = 400;
@@ -214,7 +215,7 @@ const GeometryExplorer = () => {
             setFeedback('correct');
             confetti();
             updateCoins(10);
-            setTimeout(generateQuiz, 2000);
+            waitForNext(generateQuiz);
         } else {
             setFeedback('incorrect');
         }

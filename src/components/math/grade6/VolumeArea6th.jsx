@@ -6,6 +6,7 @@ import { updateCoins } from '../../../utils/storage/storageManager';
 import confetti from 'canvas-confetti';
 import PageHeader from '../../common/PageHeader';
 import styles from './VolumeArea6th.module.css';
+import { waitForNext } from '../../../utils/nextStep';
 
 const VolumeArea6th = () => {
     const [mode, setMode] = useState('explore'); // 'explore' | 'practice'
@@ -43,7 +44,7 @@ const VolumeArea6th = () => {
             setFeedback('correct');
             confetti();
             updateCoins(20);
-            setTimeout(generateQuiz, 2000);
+            waitForNext(generateQuiz);
         } else {
             setFeedback('incorrect');
         }

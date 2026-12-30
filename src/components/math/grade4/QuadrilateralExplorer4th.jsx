@@ -7,6 +7,7 @@ import { recordLessonMiss } from '../../../utils/storage/lessonMiss';
 import { JsonLd, generateCourseSchema } from '../../seo/JsonLd';
 import PageHeader from '../../common/PageHeader';
 import styles from './QuadrilateralExplorer4th.module.css';
+import { waitForNext } from '../../../utils/nextStep';
 
 const QuadrilateralExplorer4th = () => {
     const [mode, setMode] = useState('explore');
@@ -93,7 +94,7 @@ const QuadrilateralExplorer4th = () => {
             setFeedback('correct');
             confetti();
             updateCoins(2);
-            setTimeout(generateQuiz, 2000);
+            waitForNext(generateQuiz);
         } else {
             setFeedback('incorrect');
             recordLessonMiss(quizData, quizData.answers.length === 1 ? { ...quizData, answer: quizData.answers[0] } : null);

@@ -6,6 +6,7 @@ import { updateCoins } from '../../../utils/storage/storageManager';
 import PageHeader from '../../common/PageHeader';
 import { fixNumberParticles } from '../../../utils/math/particles';
 import styles from './FourDigitNumber.module.css';
+import { waitForNext } from '../../../utils/nextStep';
 
 const FourDigitNumber = () => {
     const [mode, setMode] = useState('explore'); // 'explore' | 'quiz'
@@ -59,7 +60,7 @@ const FourDigitNumber = () => {
             setFeedback('correct');
             confetti();
             updateCoins(10);
-            setTimeout(generateQuiz, 2000);
+            waitForNext(generateQuiz);
         } else {
             setFeedback('incorrect');
         }

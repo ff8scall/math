@@ -8,6 +8,7 @@ import { recordLessonMiss } from '../../../utils/storage/lessonMiss';
 import { updateCoins } from '../../../utils/storage/storageManager';
 import confetti from 'canvas-confetti';
 import styles from './CircleArea6th.module.css';
+import { waitForNext } from '../../../utils/nextStep';
 
 const CircleArea6th = () => {
     const [mode, setMode] = useState('explore'); // 'explore' | 'practice'
@@ -60,7 +61,7 @@ const CircleArea6th = () => {
             setFeedback('correct');
             confetti();
             updateCoins(15);
-            setTimeout(generateProblem, 2000);
+            waitForNext(generateProblem);
         } else {
             setFeedback('incorrect');
             recordLessonMiss(qData, { question: qData.q, answer: `${qData.ans}${qData.unit}`, explanation: qData.type < 2 ? '원의 넓이 = 반지름 × 반지름 × 원주율' : '원주 = 지름 × 원주율' });

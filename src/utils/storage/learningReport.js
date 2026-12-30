@@ -1,7 +1,8 @@
 import { getLessonTitle } from '../../data/curriculum.js';
 import { getMathTool } from '../../data/mathTools.js';
 import { getQuizTopics } from '../../data/quizTopics.js';
-import { toDateKey } from './storageManager.js';
+import { allLessons, getGradeUnits } from '../../lessons/map.js';
+import { getDueLessons, toDateKey } from './storageManager.js';
 
 const DAY = 86400000;
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
@@ -51,6 +52,23 @@ export const getWeeklyReport = (learningLog = {}, now = Date.now()) => {
         correct: list.reduce((sum, u) => sum + u.correct, 0),
         activeDays: days.filter((d) => d.isActive).length,
         weakUnits: list.filter((u) => u.accuracy !== null && u.answers >= WEAK_MIN_ANSWERS && u.accuracy < WEAK_ACCURACY),
+    };
+};
+
+// Where the child is in the lessons: what was passed this week and what did not work yet
+export const getLessonReport = (lessons = {}, grade, now = Date.now()) => {
+    const since = toDateKey(new Date(now - 6 * DAY));
+    const seen = allLessons.filter(({ key }) => lessons[key]).map((lesson) => ({ ...lesson, record: lessons[lesson.key] }));
+    const newest = [...seen].sort((a, b) => (b.record.at ?? 0) - (a.record.at ?? 0))[0];
+    const shown = grade ?? newest?.unit.grade;
+    const units = shown ? getGradeUnits(shown).map((unit) => ({ title: unit.title, semester: unit.semester, path: unit.path, of: unit.lessons.length, passed: unit.lessons.filter(({ key }) => lessons[key]?.state === 'passed').length })) : [];
+    return {
+        grade: shown,
+        units,
+        passed: seen.filter(({ record }) => record.passedAt >= since).sort((a, b) => b.record.at - a.record.at),
+        stuck: seen.filter(({ record }) => record.state !== 'passed' && record.failed > 0).sort((a, b) => b.record.failed - a.record.failed),
+        hard: seen.filter(({ record }) => record.state === 'passed' && record.failed > 1),
+        due: getDueLessons(lessons).length,
     };
 };
 

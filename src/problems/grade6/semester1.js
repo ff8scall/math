@@ -288,7 +288,7 @@ const ratioPick = {
             q, input: 'choice', choices: rand.shuffle([...new Set([`${x} : ${y}`, `${y} : ${x}`, `${a} : ${a + b}`, `${b} : ${a}`, `${b} : ${a + b}`])].slice(0, 4)),
             figure: scene(320, 100, [...range(a).map((i) => circle(75 + i * 30, 21, w / 2, 'c')), ...range(b).map((i) => circle(75 + i * 30, 69, w / 2, 'a')), text(30, 21, '사과', { size: 14 }), text(30, 69, '귤', { size: 14 })], { mm: 70 }),
             given: { a, b, form }, solution: `${x} : ${y}`, ans: `${x} : ${y}`,
-            exp: `'~에 대한'의 수가 기준이 되는 양이고 : 의 오른쪽에 써요. 그래서 ${x} : ${y}예요.`, hint: '기준이 되는 양이 무엇인지 먼저 찾으세요.',
+            exp: `${level === 1 ? '귤 수가' : "'~에 대한'의 수가"} 기준이 되는 양이고 : 의 오른쪽에 써요. 그래서 ${x} : ${y}예요.`, hint: '기준이 되는 양이 무엇인지 먼저 찾으세요.',
         };
     },
 };

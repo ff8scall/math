@@ -1,3 +1,5 @@
+import { getLesson, loadLesson } from '../lessons/map';
+
 // One entry per lesson page. Each lesson is its own chunk, so opening a page only
 // downloads that lesson. App.jsx builds the routes from this table.
 export const lessonLoaders = {
@@ -122,7 +124,12 @@ export const pageLoaders = {
 
 // Loading the chunk before the first render keeps the prerendered HTML on screen
 // instead of replacing it with a spinner.
+export const loadLessonPage = () => import('../pages/LessonPage');
 export const preloadRoute = async (pathname) => {
+    if (getLesson(pathname)) {
+        await Promise.all([loadLessonPage(), loadLesson(pathname)]);
+        return;
+    }
     const tool = pathname.match(/^\/grade\/[1-6]\/([\w-]+)(?:\/[\w-]+)?$/)?.[1];
     const load = lessonLoaders[pathname] ?? pageLoaders[pathname] ?? toolLoaders[tool];
     if (load) await load();

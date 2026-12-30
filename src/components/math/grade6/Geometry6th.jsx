@@ -6,6 +6,7 @@ import { updateCoins } from '../../../utils/storage/storageManager';
 import PageHeader from '../../common/PageHeader';
 import confetti from 'canvas-confetti';
 import styles from './Geometry6th.module.css';
+import { waitForNext } from '../../../utils/nextStep';
 
 const Geometry6th = () => {
     const [mode, setMode] = useState('explore'); // 'explore' | 'quiz'
@@ -61,7 +62,7 @@ const Geometry6th = () => {
             setFeedback('correct');
             confetti();
             updateCoins(15);
-            setTimeout(generateQuiz, 2000);
+            waitForNext(generateQuiz);
         } else {
             setFeedback('incorrect');
         }

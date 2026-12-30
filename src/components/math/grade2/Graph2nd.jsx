@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ClipboardList, Circle, HelpCircle, CheckCircle, Trophy, RefreshCw } from 'lucide-react';
 import { updateCoins } from '../../../utils/storage/storageManager';
+import UnitLessons from '../../lesson/Path';
 import styles from './Graph2nd.module.css';
 
 const SNACKS = [
@@ -92,6 +93,7 @@ const Graph2nd = () => {
   return (
     <div className={styles.container}>
       <h1 className={styles.title}>우리 반 <span>간식 조사</span></h1>
+      <UnitLessons path="/grade/2/graph" />
 
       {!isFinished ? (
         <div className={styles.mainGrid}>

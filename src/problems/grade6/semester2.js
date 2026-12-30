@@ -139,7 +139,7 @@ const proportion = {
     name: '비례식으로 풀기',
     levels: [1, 2, 3],
     generate: (rand, level) => {
-        const { a, b, k } = rand.until(() => ({ a: rand.int(2, 9), b: rand.int(2, 9), k: rand.int(2, 9) }), (v) => gcd(v.a, v.b) === 1);
+        const { a, b, k } = rand.until(() => ({ a: rand.int(2, 9), b: rand.int(2, 9), k: rand.int(2, 9) }), (v) => gcd(v.a, v.b) === 1 && (level !== 2 || (v.a > v.b && v.a <= v.b * 3 && v.a * v.k <= 24))); // Level 2 is dough: more flour than water
         const exp = `외항의 곱과 내항의 곱이 같아요. ${a} × □ = ${b} × ${a * k}이므로 □ = ${b * k}이에요.`;
         if (level === 1) return { q: `비례식에서 □에 알맞은 수를 구하세요. ${a} : ${b} = ${a * k} : □`, input: 'number', given: { a, b, c: a * k }, solution: String(b * k), ans: String(b * k), exp, hint: `${a}에 얼마를 곱하면 ${a * k}이 될까요?` };
         if (level === 2) {

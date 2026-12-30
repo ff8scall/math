@@ -288,7 +288,7 @@ const columnGap = {
         const answer = rows[r][c];
         const shown = rows.map((row, i) => (i === r ? [...row].map((d, k) => (k === c ? '?' : d)).join('') : row));
         const calc = column(8, 6, shown, isPlus ? '+' : '-', { cell: 36 });
-        return { q: '세로셈의 ?에 알맞은 숫자를 쓰세요.', input: 'number', figure: scene(calc.w + 16, calc.h + 12, calc.items, { mm: 36, px: 180, after: [text(8 + 36 * 1.5, 0 + 6, isPlus ? '1' : '-1', { size: 13, tone: 'help' })] }), given: { shown, isPlus }, solution: answer, ans: answer, exp: `${a} ${isPlus ? '+' : '-'} ${b} = ${total}이에요. ${isPlus ? '일의 자리에서 받아올린 1' : '십의 자리에서 받아내린 1'}을 잊지 마세요.`, hint: isPlus ? '일의 자리끼리 더한 값이 10을 넘었을지도 몰라요.' : '십의 자리에서 10을 받아내렸을지도 몰라요.' };
+        return { q: '세로셈의 ?에 알맞은 숫자를 쓰세요.', input: 'number', figure: scene(calc.w + 16, calc.h + 12, calc.items, { mm: 36, px: 180, after: [text(8 + 36 * 1.5, 0 + 6, isPlus ? '1' : '-1', { size: 13, tone: 'help' })] }), given: { shown, isPlus }, solution: answer, ans: answer, exp: `${a} ${isPlus ? '+' : '-'} ${b} = ${total}이에요. ${isPlus ? '일의 자리에서 받아올린 1' : '십의 자리에서 받아내린 10'}을 잊지 마세요.`, hint: isPlus ? '일의 자리끼리 더한 값이 10이거나 10보다 클지도 몰라요.' : '십의 자리에서 10을 받아내렸을지도 몰라요.' };
     },
 };
 const wholeParts = (whole, a, b, hidden) => {
@@ -304,7 +304,7 @@ const STORIES = [
 const unknown = {
     id: 'g2-unknown', name: '□의 값 구하기', levels: [1, 2, 3, 4],
     generate: (rand, level) => {
-        const [a, b] = rand.until(() => [rand.int(4, 45), rand.int(4, 45)], ([x, y]) => x !== y && x + y >= 13 && x + y <= 80);
+        const [a, b] = rand.until(() => [rand.int(3, 18), rand.int(3, 18)], ([x, y]) => x !== y && x + y >= 11 && x + y <= 30);
         const whole = a + b;
         if (level === 1) {
             const right = rand.shuffle([`${a} + ${b} = ${whole}`, `${b} + ${a} = ${whole}`, `${whole} - ${a} = ${b}`, `${whole} - ${b} = ${a}`]).slice(0, 3);
@@ -357,7 +357,8 @@ const measure = {
     },
 };
 const REAL = [['새 연필의 길이', '18cm', ['2cm', '90cm']], ['지우개의 길이', '4cm', ['20cm', '80cm']], ['숟가락의 길이', '20cm', ['3cm', '90cm']], ['클립의 길이', '3cm', ['15cm', '50cm']], ['색종이 한 변의 길이', '15cm', ['2cm', '60cm']], ['교실 문의 높이', '2m', ['20cm', '20m']], ['9살 어린이의 키', '130cm', ['13cm', '13m']], ['어른이 양팔을 벌린 길이', '170cm', ['17cm', '17m']], ['책상의 높이', '70cm', ['7cm', '7m']], ['칫솔의 길이', '17cm', ['3cm', '80cm']]];
-const UNITS = [['연필', '지우개'], ['뼘', '클립'], ['우산', '연필'], ['숟가락', '공깃돌'], ['걸음', '뼘'], ['빗자루', '붓']];
+// Long unit, short unit, how many short ones make a long one, what is measured
+const UNITS = [['연필', '지우개', 4, '책상'], ['뼘', '클립', 4, '책상'], ['우산', '연필', 4, '칠판'], ['숟가락', '클립', 6, '책상'], ['걸음', '뼘', 4, '칠판'], ['빗자루', '붓', 4, '칠판']];
 const otherUnits = {
     id: 'g2-other-units', name: '여러 가지 단위와 어림하기', levels: [1, 2, 3, 4],
     generate: (rand, level) => {
@@ -368,19 +369,19 @@ const otherUnits = {
             return { q: `${thing}의 길이는 클립으로 몇 번일까요?`, input: 'number', unit: '번', figure: scene(320, 70, [rect(10, 8, w * n, 22, rand.pick(THINGS)), ...range(n).flatMap((i) => [curve(`M${10 + i * w + 8},38 H${10 + (i + 1) * w - 8} a7,7 0 0 1 0,14 H${10 + i * w + 7} a7,7 0 0 1 0,-14`), line(10 + i * w + 8, 45, 10 + (i + 1) * w - 9, 45, 'thin')])], { mm: 74 }), given: { n }, solution: String(n), ans: `${n}번`, exp: `클립을 끝까지 이어 놓으면 ${n}개이므로 클립으로 ${n}번이에요.`, hint: '클립을 하나씩 짚으며 세어 보세요.' };
         }
         if (level === 2) {
-            const [long, short] = rand.pick(UNITS);
+            const [long, short, times, thing] = rand.pick(UNITS);
             const few = rand.int(3, 6);
-            const many = few + rand.int(4, 9);
+            const many = few * times + rand.int(0, 2);
             const isLong = rand.bool();
             const lines = rand.shuffle([`${withParticle(long, '으로')} ${few}번`, `${withParticle(short, '으로')} ${many}번`]).join(', ');
             const answer = isLong ? long : short;
-            return { q: `같은 책상의 길이를 재었더니 ${lines}이었어요. 길이가 더 ${isLong ? '긴' : '짧은'} 것은 무엇일까요?`, input: 'choice', choices: [long, short], given: { counts: [few, many] }, solution: answer, ans: answer, exp: '긴 것으로 재면 적게 재고, 짧은 것으로 재면 여러 번 재어야 해요.', hint: '짧은 것으로 재면 여러 번 재어야 할까요, 몇 번만 재면 될까요?' };
+            return { q: `같은 ${thing}의 길이를 재었더니 ${lines}이었어요. 길이가 더 ${isLong ? '긴' : '짧은'} 것은 무엇일까요?`, input: 'choice', choices: [long, short], given: { counts: [few, many] }, solution: answer, ans: answer, exp: '긴 것으로 재면 적게 재고, 짧은 것으로 재면 여러 번 재어야 해요.', hint: '짧은 것으로 재면 여러 번 재어야 할까요, 몇 번만 재면 될까요?' };
         }
         if (level === 3) {
             const [thing, right, wrong] = rand.pick(REAL);
             return { q: `${withParticle(thing, '으로')} 알맞은 것을 고르세요.`, input: 'choice', choices: rand.shuffle([right, ...wrong]), given: { thing }, solution: right, ans: `약 ${right}`, exp: `${withParticle(thing, '은')} 약 ${right}예요.`, hint: '1cm는 손톱 너비쯤, 1m는 양팔을 조금 벌린 길이쯤이에요.' };
         }
-        const real = rand.int(105, 160);
+        const real = rand.int(25, 60);
         const gaps = rand.until(() => [rand.int(-15, 15), rand.int(-15, 15), rand.int(-15, 15)], (g) => new Set(g.map(Math.abs)).size === 3 && g.every((v) => v !== 0) && Math.sign(g[0]) !== Math.sign(g[1]) && [...g].map(Math.abs).sort((a, b) => a - b).every((v, i, all) => i === 0 || v - all[i - 1] >= 2));
         const names = ['민지', '준호', '서윤'];
         const answer = names[gaps.map(Math.abs).indexOf(Math.min(...gaps.map(Math.abs)))];

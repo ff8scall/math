@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Star, Circle, Square, Triangle, Heart, Smile, ArrowRight, RefreshCw, Trophy } from 'lucide-react';
 import { updateCoins } from '../../../utils/storage/storageManager';
+import UnitLessons from '../../lesson/Path';
 import { hasFinalConsonant, matchParticle } from '../../../utils/math/particles';
 import { rand } from '../../../utils/math/problemUtils';
 import styles from './Patterns1st.module.css';
@@ -107,6 +108,7 @@ const Patterns1st = () => {
       >
         🎨 규칙 찾기 놀이
       </motion.h1>
+      <UnitLessons path="/grade/1/patterns" />
       <p className={styles.description}>규칙을 찾아 빈칸에 들어갈 모양을 골라 보세요!</p>
 
       {!gameFinished ? (

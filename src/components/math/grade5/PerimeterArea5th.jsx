@@ -8,6 +8,7 @@ import { recordLessonMiss } from '../../../utils/storage/lessonMiss';
 import { JsonLd, generateCourseSchema } from '../../seo/JsonLd';
 import PageHeader from '../../common/PageHeader';
 import styles from './PerimeterArea5th.module.css';
+import { waitForNext } from '../../../utils/nextStep';
 
 const PerimeterArea5th = () => {
     const [mode, setMode] = useState('rectangle'); // rectangle, parallelogram, triangle, trapezoid, rhombus, quiz
@@ -119,7 +120,7 @@ const PerimeterArea5th = () => {
             setFeedback('correct');
             confetti();
             updateCoins(5);
-            setTimeout(generateQuiz, 2500);
+            waitForNext(generateQuiz);
         } else {
             setFeedback('incorrect');
             recordLessonMiss(quizData);

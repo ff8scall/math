@@ -1,213 +1,87 @@
-.container {
-    max-width: 1100px;
-    margin: 0 auto;
-    padding: 32px 20px;
-    word-break: keep-all;
-}
+.container { max-width: 760px; margin: 0 auto; }
 
 .hero {
-    padding: 48px 40px;
-    background: linear-gradient(135deg, #e7f5ff 0%, #f1f3f5 100%);
-    border-radius: 32px;
-}
-
-.title {
-    margin: 0 0 12px;
-    color: #1864ab;
-    font-size: 2.5rem;
-    line-height: 1.25;
-}
-
-.subtitle {
-    margin: 0;
-    color: #495057;
-    font-size: 1.15rem;
-    line-height: 1.6;
-}
-
-.continueButton {
-    display: inline-block;
-    margin-top: 20px;
-    padding: 12px 22px;
-    background: #1c7ed6;
-    border-radius: 999px;
-    color: white;
-    font-weight: bold;
-    text-decoration: none;
-}
-
-.gradeGrid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    justify-items: center;
     gap: 12px;
-    margin-top: 28px;
+    padding: 12px 0 24px;
+    text-align: center;
 }
 
-.gradeCard,
-.toolCard {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    padding: 18px;
+.hero h1 { font-size: clamp(1.6rem, 6vw, 2.3rem); line-height: 1.3; }
+
+.startButton {
+    display: grid;
+    width: min(100%, 440px);
+    padding: 20px;
+    border-radius: 24px;
+    background: #1a56b0;
+    box-shadow: 0 6px 0 #113c7d;
+    color: white;
+    font-family: var(--font-main);
+    font-size: 1.7rem;
+}
+
+.startButton:hover { background: #17499a; }
+.startButton small { font-size: 1.05rem; }
+.pathLink { padding: 8px; color: #1a56b0; text-decoration: underline; }
+
+.grades {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+}
+
+.grades a {
+    display: grid;
+    gap: 2px;
+    padding: 14px 8px;
     background: white;
-    border: 2px solid transparent;
+    border: 2px solid #dfe3e8;
     border-radius: 18px;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
-    color: #495057;
-    font-size: 0.95rem;
-    line-height: 1.5;
-    text-decoration: none;
-    transition: border-color 0.2s;
+    text-align: center;
 }
 
-.gradeCard:hover,
-.gradeCard:focus-visible,
-.toolCard:hover,
-.toolCard:focus-visible {
-    border-color: #4dabf7;
-}
+.grades a:hover, .grades .mine { border-color: #1a56b0; background: #f2f7ff; }
+.grades strong { font-family: var(--font-main); font-size: 1.35rem; font-weight: 400; color: #1a56b0; }
+.grades span { color: #4a4f57; font-size: 0.9rem; }
 
-.gradeCard strong {
-    color: #1864ab;
-    font-size: 1.4rem;
-}
+.section { margin-top: 36px; }
+.section h2 { margin-bottom: 10px; font-size: 1.35rem; }
 
-.toolCard strong {
-    color: #212529;
-    font-size: 1.1rem;
-}
-
-.toolIcon {
-    font-size: 1.8rem;
-}
-
-.section {
-    margin-top: 44px;
-}
-
-.section h2 {
-    margin: 0 0 8px;
-    color: #212529;
-    font-size: 1.5rem;
-}
-
-.section > p {
-    margin: 0 0 16px;
-    color: #495057;
-    line-height: 1.6;
-}
+.how { display: grid; gap: 6px; padding-left: 1.3rem; }
 
 .toolGrid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-    gap: 14px;
-    margin-top: 16px;
+    grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+    gap: 8px;
 }
 
-.sheetGrid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-    gap: 10px;
-}
-
-.sheetRow {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 10px 16px;
+.toolGrid a {
+    padding: 12px 14px;
     background: white;
+    border: 1px solid #dfe3e8;
     border-radius: 14px;
 }
 
-.sheetRow strong {
-    margin-right: auto;
+.toolGrid a:hover { border-color: #1a56b0; }
+
+@media (max-width: 420px) {
+    .grades { grid-template-columns: repeat(2, 1fr); }
 }
 
-.sheetRow a,
-.linkList a {
-    padding: 8px 14px;
-    background: #e7f5ff;
-    border-radius: 999px;
-    color: #1864ab;
-    text-decoration: none;
-}
+.toolGrid small { display: block; margin-top: 2px; color: #4a4f57; font-size: 0.88rem; }
+.section > p { margin-bottom: 8px; }
+.sheets { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 8px; margin-bottom: 8px; padding: 0; list-style: none; }
 
-.sheetRow a:hover,
-.linkList a:hover {
-    background: #d0ebff;
-}
-
-.dashboardGrid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 20px;
-    align-items: start;
-}
-
-.column {
-    display: grid;
-    gap: 20px;
-    min-width: 0;
-}
-
-.statsCard {
-    padding: 20px 24px;
-    background: white;
-    border-radius: 20px;
-}
-
-.xpBar {
-    height: 12px;
-    margin: 10px 0 6px;
-    background: #e9ecef;
-    border-radius: 6px;
-    overflow: hidden;
-}
-
-.xpProgress {
-    height: 100%;
-    background: #ffd43b;
-}
-
-.xpLabel {
-    color: #666;
-    font-size: 0.9rem;
-}
-
-.linkList {
+.sheets li {
     display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
+    align-items: center;
+    gap: 6px 14px;
+    padding: 4px 14px;
+    background: white;
+    border: 1px solid #dfe3e8;
+    border-radius: 14px;
 }
 
-@media (max-width: 760px) {
-    .container {
-        padding: 16px 0;
-    }
-
-    .hero {
-        padding: 32px 20px;
-        border-radius: 24px;
-    }
-
-    .title {
-        font-size: 1.9rem;
-    }
-
-    .gradeGrid {
-        grid-template-columns: 1fr 1fr;
-    }
-
-    .dashboardGrid,
-    .sheetGrid {
-        grid-template-columns: 1fr;
-    }
-}
-
-.allSheets {
-    display: inline-block;
-    margin: 4px 0 16px;
-    color: #1a56b0;
-    font-weight: 700;
-    text-decoration: underline;
-}
+.sheets a { padding: 10px 0; color: #1a56b0; text-decoration: underline; }

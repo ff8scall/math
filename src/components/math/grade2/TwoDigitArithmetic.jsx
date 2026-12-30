@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Button from '../../common/Button';
 import confetti from 'canvas-confetti';
@@ -8,6 +8,7 @@ import { JsonLd, generateCourseSchema } from '../../seo/JsonLd';
 import PageHeader from '../../common/PageHeader';
 import { fixNumberParticles } from '../../../utils/math/particles';
 import styles from './TwoDigitArithmetic.module.css';
+import { waitForNext } from '../../../utils/nextStep';
 
 // Empty while the child is still typing
 const clampInput = (text) => (text === '' ? '' : Math.min(99, Math.max(1, parseInt(text) || 1)));
@@ -26,7 +27,6 @@ const TwoDigitArithmetic = () => {
     const [userAnswer, setUserAnswer] = useState('');
     const [feedback, setFeedback] = useState(null);
     const [showAnswer, setShowAnswer] = useState(false);
-    const nextTimer = useRef(null);
 
     // Logic for Explore
     const reset = () => { setStep(0); };
@@ -53,7 +53,6 @@ const TwoDigitArithmetic = () => {
 
     const generateQuiz = () => {
         // A pending timer would replace this question with one for the old operation
-        clearTimeout(nextTimer.current);
         let a, b;
         if (operation === 'addition') {
             a = Math.floor(Math.random() * 90) + 10;
@@ -76,7 +75,7 @@ const TwoDigitArithmetic = () => {
         if (feedback === 'correct') return;
         if (isSameAnswer(userAnswer, quizData.answer)) {
             setFeedback('correct'); confetti(); updateCoins(10);
-            nextTimer.current = setTimeout(generateQuiz, 2000);
+            waitForNext(generateQuiz);
         } else {
             setFeedback('incorrect');
         }

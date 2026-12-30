@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Button from '../../common/Button';
 import confetti from 'canvas-confetti';
@@ -8,6 +8,7 @@ import { JsonLd, generateCourseSchema } from '../../seo/JsonLd';
 import PageHeader from '../../common/PageHeader';
 import PicturePlay from '../../play/PicturePlay';
 import styles from './BarGraph4th.module.css';
+import { waitForNext } from '../../../utils/nextStep';
 
 const GraphView = ({ items, height = 300 }) => (
     <div className={styles.graphContainer} style={{ height }}>
@@ -51,11 +52,9 @@ const BarGraph4th = () => {
     const [quizData, setQuizData] = useState(null);
     const [userAnswer, setUserAnswer] = useState('');
     const [feedback, setFeedback] = useState(null);
-    const timerRef = useRef(null);
     const [showAnswer, setShowAnswer] = useState(false);
 
     const generateQuiz = () => {
-        clearTimeout(timerRef.current);
         const items = ['축구', '농구', '야구', '배구'];
         // 중복 없는 랜덤 값 생성 (1~9 사이)
         const uniqueValues = new Set();
@@ -112,7 +111,7 @@ const BarGraph4th = () => {
             setFeedback('correct');
             confetti();
             updateCoins(10);
-            timerRef.current = setTimeout(generateQuiz, 2000);
+            waitForNext(generateQuiz);
         } else {
             setFeedback('incorrect');
             recordLessonMiss(quizData, null);

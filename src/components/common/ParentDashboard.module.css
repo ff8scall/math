@@ -12,8 +12,8 @@
 
 .statsSummary {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+    gap: 10px;
 }
 
 .statCard,
@@ -24,6 +24,10 @@
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
 }
 
+.statCard {
+    padding: 16px;
+}
+
 .statLabel {
     display: block;
     color: #666;
@@ -31,7 +35,7 @@
 }
 
 .statValue {
-    font-size: 1.5rem;
+    font-size: 1.3rem;
     font-weight: bold;
 }
 

@@ -451,7 +451,7 @@ const timeSum = {
         return {
             q: level === 2 ? `${spanText(a)} ${op} ${spanText(b)}는 얼마일까요?` : level === 3 ? `${hms(a)}에서 ${spanText(b)}가 지난 시각은 언제일까요?` : `${hms(start)}에 시작해서 ${hms(a)}에 끝났어요. 걸린 시간은 얼마일까요?`, input: 'choice', choices: mixChoices(rand, right, wrong),
             figure: scene(260, 106, [text(20, 74, op, { size: 20 }), ...table(40, 6, heads.map(() => 210 / heads.length), 31, [heads, rowOf(first, level > 2), rowOf(second, level === 4)], true)], { mm: 58, px: 330 }),
-            given: { a: first, b: second, op, level }, solution: right, ans: right, exp: op === '+' ? `초끼리 더해 60초가 넘으면 60초를 1분으로, 60분이 넘으면 60분을 1시간으로 바꿔요. 답은 ${right}예요.` : `초끼리 뺄 수 없으면 1분을 60초로, 분끼리 뺄 수 없으면 1시간을 60분으로 바꿔요. 답은 ${right}예요.`, hint: op === '+' ? '60초가 넘으면 무엇으로 바꿀 수 있을까요?' : '초끼리 뺄 수 있나요? 모자라면 1분을 60초로 바꾸세요.',
+            given: { a: first, b: second, op, level }, solution: right, ans: right, exp: op === '+' ? `초끼리 더해 60초가 되거나 넘으면 60초를 1분으로, 60분이 되거나 넘으면 60분을 1시간으로 바꿔요. 답은 ${right}예요.` : `초끼리 뺄 수 없으면 1분을 60초로, 분끼리 뺄 수 없으면 1시간을 60분으로 바꿔요. 답은 ${right}예요.`, hint: op === '+' ? '60초가 되면 무엇으로 바꿀 수 있을까요?' : '초끼리 뺄 수 있나요? 모자라면 1분을 60초로 바꾸세요.',
         };
     },
 };
